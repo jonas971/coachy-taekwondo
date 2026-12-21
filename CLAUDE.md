@@ -1,7 +1,7 @@
 # Coachy Taekwondo — mémoire du projet
 
 Appli Android gratuite de **préparation physique taekwondo à la maison**, tirée de Coachy (XP, série, niveaux, mascotte, rappels, démos 3D).
-Propriétaire : Jonas (GitHub `jonas971`, dépôt prévu `jonas971/coachy-taekwondo`). Il parle français, n'est pas développeur.
+Propriétaire : Jonas (GitHub `jonas971`, dépôt `jonas971/coachy-taekwondo`). Il parle français, n'est pas développeur.
 Atelier : `/home/claude/coachy-tkd/` (dépôt git local). **Coachy (v3.1) reste dans `/home/claude/sport-xp/` et n'est plus modifié** sauf demande de Jonas.
 Feuille de route : `PROJET.md` (lots 1 à 11, réorganisés le 15/12/2026 autour du **parcours en 7 étapes vers les coups sautés** : tornado, twio dwit, 360 crescent, 540 au club). Lot 1 réalisé (préparation physique sans sauts) ; suivant : lot 2 (« Mon parcours »).
 
@@ -16,8 +16,8 @@ Feuille de route : `PROJET.md` (lots 1 à 11, réorganisés le 15/12/2026 autour
 ## Où est le code
 | Chemin | Rôle |
 |---|---|
-| `dev/app.html` | **Source unique de l'interface et de la logique** (HTML + CSS + JS). Contient `/*DATA*/` et `/*D3*/`, remplis au build. |
-| `dev/data/tkd_data.py` | **Exercices taekwondo** : familles E (force jambes), F (gainage), G (mobilité hanches), H (pivot/équilibre), `WARMUP` (échauffement dynamique), `STRETCHES` (étirements tenus). Chaque exercice : `id`, `fam`, `d3` (clé `ex3d.js` ou vide = fiche texte), `uni`, `space`, 2 `cues` + `err`, `next` (version plus dure). Le build vérifie ids, conseils et clés 3D. |
+| `dev/app.html` | **Source unique de l'interface et de la logique** (HTML + CSS + JS). Contient `/*BODY3D*/`, `/*D3*/` et `<!--PANEL-->`, remplis ou retirés au build. Depuis la reconstruction du 21/12/2026, les données (exercices, parcours, mascottes) sont **directement dans ce fichier**. |
+| (perdu le 21/12) `dev/data/tkd_data.py` | **Exercices taekwondo** : familles E (force jambes), F (gainage), G (mobilité hanches), H (pivot/équilibre), `WARMUP` (échauffement dynamique), `STRETCHES` (étirements tenus). Chaque exercice : `id`, `fam`, `d3` (clé `ex3d.js` ou vide = fiche texte), `uni`, `space`, 2 `cues` + `err`, `next` (version plus dure). Le build vérifie ids, conseils et clés 3D. |
 | `dev/data/muscles_data.py` | Muscles (pour le dessin du corps) et anciens exercices Coachy (servent encore à `tests/sheet.py`). |
 | `dev/data/mascots.js` | Mascottes SVG originales en dobok : **panda roux Miso** (par défaut), tanuki Pon, chat léopard Sora, loutre Nami. Corps commun (dobok, ceinture = couleur du profil via `mBelt()`), tête et queue par animal ; humeurs, poses (`flex` = garde de combat), queue animée. Planche : `python3 dev/tests/mascotsheet.py`. |
 | `dev/data/anims.js` | Anciennes animations 2D (secours si pas de WebGL). Les conseils affichés viennent de `tkd_data.py`. |
@@ -42,7 +42,7 @@ Captures dans `dev/out/shots/`. Chrome : `/usr/bin/google-chrome` avec `--use-gl
 
 ## Publication
 - **Simulation** : artifact « Coachy Taekwondo – Simulation », slug `3d5573d8-4eed-43fc-a596-6a0bc0182ff4` (lot 1 publié le 15/12/2026). L'artifact Coachy `71e3e5f7-…` reste intact. Publier `dev/out/simulation.html` sous le nom `index.html`.
-- **GitHub** : l'accès en écriture est refusé à Claude (403). On donne à Jonas un zip du dossier `app` (et maintenant `dev`, `CLAUDE.md`, `PROJET.md`) à déposer via *Add file → Upload files*. Monter `versionCode`/`versionName` dans `app/build.gradle.kts` à chaque version.
+- **GitHub** : dépôt `jonas971/coachy-taekwondo` (créé le 21/12/2026). Claude y pousse directement : `git push origin main` après chaque lot (l'avertissement « push negotiation failed » est normal). La construction de l'APK est rangée dans `dev/android-ci-plus-tard/` jusqu'au lot Android séparé.
 - **QR code de téléchargement** (dans l'appli, généré avec la bibliothèque Python `qrcode`) : `https://github.com/jonas971/coachy-taekwondo/releases/latest/download/CoachyTaekwondo.apk`. L'APK séparé (`applicationId com.coachy.taekwondo`, nouvelle clé) est le lot 9 : `app/` est encore celui de Coachy.
 - Clé de signature fixe : `app/sportxp.keystore.b64` décodée par la CI (installer par-dessus garde les données).
 
