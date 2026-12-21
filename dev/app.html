@@ -553,6 +553,14 @@
   .bplace .ico{width:18px;height:18px;color:var(--volt);flex-shrink:0;margin-top:1px}
   .verif{display:flex;align-items:center;gap:6px;width:100%;border:0;background:#E6EEF9;color:#0A2E63;border-radius:10px;padding:7px 10px;font:inherit;font-weight:800;font-size:13px;margin:4px 0 6px;cursor:pointer;text-align:left;line-height:1.35}
   .verif .ico{width:16px;height:16px;color:var(--chung);flex-shrink:0}
+  .k3dbtns{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 2px}
+  .k3dbtn{display:inline-flex;align-items:center;gap:8px;border:0;background:var(--ink);color:#fff;border-radius:12px;padding:8px 12px 8px 8px;font:inherit;font-weight:800;font-size:13.5px;cursor:pointer;line-height:1.2;text-align:left}
+  .k3dbtn i{width:26px;height:26px;border-radius:8px;background:var(--flame);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+  .k3dbtn i svg{width:16px;height:16px;fill:#fff}
+  .k3dbtn small{display:block;font-weight:700;font-size:11.5px;color:#B9BDC7}
+  .panel .k3dsec{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
+  .panel .k3dsec h3{font-size:14px;margin:0 0 4px}
+  .panel .k3dsec p{font-size:12.5px;color:var(--mute);margin:0 0 8px;line-height:1.4}
 </style>
 </head>
 <body>
@@ -573,6 +581,8 @@
     <button class="pbtn warn" data-sim="reset">Tout réinitialiser</button>
   </div>
   <div class="next" id="nextBox"></div>
+  <div class="k3dsec"><h3>Démos 3D des coups de pied</h3><p>Garde, Tuit tchagui et Tolyo tchagui : phases, vitesse, image par image, vues et jambe.</p>
+    <button class="pbtn dark" style="width:100%" data-kickdemo="1">Ouvrir la page de démonstration</button></div>
   <div class="log"><h3>Journal</h3><div id="log"></div></div>
 </div>
 <!--/PANEL-->
@@ -2135,6 +2145,21 @@ function validateBlock(st, k) {
   return `${head}<p class="small needtxt">${needText(k)}</p>${btn}${count}${club}${k === P.path.step - 1 && s === "decl" ? `<button class="cta ghost" style="margin-top:10px" data-act="reopenStep">${ico("refresh")}Retravailler cette étape</button>` : ""}`;
 }
 // fiche d'une étape (même fermée : lecture seule)
+// Démos 3D des coups de pied (dev/3d/kick) : un bouton par coup qui a sa démo, jambe forte du profil par défaut
+const K3D = window.Kick3D || null;
+const kickLeg = () => (P.tkd.leg === "L" ? "L" : "R");
+function kick3dButtons(names) {
+  if (!K3D || K3D.ok === false) return "";
+  const list = names.filter(n => K3D.has(n));
+  if (!list.length) return "";
+  return `<div class="k3dbtns">${list.map(n => `<button class="k3dbtn" data-act="kick3d" data-kick="${esc(n)}"><i><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></i><span>Voir le coup en 3D<small>${esc(n)}</small></span></button>`).join("")}</div>`;
+}
+function openKick3d(kick, list) {
+  if (!K3D) return;
+  K3D.open({ kick, list: list || [kick], leg: kickLeg(), sex: P.sex === "f" ? "f" : "m" });
+}
+if (K3D) K3D.ready.then(ok => { if (!ok) render(); });
+
 function stepView() {
   if (S.step == null) return "";
   const k = S.step, st = PATH[k], s = stepState(k), per = personal(), ok = jumpsOk();
@@ -2152,6 +2177,7 @@ function stepView() {
   return `<div class="overlay" data-bg="1"><div class="sheet stsheet" id="stepsc"${S.stepAnim === k ? ' style="animation:none"' : ""}><div class="grab"></div>
     <div class="sth">${stepBadge(k, s)}<h3 class="grow">Étape ${k} · ${esc(st.name)}</h3></div>
     <div class="small">${esc(st.kicks.join(", "))} <span class="ststate ${s}">${STATE_LBL[s]}</span>${onWay(k) ? ` <span class="waytag">sur ton chemin</span>` : ""}</div>
+    ${kick3dButtons(st.kicks)}
     ${gl.length ? `<div class="goalat">${ico("target")}<span>Ton but : ${gl.map(g => esc(g.name)).join(", ")}</span></div>` : ""}
     <p class="goaltxt">${esc(st.goal)}</p>
     ${k >= 3 ? `<div class="safety">${esc(NO_RUNUP)}</div>` : ""}
@@ -3003,6 +3029,7 @@ screen.addEventListener("click", e => {
     case "clubDone": clubDone(); break;
     case "openPath": S.tab = 1; S.step = null; S.keepScroll = false; render(); break;
     case "closeStep": S.step = null; render(); break;
+    case "kick3d": openKick3d(ds.kick); break;
     case "seeStep": S.dialog = null; S.tab = 1; S.step = +ds.k; render(); break;
     case "validateStep": validateStep(ds.k != null ? +ds.k : P.path.step); break;
     // lot 2b
@@ -3116,6 +3143,7 @@ screen.addEventListener("click", e => {
   }
 });
 document.querySelector(".panel")?.addEventListener("click", e => {
+  if (e.target.closest("[data-kickdemo]")) return openKick3d("Tuit tchagui", ["Kyeurogui junbi", "Tuit tchagui", "Tolyo tchagui"]);
   const b = e.target.closest("[data-sim]"); if (!b) return;
   const v = b.dataset.sim, now = S.now;
   if (v === "60") advanceTo(addMin(now, 60));

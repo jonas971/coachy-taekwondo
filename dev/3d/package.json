@@ -1,0 +1,12 @@
+{
+  "name": "coachy-tkd-3d",
+  "private": true,
+  "description": "Démos 3D des coups de pied (three.js MIT, bundle esbuild MIT)",
+  "license": "UNLICENSED",
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  }
+}

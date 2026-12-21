@@ -1,0 +1,45 @@
+// Démos 3D des coups de pied : point d'entrée (bundlé par dev/build.py après le moteur des exercices).
+// API : window.Kick3D = { ready, ok, has(nom|id), open({ kick, leg, sex, list }), close(), kicks }
+import './pre.js';
+import { createEngine, KickUI, KICKS, KICK_ORDER } from './viewer.js';
+import { KICK_BY_NAME } from './kicks.js';
+import { cpuSkin as cpuSkinRef } from './body.js';
+
+const K = { ok: false, kicks: KICK_ORDER.map(id => ({ id, name: KICKS[id].name, fr: KICKS[id].fr })) };
+let engine = null, ui = null;
+function webglOk() { try { const c = document.createElement('canvas'); return !!c.getContext('webgl2'); } catch (e) { return false; } }
+K.idOf = x => (KICKS[x] ? x : KICK_BY_NAME[x] || null);
+K.has = x => !!K.idOf(x);
+K.ready = (async () => {
+  if (!webglOk() || typeof DecompressionStream === 'undefined' || !document.getElementById('body3d')) return false;
+  engine = await createEngine(); ui = new KickUI(engine); K.ok = true; return true;
+})().catch(e => { console.warn('Démos 3D des coups indisponibles', e); return false; });
+K.open = async (o = {}) => {
+  if (!(await K.ready)) return false;
+  ui.open({ ...o, kick: K.idOf(o.kick) || 'tuit', list: (o.list || [o.kick]).map(K.idOf).filter(Boolean) });
+  if (o.onClose) ui.onClose = o.onClose;
+  return true;
+};
+K.close = () => ui && ui.close();
+K.isOpen = () => !!(ui && ui.el);
+// accès de test : boucle arrêtée, rendu à la demande, contrôles automatiques
+K._debug = {
+  engine: () => engine, ui: () => ui,
+  stop: () => ui && ui.stop(),
+  set: o => { const st = ui.st; Object.assign(st, o); if (o.id || o.leg || o.sex) ui.load(); if (o.view) engine.view(o.view, ui.aspect()); ui.draw(); return st.t; },
+  look: (dir, dist, target) => { const c = engine.camera, tg = target ? engine.world.localToWorld(new (c.position.constructor)(...target)) : engine.controls.target; c.position.copy(tg).add(new (c.position.constructor)(...dir).normalize().multiplyScalar(dist)); engine.controls.target.copy(tg); c.lookAt(tg); ui.draw(true); },
+  checks: (id, sex = 'm') => engine.checks(id, sex),
+  keyTimes: id => engine.timeline(id, ui ? ui.st.sex : 'm').T,
+  phases: id => KICKS[id].phases.map(p => ({ name: p.name, t0: engine.timeline(id, 'm').T[p.from], t1: engine.timeline(id, 'm').T[p.to] })),
+  low: (id, t) => {
+    const E = engine, tl = E.timeline(id, 'm'), mesh = E.meshes.m;
+    const { F, out } = E.tl === tl ? E.pose(t) : (E.setKick(id, 'm', 'R'), E.pose(t));
+    const buf = cpuSkinRef(mesh); let mn = 1e9, mi = 0; for (let j = 1; j < buf.length; j += 3) if (buf[j] < mn) { mn = buf[j]; mi = (j - 1) / 3; }
+    const si = mesh.geometry.attributes.skinIndex.array, sw = mesh.geometry.attributes.skinWeight.array;
+    return { mn, bones: [0, 1, 2, 3].map(k => E.R.bones[si[mi * 4 + k]] + ':' + sw[mi * 4 + k].toFixed(2)), reach: [out.eff.ik1, out.eff['ik-1']], ib: F.ikBlend, plant: [!!F.plant[1], !!F.plant[-1]], root: out.J.pelvisC.toArray() };
+  },
+  patch: (id, i, o) => { Object.assign(KICKS[id].keys[i], o); engine.tls.clear(); if (ui && ui.el) ui.load(); },
+  at: (id, t) => { engine.setKick(id, 'm', 'R'); const { out } = engine.pose(t); const r = {}; for (const k of ['hip-1', 'knee-1', 'ankle-1', 'instep-1', 'heel-1', 'ball-1', 'hip1', 'head', 'pelvisC']) r[k] = out.J[k].toArray().map(v => +v.toFixed(2)); return r; },
+  joints: () => { const J = engine.cur.out.J; const o = {}; for (const k in J) if (J[k].isVector3) o[k] = J[k].toArray().map(v => +v.toFixed(3)); o.com = engine.cur.out.com.toArray().map(v => +v.toFixed(3)); return o; },
+};
+window.Kick3D = K;
