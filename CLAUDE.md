@@ -1,0 +1,68 @@
+# Coachy Taekwondo — mémoire du projet
+
+Appli Android gratuite de **préparation physique taekwondo à la maison**, tirée de Coachy (XP, série, niveaux, mascotte, rappels, démos 3D).
+Propriétaire : Jonas (GitHub `jonas971`, dépôt prévu `jonas971/coachy-taekwondo`). Il parle français, n'est pas développeur.
+Atelier : `/home/claude/coachy-tkd/` (dépôt git local). **Coachy (v3.1) reste dans `/home/claude/sport-xp/` et n'est plus modifié** sauf demande de Jonas.
+Feuille de route : `PROJET.md` (lots 1 à 11, réorganisés le 15/12/2026 autour du **parcours en 7 étapes vers les coups sautés** : tornado, twio dwit, 360 crescent, 540 au club). Lot 1 réalisé (préparation physique sans sauts) ; suivant : lot 2 (« Mon parcours »).
+
+## Règles qui ne changent pas
+- **Tout gratuit** : pas de service payant, pas de bibliothèque à licence restrictive (GPL interdite ; MIT, CC0, OFL OK).
+- **Virtuel d'abord** : chaque changement est d'abord fait et montré dans la simulation (artifact), puis porté sur GitHub quand Jonas le demande.
+- **Langue** : interface en français, phrases simples, tutoiement. Pas d'emojis dans l'interface (jugés « trop IA »).
+- **Fondé sur la science** : conseils d'entraînement, de motivation et de nutrition appuyés sur des sources (études, positions officielles) et cités.
+- **Sécurité** : jamais d'objectif extrême ; garde-fous par l'âge (moins de 18 ans, 50 ans et plus), pas de culpabilisation.
+- **Personnalisation** : âge et sexe changent le dosage (fonction `personal()`). **Ni taille, ni poids, ni IMC** (retirés à la demande de Jonas, 15/12/2026 ; d'anciennes valeurs peuvent rester dans `P.body` mais ne sont plus lues).
+
+## Où est le code
+| Chemin | Rôle |
+|---|---|
+| `dev/app.html` | **Source unique de l'interface et de la logique** (HTML + CSS + JS). Contient `/*DATA*/` et `/*D3*/`, remplis au build. |
+| `dev/data/tkd_data.py` | **Exercices taekwondo** : familles E (force jambes), F (gainage), G (mobilité hanches), H (pivot/équilibre), `WARMUP` (échauffement dynamique), `STRETCHES` (étirements tenus). Chaque exercice : `id`, `fam`, `d3` (clé `ex3d.js` ou vide = fiche texte), `uni`, `space`, 2 `cues` + `err`, `next` (version plus dure). Le build vérifie ids, conseils et clés 3D. |
+| `dev/data/muscles_data.py` | Muscles (pour le dessin du corps) et anciens exercices Coachy (servent encore à `tests/sheet.py`). |
+| `dev/data/mascots.js` | Mascottes SVG originales en dobok : **panda roux Miso** (par défaut), tanuki Pon, chat léopard Sora, loutre Nami. Corps commun (dobok, ceinture = couleur du profil via `mBelt()`), tête et queue par animal ; humeurs, poses (`flex` = garde de combat), queue animée. Planche : `python3 dev/tests/mascotsheet.py`. |
+| `dev/data/anims.js` | Anciennes animations 2D (secours si pas de WebGL). Les conseils affichés viennent de `tkd_data.py`. |
+| `dev/data/body.py` | Cartes du corps homme/femme (face/dos) en SVG. |
+| `dev/3d/demo3d.js` | Moteur 3D (three.js, MIT) : corps MakeHuman (CC0) skinnés, moteur de poses en angles articulaires, verrous mains/pieds, sol, matériel, caméra, miniatures. |
+| `dev/3d/ex3d.js` | Les 60 mouvements 3D (56 exercices + étirements) en angles articulaires. Conventions en tête de fichier. |
+| `dev/3d/body.bin.b64` | Corps 3D compressés (produits par `dev/3d/mhexport.py` depuis les assets MakeHuman). |
+| `dev/build.py` | Construit `dev/out/simulation.html` (artifact) et `app/src/main/assets/index.html` (APK). |
+| `dev/tests/` | `lot1test.py` (les 11 critères du lot 1, captures `dev/out/shots/l1_*`), `sheet.py` (planche 3D). `sportxp_empreinte.sha256` = empreinte de `sport-xp/dev` avant le lot 1 (critère « sport-xp inchangé »). |
+| `app/` | Appli Android : WebView qui charge `assets/index.html` + pont natif (`MainActivity.kt` : notifications, vibration, icône, partage ; `Reminders.kt` : alarmes). |
+| `.github/workflows/` | GitHub Actions construit l'APK et publie une release `build-N` avec `SportXP.apk`. |
+
+## Commandes
+```bash
+python3 dev/build.py                       # construit simulation + appli, vérifie la syntaxe JS
+python3 dev/tests/lot1test.py              # 11 critères du lot 1 : présentation, semaine type, club, progression, âge…
+python3 dev/tests/buildtest.py && python3 dev/tests/sheet.py m   # planche des 60 mouvements 3D (homme ; f = femme)
+```
+Captures dans `dev/out/shots/`. Chrome : `/usr/bin/google-chrome` avec `--use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader`.
+
+## Publication
+- **Simulation** : artifact « Coachy Taekwondo – Simulation », slug `3d5573d8-4eed-43fc-a596-6a0bc0182ff4` (lot 1 publié le 15/12/2026). L'artifact Coachy `71e3e5f7-…` reste intact. Publier `dev/out/simulation.html` sous le nom `index.html`.
+- **GitHub** : l'accès en écriture est refusé à Claude (403). On donne à Jonas un zip du dossier `app` (et maintenant `dev`, `CLAUDE.md`, `PROJET.md`) à déposer via *Add file → Upload files*. Monter `versionCode`/`versionName` dans `app/build.gradle.kts` à chaque version.
+- **QR code de téléchargement** (dans l'appli, généré avec la bibliothèque Python `qrcode`) : `https://github.com/jonas971/coachy-taekwondo/releases/latest/download/CoachyTaekwondo.apk`. L'APK séparé (`applicationId com.coachy.taekwondo`, nouvelle clé) est le lot 9 : `app/` est encore celui de Coachy.
+- Clé de signature fixe : `app/sportxp.keystore.b64` décodée par la CI (installer par-dessus garde les données).
+
+## Architecture de l'appli (dev/app.html)
+- État persistant `P` (localStorage **`coachy-tkd-v1`**, constante `STORE`), créé par `fresh()` puis complété par les lignes `??=` de migration : **toute nouvelle donnée doit être ajoutée aux deux endroits**. Profil pratiquant : `P.tkd = { belt, leg, floor, space, club }`, jours maison `P.days`.
+- État d'écran `S`, rendu complet par `render()` (innerHTML) ; actions via `data-act`, `data-*`.
+- Horloge virtuelle (`S.now`) pour la simulation ; `APP` vrai dans l'APK ; `NATIVE` = pont Android.
+- Rappels calculés en JS (`reminderAt`, `nextReminder`, `nextTip`, `nextRecap`) puis programmés en natif via `buildSchedule()`. Seulement les jours maison (`isHome`) ; aucun rappel, conseil ni bilan un jour de club (`isClub`). Un jour de club compte pour la série (`isTraining = isHome || isClub`) quand on touche « J'ai fait mon entraînement au club » (`clubDone`).
+- Jeu : `Game` (XP, courbe de niveaux `need(l)`, série, jokers, coffres), `LEVEL_REWARDS` (objets, thèmes).
+- Semaine : `forceDays()` place 2 séances « Force & gainage » (E + F) à ≥ 48 h, en évitant la veille du club ; les autres jours maison sont « Mobilité & équilibre » (G + H). `planFor(e)`.
+- Séances : `workoutFor()` = `warmup` + `exercises` (créneaux par famille, `mdFor`, favoris, `P.upg`, espace réduit = pas d'exercice `space`) + `stretches`. Lecteur : `buildSteps()` (échauffement → tours → étirements ; exercice tenu d'un côté = 2 étapes, côté faible d'abord via `sideOrder()`).
+- Progression : ressenti Trop dur / Juste bien / Facile → `applyProgress()` ; chaînes `next` de `tkd_data.py`. `personal()` : âge, sexe, moins de 18 ans (`young`).
+- Tableau des qualités (`weekQual`, `P.qsets`) à la place de la carte des muscles. Plus de « corps tracé », de pesée ni de choix d'objectif.
+- Identité visuelle taekwondo (variables CSS en tête de `app.html`) : ceinture noire `--ink` #16181D, dobok `--card` #FFFFFF, hong `--flame` #C8102E (action), chung `--chung` #0B4DA2 (sélection), or `--volt` #E0B13A (XP), fond `--chalk` #EDEEF1. Le bandeau d'accueil est traversé par la ceinture du profil (`heroBelt()`). Thèmes `THEMES` : ceinture noire, chung, dojang, hong, or, chung et hong, dobok de maître (clair, `light: true`) ; les clés restent celles de la v1.
+- Accès de test : `window.__tkd` (état, `Game`, `planFor`, `buildSchedule`, `applyProgress`…).
+
+## Équipe d'agents
+Définis dans `.claude/agents/` : **chef-de-projet**, **chercheur**, **codeur**, **verificateur**.
+Cycle d'une fonctionnalité : chef de projet (cadre, critères d'acceptation dans `PROJET.md`) → chercheur (sources dans `dev/recherche/`) → codeur (modifie `dev/`, construit) → vérificateur (tests, captures, relecture, verdict) → publication de la simulation → retour de Jonas.
+
+## Historique des décisions importantes
+- WebView plutôt que Kotlin/Compose (pas de SDK Android dans l'atelier, moins de risque de compilation).
+- Démos : vidéos MuscleWiki abandonnées (ouvrir le navigateur), puis 2D, puis 3D MakeHuman + three.js ; mouvements décrits en angles (la conversion depuis la 2D était trop approximative). Coude limité à 132° (déformation de la peau au-delà).
+- Niveaux : XP par niveau croissante puis plafonnée (~10 séances), une récompense à chaque niveau.
+- iPhone : pas d'installation de fichier possible gratuitement ; option retenue si besoin = web app (GitHub Pages + « Sur l'écran d'accueil »), rappels limités sans serveur.

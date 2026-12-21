@@ -1,0 +1,357 @@
+# Coachy — feuille de route
+
+Tenue à jour par l'agent **chef-de-projet**. Chaque tâche a des critères d'acceptation vérifiables par l'agent **verificateur**.
+
+## Fait (v3.1)
+- XP, série, jokers, coffres, niveaux avec récompenses, bilan du dimanche
+- Rappels seulement quand on est libre (indisponibilités par jour, vacances, ponctuelles), conseils les jours de repos
+- 3 coachs mascottes, présentation guidée, icône qui suit le coach
+- 56 exercices (4 par muscle) + 6 étirements, démos 3D homme/femme
+- Recherche d'exercices, favoris, progression par ressenti, versions plus dures
+- Objectif « corps tracé » (sèche puis maintien), pesée, volume par muscle, personnalisation âge/taille/poids/sexe
+- Partage de l'appli par QR code
+
+## En cours : Coachy Taekwondo (nom de travail, voir question 1)
+
+### Étape 0 — Cadrage (réponses de Jonas, 15/12/2026)
+- **Une nouvelle application, tirée de Coachy** (même moteur : XP, niveaux, rappels, 3D…), entièrement orientée taekwondo.
+- **Public** : pratiquants qui ont déjà des bases (Jonas est **intermédiaire**, ceinture verte à bleue).
+- **Buts** : améliorer la **condition physique** pour le taekwondo et s'entraîner aux **mouvements compliqués**, en particulier les **coups de pied complexes et sautés**.
+- Tout passe en taekwondo : la musculation actuelle ne sert plus que de préparation physique au taekwondo.
+
+### Étape 1 — Recherche : faite (15/12/2026)
+- `dev/recherche/taekwondo.md` : qualités physiques, grades (grille FFTDA non trouvée), techniques de base, échauffement, blessures, applis existantes.
+- `dev/recherche/coups-de-pied-complexes.md` : familles de coups sautés/retournés, échelles de progression par coup, prérequis, familles d'exercices **A à H** (+ **I** technique décomposée, **J** rounds cardio), risques, maison ou club, vidéo et imagerie.
+
+---
+
+### Étape 2 — Plan (chef de projet, 15/12/2026)
+
+#### 2.1 Vision
+Coachy Taekwondo est le **préparateur physique et le carnet de technique à la maison** d'un pratiquant qui va déjà au club. Il construit le corps dont les coups de pied complexes ont besoin (détente, rotation, gainage, souplesse active, équilibre sur une jambe, cardio par à-coups) et fait monter chaque coup de pied **marche par marche** (coup de base propre → pivot → geste lent → sauté bas → … → « à faire en club »), avec des démos 3D au ralenti et un auto-contrôle par la vidéo. Il garde ce qui rend Coachy motivant (XP, série, coach, récompenses, rappels quand on est libre) mais ne remplace jamais le professeur : pas de contact, pas de grade officiel, et les coups les plus risqués restent au club.
+
+**Depuis le 15/12/2026** : tout est tourné vers **un but**, réussir les coups sautés compliqués (tornado, twio dwit, 360 crescent, puis 540 au club). Le **parcours en 7 étapes** (`dev/recherche/ceintures-noires.md`) est le cœur de l'appli ; la préparation physique le sert. Voir « Réorganisation du 15/12/2026 » au début des lots 2 et suivants.
+
+**Ce qu'on garde de Coachy (copié, puis adapté)**
+| Garde tel quel ou presque | Adapte |
+|---|---|
+| Moteur de jeu `Game` : XP, courbe `need(l)`, série, jokers, coffres, bilan du dimanche | Les niveaux deviennent des **barrettes virtuelles** (voir lot 6), titres de niveau en vocabulaire taekwondo |
+| Rappels (`reminderAt`, indisponibilités, vacances, `buildSchedule`, pont natif `Reminders.kt`) | Les **jours de club** comptent comme entraînement et bloquent les rappels |
+| Lecteur de séance (minuteur, repos, sons `sfx`, vibration) | Mode **rounds** (lot 3) |
+| Progression par ressenti `applyProgress` (Trop dur / Juste bien / Facile), `P.prog`, versions plus dures `NEXT_EN` / `P.upg` | Chaînes de progression par **famille** (A à J) au lieu de par muscle |
+| `personal()` (âge, sexe → dosage, `noJump` ; plus d'IMC) | Ajout : jambe forte, sol, espace ; garde-fous d'âge de la fiche |
+| Moteur 3D `demo3d.js` (poses en angles, `yaw`/`pitch`/`roll` du corps, hauteur `y`/`snap:false`, `dur`, `loop:'cycle'`) et les mouvements de `ex3d.js` réutilisables (squat, fentes, pont, soulevé une jambe, leg curl glissé, mollets une jambe, dead bug, planches, russian twist, montées sur chaise, bird dog, étirements ischios / fléchisseurs) | Nouveaux mouvements : coups de pied, pivots, sauts, réglage **vitesse** et **angle de vue**, **miroir gauche/droite** |
+| Mascottes, accessoires, thèmes, partage QR, favoris, recherche, `build.py`, tests Playwright, CI GitHub | Accessoires taekwondo (dobok, ceinture), nouveau nom/icône, nouveau QR |
+
+**Ce qui disparaît** : objectif « corps tracé » (sèche, pesée hebdo, masse grasse, protéines), choix d'objectif `GOALS` (remplacé par un seul programme taekwondo), carte du corps par muscle (remplacée par un tableau des **qualités** : explosivité, force, gainage, souplesse, équilibre, cardio, technique), exercices du haut du corps sans intérêt taekwondo (curls, shrugs, kickbacks…, on ne garde que pompes et gainage pour le haut).
+
+**Séparation technique d'avec Coachy**
+- Atelier : nouveau dossier **`/home/claude/coachy-tkd/`**, copie de `sport-xp` (sans `dev/out/`). `sport-xp` (Coachy v3.1) n'est plus modifié sauf demande de Jonas.
+- GitHub : **nouveau dépôt** créé par Jonas (proposition `jonas971/coachy-taekwondo`, public pour le QR), avec sa propre CI et ses releases (`CoachyTaekwondo.apk`).
+- Android : nouvel **`applicationId` `com.coachy.taekwondo`** (les deux applis coexistent sur le téléphone). On garde `namespace = "com.sportxp.app"` pour ne pas déplacer les fichiers Kotlin (moins de risque de compilation sans SDK). Nouvelle clé de signature propre au projet, `versionName` 1.0.
+- Données : nouvelle clé de stockage `coachy-tkd-v1` (aucune reprise des données Coachy).
+- Simulation : nouvel artifact « Coachy Taekwondo – Simulation » (l'artifact Coachy reste intact).
+- Moteur 3D copié, pas partagé : une correction du moteur doit être reportée à la main dans l'autre projet (accepté, Coachy est figé).
+
+#### 2.2 Lots (dans l'ordre)
+Chaque lot suit le cycle chercheur → codeur → vérificateur → publication de la simulation → retour de Jonas. « Simulation » = artifact de Coachy Taekwondo. Les dosages viennent des fiches de recherche (`taekwondo.md` §1.3, `coups-de-pied-complexes.md` §3.3) ; chaque conseil affiché garde sa source dans le code (commentaire) ou dans une fiche.
+
+---
+
+##### Lot 1 — Nouvelle appli + profil pratiquant + préparation physique sans sauts
+**But** : avoir dès la première session une appli séparée qui donne à Jonas, chaque jour, une séance de préparation physique taekwondo adaptée à son profil et à ses jours de club.
+
+**Ce que voit l'utilisateur**
+- Nouvel écran d'accueil « Coachy Taekwondo », même coach et même jeu.
+- Présentation guidée : coach, sexe, âge (taille et poids retirés le 15/12/2026), puis **ma ceinture** (liste blanche → noire, 10 keup + dan, mention « choisis la couleur la plus proche »), **jambe forte** (gauche / droite / je ne sais pas), **sol** (tapis ou tatami / parquet ou lino / carrelage ou béton / herbe), **espace** (je peux tendre la jambe en tournant sur moi : oui / non), **jours de club**, jours de séance à la maison.
+- Semaine type : 2 séances **« Force & gainage »** (familles E + F, ~25 min) à au moins 48 h d'écart, et des séances courtes **« Mobilité & équilibre »** (familles G + H, ~10-12 min) les autres jours choisis. Chaque séance commence par l'**échauffement dynamique** de 5-8 min et finit par 3-4 **étirements tenus** 20-30 s (adducteurs, ischios, fléchisseurs de hanche, fessiers/piriforme, soléaire).
+- Exercices faits **côté faible d'abord** quand ils sont unilatéraux (ex. « Fente bulgare — jambe gauche d'abord »).
+- Les jours de club : bouton « J'ai fait mon entraînement au club » qui valide la journée (XP, série) ; pas de rappel ce jour-là.
+- Tableau des **qualités** (barres par qualité travaillée dans la semaine) à la place de la carte des muscles.
+- Message clair : « Pas de sauts pour l'instant : ils arrivent après 2 semaines de base » (lot 2).
+
+**Tâches**
+- *Chercheur* : finaliser la liste des exercices E, F, G, H et de l'échauffement avec dosages de départ et 2 conseils + 1 erreur fréquente par exercice ; indiquer pour chacun s'il existe déjà dans `ex3d.js` (clé EN) ; rédiger les 3 messages de sécurité du lot (douleur = stop, jamais d'étirement en rebond, échauffement obligatoire). Sortie : `dev/recherche/lot1-exercices.md`.
+- *Codeur* : créer `/home/claude/coachy-tkd/` ; renommer (titre, textes, clé `coachy-tkd-v1`) ; remplacer `GOALS`/`SPLITS`/`SESSIONS` par les séances du lot (les **emplacements** de `SESSIONS` deviennent des familles au lieu de muscles, pour réutiliser `workoutFor`, `mdFor`, `P.prog`, `NEXT_EN`) ; ajouter les champs de profil dans `fresh()` **et** les lignes `??=` ; ajouter les exercices (champ `fam` A-J) dans un nouveau fichier de données ; retirer « corps tracé », pesée et carte des muscles de l'interface ; démo 3D quand elle existe, sinon fiche texte (2 conseils + erreur fréquente) marquée « démo animée à venir » ; jours de club dans les rappels ; adapter les tests existants (`tonetest`, `progtest`, `recaptest2`) ou les remplacer.
+- *Vérificateur* : tests Playwright adaptés + captures de la présentation, d'une séance de chaque type et d'un jour de club.
+
+**État (15/12/2026)** : réalisé par le codeur dans `/home/claude/coachy-tkd/` (commit « Lot 1 »), 11 critères vérifiés par `dev/tests/lot1test.py` ; en attente du vérificateur et de la publication de la simulation. La fiche `lot1-exercices.md` du chercheur n'existe pas : les exercices viennent directement de `taekwondo.md` et `coups-de-pied-complexes.md` (voir `dev/data/tkd_data.py`).
+
+**Retouches demandées par Jonas (15/12/2026)** : identité visuelle taekwondo (palette ceinture noire / dobok / chung / hong / or, ceinture du profil sur le bandeau, vraies couleurs des ceintures, thèmes taekwondo) ; taille, poids et IMC retirés partout (âge et sexe gardés) ; coach par défaut **Miso le panda roux**, plus Pon le tanuki, Sora le chat léopard et Nami la loutre, tous en dobok avec la ceinture du profil. Reste pour le lot 9 : les icônes Android (`setIcon`, `activity-alias`) sont encore celles des coachs Coachy ; un coach inconnu garde l'icône actuelle.
+
+**Critères d'acceptation**
+1. `python3 dev/build.py` dans `/home/claude/coachy-tkd/` construit sans erreur ; le dossier `sport-xp` n'a pas changé (même empreinte des fichiers `dev/` qu'avant le lot).
+2. La simulation affiche « Coachy Taekwondo » partout ; aucune mention de « corps tracé », de pesée ou de sèche ; aucun emoji ; tutoiement.
+3. Le stockage utilise la clé `coachy-tkd-v1` ; ouvrir Coachy puis Coachy Taekwondo dans le même navigateur ne mélange pas les données.
+4. La présentation demande ceinture, jambe forte, sol, espace, jours de club et jours maison ; ces valeurs sont modifiables ensuite dans les réglages et survivent à un rechargement.
+5. Sur une semaine simulée avec 4 jours maison et 2 jours de club : exactement 2 séances « Force & gainage », séparées d'au moins 48 h, jamais la veille d'un jour de club si une autre place existe ; les autres jours maison sont « Mobilité & équilibre ».
+6. Chaque séance commence par l'échauffement dynamique (5-8 min) et se termine par les étirements tenus ; aucune séance du lot ne contient de saut (squat sauté, sauts groupés, corde à sauter, etc.).
+7. Avec « jambe forte = droite », tout exercice unilatéral indique la jambe gauche en premier.
+8. Chaque exercice proposé a soit une démo 3D, soit une fiche texte avec 2 conseils et 1 erreur fréquente : aucune démo vide ou cassée.
+9. Un jour de club, le bouton « J'ai fait mon entraînement au club » donne de l'XP et compte pour la série ; aucun rappel n'est programmé ce jour-là (vérifié via `buildSchedule()`).
+10. Le ressenti Facile deux fois de suite fait monter le dosage ou passer à la version plus dure (ex. fente → fente bulgare), Trop dur deux fois le fait redescendre (test `progtest` adapté).
+11. Profil de 55 ans : dosages réduits comme dans `personal()` ; la taille, le poids et l'IMC ne sont ni demandés ni utilisés ; profil de moins de 18 ans : message « volumes adaptés à ton âge » et dosages réduits.
+
+---
+
+##### Réorganisation du 15/12/2026 : le parcours vers les coups sautés devient le cœur de l'appli
+Nouvelle orientation de Jonas : l'appli sert **un but**, réussir des coups de pied sautés compliqués : **tornado (dolgae chagui)**, **twio dwit chagui**, **360 crescent** (an chagui tournant sauté, « pop 360 »), puis le **540 au club**. Jonas est ceinture bleue, a **moins de 2 m** de place chez lui (sol non précisé), fait **3 séances maison par semaine** en plus du club.
+
+Ce qui change par rapport au plan d'origine :
+- Le **parcours en 7 étapes (0 à 6)** de `dev/recherche/ceintures-noires.md` (« Parcours proposé ») remplace les 6 échelles de l'ancien lot 5 et arrive **dès le lot 2**. Chaque étape a des exercices **maison** (adaptés à moins de 2 m), des exercices **« au club »** et des **critères de passage** (souvent filmés).
+- La **préparation physique sert le parcours** : chaque séance maison prépare l'étape en cours ; priorité au **gainage rotatif** (la science le place avant la souplesse pour les coups tournés, Li 2025), à la **plyométrie sur place** et à la **souplesse active** (montées de jambe 3 directions × 12, Kurz).
+- **Sauts sur place seulement si le sol amortit** (tapis, tatami, herbe) ; sinon (parquet, carrelage, « je ne sais pas ») l'appli propose une **variante sans impact** du même exercice. Jamais de bond en longueur ni de saut en contrebas à la maison.
+- Étiquette **« au club »** sur tout ce qui demande élan, course, saut en longueur, pao, sac, partenaire, tapis épais ou geste sauté-tourné complet : visible, expliqué, mais **jamais de séance, de minuteur ni d'XP** pour le faire à la maison.
+- **« Demande à ton prof »** sur chaque point où les instructeurs ne sont pas d'accord (`ceintures-noires.md` §3.2) : bras, élan dans le tornado, point de départ du tornado, hauteur du saut, apprendre seul en vidéo.
+- **Checklist vidéo par coup** (consensus §3.1 et « Règles transversales ») et **démos 3D** avec **test du moteur sur les coups sautés** avant d'animer les coups complets.
+- Anciens lots 2 à 9 : gardés mais réordonnés et redécoupés ci-dessous. Les anciens numéros ne sont plus utilisés.
+
+| Lot | Contenu (une ligne) | Ancien lot |
+|---|---|---|
+| 1 | Nouvelle appli, profil pratiquant, préparation physique sans sauts (**fait**) | 1 |
+| 2 | **Mon parcours** : les 7 étapes, maison / « au club », critères de passage à cocher, « demande à ton prof », carte « Mon but » à l'accueil | 5 (en partie) |
+| 3 | **Séances au service de l'étape** : bloc technique de l'étape en début de séance + préparation physique ciblée (gainage rotatif, souplesse active) + imagerie | 1, 5 |
+| 4 | **Checklist vidéo par coup** (« Filme-toi » sans vidéo dans l'appli) reliée aux critères de passage | 8 (étape 1) |
+| 5 | **Sauts sur place** (étape 2) : plyométrie et sauts tournés 90° → 360°, règle du sol, questionnaire, contacts, 48 h | 2 |
+| 6 | **Démos 3D** des gestes des étapes 0-2 + **test du moteur sur les coups sautés** | 4 |
+| 7 | **Démos 3D des coups sautés** des étapes 3-5 (selon le test), mode « décomposer », 540 en positions figées | 7 |
+| 8 | « Filme-toi » étape 2 : ta vidéo à côté de la démo 3D, au ralenti, rien n'est envoyé | 8 (étape 2) |
+| 9 | Rounds de cardio (famille J) avec les coups déjà validés | 3 |
+| 10 | Jeu adapté : barrettes virtuelles, badges d'étape, bilan du dimanche | 6 |
+| 11 | Appli Android séparée (peut être avancé à tout moment) | 9 |
+
+---
+
+##### Lot 2 — Mon parcours vers les coups sautés (prochain lot, une session)
+**But** : que Jonas voie tout de suite **où il en est** sur le chemin du tornado, du twio dwit et du 360 crescent, **ce qu'il fait à la maison et ce qui se fait au club**, et ce qu'il doit réussir pour passer à l'étape suivante.
+
+**Ce que voit l'utilisateur**
+- **Accueil** : une carte **« Mon but »** en haut : « Tornado, twio dwit, 360 crescent (puis le 540, au club) », l'étape en cours (« Étape 0 — Socle ») et le nombre de critères réussis (« 1 sur 4 »). Toucher la carte ouvre le parcours. La séance du jour affiche « Prépare l'étape 0 ».
+- **Onglet « Parcours »** (remplace l'onglet « Programme » dans la barre du bas ; la semaine type et le tableau des qualités passent sous le parcours, dans le même onglet) :
+  - en tête : « Ces étapes viennent d'instructeurs ceinture noire. Montre-les à ton prof : c'est lui qui a le dernier mot. » ;
+  - les **7 étapes** dans l'ordre, chacune avec son nom, les coups qu'elle prépare et son état : **validée**, **en cours**, **fermée** (cadenas) :
+    0. Socle — 1. Retournés au sol, bas et lents — 2. Saut, genou d'élan et rotation sans frappe — 3. Sautés sans rotation, bas — 4. Tornado et 360 crescent — 5. Retournés sautés (twio dwit) — 6. Au club seulement (540, cheat 720, butterfly twist).
+  - Toucher une étape (même fermée) ouvre sa fiche : objectif en une phrase, **« À la maison »** (exercices, avec lien vers la fiche ou la démo quand l'exercice existe déjà dans l'appli), **« Au club »** (chaque ligne porte l'étiquette « au club »), **« Pour passer à l'étape suivante »** (critères), **« Demande à ton prof »** (si l'étape a un point de désaccord).
+- **Critères de passage à cocher** (étape en cours seulement) : un critère qui se fait des deux côtés a une case **gauche** et une case **droite**. Quand tout est coché, le bouton **« Valider l'étape »** s'active : l'étape passe en « validée », la suivante s'ouvre, de l'XP est donnée une seule fois. Les étapes 3 à 5 se valident par **« Validé au club »** (mon prof m'a vu le faire). L'étape 6 n'a aucun critère maison.
+  - Étape 0 : 30 s sur une jambe ; 5 demi-squats sur une jambe ; 10 dollyo et 10 huryeo propres sans vaciller ; armé de dwit chagui tenu 3 s, tibia parallèle au sol (tous des deux côtés).
+  - Étapes 1 à 5 : critères de la fiche, avec la consigne **« Filme-toi : téléphone de côté, à environ 3 m, à hauteur de hanche ; de face pour la réception »** sur ceux qui se vérifient en vidéo (la checklist détaillée par coup arrive au lot 4).
+- **Règle du sol** (étape 2, la seule de ce lot qui contient des sauts, et seulement en description : aucune séance de sauts n'est encore générée) : sol **tapis / tatami / herbe** → les sauts sur place sont listés avec les consignes de réception ; sol **parquet, carrelage ou « je ne sais pas »** → chaque saut est remplacé par sa **variante sans impact** (ex. sauts groupés → montées de genou rapides sans décoller ; saut tourné 180° → pivot 180° sur la plante avec réception tenue 2 s ; squat sauté → squat rapide sur pointes) et un message : « Les sauts sur place demandent un sol qui amortit (tapis, tatami, herbe). Sur ton sol, on garde les versions sans impact. » Ajout de l'option **« Je ne sais pas »** dans le choix du sol (présentation et profil).
+- **« Au club »** : tout ce qui demande élan, course ou pas d'élan, saut en longueur, pao, sac, partenaire, tapis épais ou geste sauté-tourné complet porte l'étiquette « au club » et n'a **ni bouton « Commencer », ni minuteur, ni XP**. Rappel en tête des étapes 3 à 6 : « Pas d'élan à la maison : moins de 2 m, c'est trop court. »
+- **« Demande à ton prof »** (encadré, les deux avis en une phrase chacun, puis la lecture conseillée) : **bras** (lancer ou serrer → « lance-les au décollage, serre-les pour tourner ») et **hauteur** à l'étape 2 ; **élan** et **point de départ du tornado** (dollyo sauté ou an chagui tournant) à l'étape 4 ; **apprendre seul en vidéo** en tête du parcours.
+- Profil de **50 ans et plus** (`noJump`) : à l'étape 2, les sauts sont toujours remplacés par les variantes sans impact, quel que soit le sol ; **moins de 18 ans** : mention « volumes adaptés à ton âge » sur l'étape 2.
+
+**Tâches**
+- *Chercheur* : pas de nouvelle recherche (la fiche `ceintures-noires.md` suffit). Fournir au codeur, si besoin, la liste des variantes sans impact (une par saut de l'étape 2) en s'appuyant sur `coups-de-pied-complexes.md` §3.3 et §4.3.
+- *Codeur* : données du parcours dans un nouveau fichier `dev/data/parcours.py` (étapes 0-6 : `id`, nom, objectif, coups visés, `home` et `club` — chaque ligne avec `where`, `ex` = id de `tkd_data.py` ou texte, `jump`, `noimpact` —, critères `crit` avec `sides` et `film`, `prof` pour les désaccords, `source` par renvoi à la fiche) injecté au build, avec contrôle au build (ids d'exercices existants, chaque saut a une variante sans impact, aucune ligne « club » sans étiquette) ; état **`P.path = { step, checks, done }`** ajouté dans `fresh()` **et** en ligne `??=` ; onglet « Parcours », fiche d'étape, carte « Mon but », ligne « Prépare l'étape N » sur la séance du jour ; option de sol « Je ne sais pas » (`FLOORS`) ; aucune modification des séances générées.
+- *Vérificateur* : `dev/tests/lot2test.py` (critères ci-dessous) + `lot1test.py` relancé ; captures `dev/out/shots/l2_*` : accueil, parcours, fiche étape 0, fiche étape 2 (sol tapis puis sol carrelage), fiche étape 4, fiche étape 6.
+
+**Critères d'acceptation**
+1. `python3 dev/build.py` construit sans erreur ; `python3 dev/tests/lot1test.py` réussit toujours ses 11 critères.
+2. L'onglet « Parcours » affiche les 7 étapes 0 à 6 dans l'ordre, avec nom, coups visés et état ; un nouveau profil est à l'étape 0 « en cours », les étapes 1 à 6 sont « fermées » mais leurs fiches s'ouvrent en lecture.
+3. Chaque fiche des étapes 0 à 5 a les parties « À la maison », « Au club » et « Pour passer à l'étape suivante » ; l'étape 6 n'a que « Au club » (540, cheat 720, butterfly twist, avec prérequis) et aucun critère maison.
+4. Toute ligne qui demande élan, course, saut en longueur, pao, sac, partenaire, tapis épais ou coup sauté-tourné complet porte l'étiquette « au club » ; aucune ligne « au club » n'a de bouton « Commencer », de minuteur ni d'XP (contrôle sur les données et sur l'écran).
+5. Un critère « des deux côtés » demande les deux cases ; « Valider l'étape » reste inactif tant qu'une case manque ; valider ouvre l'étape suivante et crédite l'XP **une seule fois** (valider, décocher puis revalider ne redonne rien) ; les étapes 3 à 5 se valident par « Validé au club ».
+6. Étape 2 avec sol « Tapis ou tatami » ou « Herbe » : les sauts sur place sont listés avec les consignes de réception ; avec « Parquet ou lino », « Carrelage ou béton » ou « Je ne sais pas » : aucun saut, chaque saut est remplacé par sa variante sans impact et le message sur le sol s'affiche. Changer le sol dans le profil met la fiche à jour sans recharger.
+7. Profil de 55 ans : étape 2 sans aucun saut, même sur tapis ; profil de 15 ans : mention « volumes adaptés à ton âge ».
+8. L'encadré « Demande à ton prof » apparaît pour les bras et la hauteur (étape 2), l'élan et le point de départ du tornado (étape 4) et l'apprentissage seul en vidéo (en tête du parcours), avec les deux avis et la lecture conseillée.
+9. Les critères à vérifier en vidéo (étapes 1 à 5) affichent la consigne de placement du téléphone ; la phrase « Montre-les à ton prof » est visible en tête du parcours.
+10. L'accueil affiche la carte « Mon but » (3 coups visés + « 540 au club », étape en cours, critères réussis sur total) qui ouvre le parcours ; la séance du jour affiche « Prépare l'étape N ».
+11. Le parcours survit à un rechargement ; un ancien état sans `P.path` s'ouvre à l'étape 0 sans erreur dans la console.
+12. Aucune séance générée ne contient de saut (critère 6 du lot 1 toujours vrai) ; aucun emoji, tutoiement partout.
+
+---
+
+##### Lot 3 — Séances au service de l'étape
+**But** : chaque séance maison fait avancer l'étape en cours : un peu de technique, fraîche, au début, puis la préparation physique qui la sert.
+
+**Ce que voit l'utilisateur**
+- Les 3 séances maison de la semaine deviennent : échauffement dynamique → **bloc « Technique de l'étape N »** (8-12 min, gestes bas et lents, 5-8 répétitions par côté, côté faible d'abord) → **préparation physique ciblée** → étirements tenus → **1 min d'imagerie mentale** (texte à lire, yeux fermés).
+- Préparation physique : 2 séances « Technique + force & **gainage rotatif** » (E + F, gainage rotatif et anti-rotation en premier) à ≥ 48 h, 1 séance « Technique + **souplesse active** & équilibre » (G + H). Option **« Montées de jambe du matin »** (devant, derrière, côté, 12 chacune, ~3 min ; le côté seulement si l'espace le permet), proposée en plus, sans obligation.
+- Nouveaux gestes maison des étapes 0-1 en fiche texte (2 conseils + 1 erreur) : pivot 180° « tête d'abord », dwit chagui lent et bas sans réajuster le pied, dwi huryeo lent jambe basse, crochet avant avec petits sautillés, positions au miroir. Avec « espace = non » : jambe pas complètement tendue et rappel « vérifie la place derrière toi ».
+- Rappel en début de bloc : « Technique d'abord, tant que tu es frais. »
+
+**Tâches** : *chercheur* : dosages et textes des nouveaux gestes (étapes 0-2), texte d'imagerie (`ceintures-noires.md` §2.11, `coups-de-pied-complexes.md` §5) → `dev/recherche/lot3-technique.md`. *Codeur* : gestes dans `tkd_data.py` (famille I), `workoutFor()` construit le bloc technique depuis `P.path.step`, séances renommées, option du matin. *Vérificateur* : `lot3test.py`, captures.
+
+**Critères d'acceptation**
+1. Chaque séance maison contient, dans cet ordre : échauffement, bloc technique de l'étape en cours (8 à 12 min, 5 à 8 répétitions par côté), préparation physique, étirements, imagerie (1 min).
+2. Changer d'étape (validation au lot 2) change le contenu du bloc technique dès la séance suivante.
+3. Sur une semaine de 3 jours maison : 2 séances avec gainage rotatif placé avant les autres exercices de gainage, à ≥ 48 h, et 1 séance souplesse active & équilibre.
+4. Aucun exercice « au club » et aucun saut dans les séances du lot.
+5. L'option du matin propose 3 × 12 montées de jambe, sans compter comme séance obligatoire ; « espace = non » retire les montées sur le côté.
+6. Avec « jambe forte = droite », tout geste technique commence par la jambe gauche.
+
+---
+
+##### Lot 4 — Checklist vidéo par coup (« Filme-toi », sans vidéo dans l'appli)
+**But** : corriger son geste soi-même avec la vidéo, qui est le retour le plus efficace après le prof (Ericksen 2013), et en faire la preuve des critères de passage.
+
+**Ce que voit l'utilisateur**
+- Sur chaque geste technique et chaque critère « filmé » : bouton **« Filme-toi »** : où poser le téléphone, puis une **checklist de 4 à 6 points propre au coup**, tirée du consensus : tête avant le tronc ; talon d'appui vers la cible ; tronc vertical ; genou d'élan haut et devant ; bras serrés pendant la rotation ; rotation serrée ; hanche qui tourne vraiment (le tornado ne doit pas devenir un croissant) ; réception fléchie, genou dans l'axe, garde remise.
+- On filme avec l'appareil photo du téléphone, on revoit, on coche ; chaque essai est gardé avec la date dans l'historique du coup.
+- Un critère filmé de l'étape en cours se coche automatiquement quand une checklist complète est enregistrée pour ce coup et ce côté.
+
+**Tâches** : *chercheur* : checklists par coup (étapes 1 à 5) → `dev/recherche/lot4-checklists.md`. *Codeur* : écran checklist, historique (`P.videoChecks` dans `fresh()` et `??=`), lien avec `P.path.checks`. *Vérificateur* : `lot4test.py`, captures.
+
+**Critères d'acceptation**
+1. Chaque coup des étapes 1 à 5 a une checklist de 4 à 6 points et la consigne de placement du téléphone.
+2. Les checklists sont enregistrées avec date, coup et côté, et visibles dans l'historique.
+3. Une checklist complète coche le critère filmé correspondant (bon coup, bon côté) ; une checklist incomplète ne le coche pas.
+4. Le texte dit que la vidéo reste dans ton téléphone et que l'appli ne la voit pas.
+
+---
+
+##### Lot 5 — Sauts sur place (étape 2) : plyométrie et sauts tournés
+**But** : construire la détente et la rotation dont les coups sautés ont besoin, sur place, avec des garde-fous stricts.
+
+**Ce que voit l'utilisateur**
+- Débloqué par la **validation de l'étape 0** (remplace « après 2 semaines » du lot 1) ; une séance de la semaine commence par un bloc **« Sauts sur place »** juste après l'échauffement : sauts groupés, squats sautés, sauts sur une jambe, changements de jambe sautés, genou d'élan avec bras lancés puis serrés, « aerostep » bas, sauts tournés **90° → 180° → 270° → 360°** dans les deux sens (réception tenue 2 s).
+- **Règle du sol** : tapis, tatami ou herbe → sauts ; parquet, carrelage, « je ne sais pas » → variantes sans impact (même bloc, mêmes qualités).
+- Avant le bloc, 3 questions : sol qui amortit et sec ? place dégagée et plafond assez haut ? pas de douleur ni de grosse fatigue ? Un « non » → variantes sans impact, la séance compte quand même.
+- Compteur de **contacts** (40 au départ, +10 au plus par séance, plafond 80), **48 h** entre deux séances de sauts, pas la veille ni le lendemain d'un club « avec sauts » (option du profil). Consignes de réception visibles sur chaque saut ; message sur le vertige.
+
+**Tâches** : *chercheur* : liste et dosages A-C sur place, variantes sans impact, texte des 3 questions → `dev/recherche/lot5-sauts.md`. *Codeur* : déblocage, bloc, questionnaire, contacts, règle des 48 h, progression des degrés par ressenti. *Vérificateur* : `lot5test.py`, captures.
+
+**Critères d'acceptation**
+1. Tant que l'étape 0 n'est pas validée, aucune séance ne contient de saut.
+2. Avec un sol non amorti ou « je ne sais pas », ou un « non » au questionnaire, aucun saut : chaque saut est remplacé par sa variante sans impact, la séance reste valable pour l'XP et la série.
+3. Les sauts sont toujours juste après l'échauffement ; aucun bond en longueur ni saut en contrebas n'existe dans l'appli.
+4. Contacts : somme des sauts de la séance, ≤ 80, pas plus de +10 d'une séance de sauts à la suivante.
+5. Deux séances de sauts jamais à moins de 48 h ; jamais la veille ni le lendemain d'un club marqué « avec sauts ».
+6. Les sauts tournés passent au cran suivant (90 → 180 → 270 → 360) seulement après 2 ressentis « Facile » ou « Juste bien », et sont proposés dans les deux sens.
+7. Profil de 50 ans et plus : aucun saut ; moins de 18 ans : pas de sauts sur une jambe enchaînés.
+
+---
+
+##### Lot 6 — Démos 3D des gestes des étapes 0 à 2 + test du moteur sur les coups sautés
+**But** : voir les gestes de base en 3D, et savoir avant d'aller plus loin ce que le moteur peut montrer des coups sautés.
+
+**Ce que voit l'utilisateur**
+- Démos 3D de : garde, pivot 180° tête d'abord, dollyo, huryeo, an chagui, yeop, dwit chagui (bas), dwi huryeo (bas), armé de dwit tenu, saut tourné 360° sans frappe, tornado « marché » sans saut.
+- Boutons **vitesse** (normale / lente / très lente), **vue** (côté / face / diagonale), **jambe** (gauche / droite, faible par défaut). Lecture garde → coup → garde en boucle, sans marche arrière.
+
+**Tâches** : *chercheur* : positions clés en angles (4 à 6 par geste). *Codeur* : mouvements dans `ex3d.js`, pivot du pied d'appui, réglages, planche des coups. **Test moteur obligatoire** : (a) jambe tendue à la verticale (naeryo) : peau de la hanche ? (b) tour de 360° sur un pied ; (c) corps en l'air qui monte et redescend jambes repliées ; (d) tornado bas complet en essai. Compte rendu dans `dev/recherche/3d-faisabilite.md` : faisable / faisable avec limite / pas faisable, par coup sauté visé. *Vérificateur* : planche homme et femme, contrôle visuel, test des boutons.
+
+**Critères d'acceptation**
+1. Les 11 démos s'affichent pour les deux corps, sans erreur dans la console, et sont reliées à leur ligne du parcours.
+2. Chaque geste se lit garde → coup → garde, puis recommence, sans marche arrière.
+3. Vitesse ÷ 2 puis ÷ 4 ; la vue change l'angle ; le bouton jambe donne le miroir exact (captures).
+4. Le pied d'appui tourne d'au moins 90° dans dollyo, yeop, dwit et dwi huryeo ; le saut tourné fait 360° (± 15°) sans pied sous le sol.
+5. `3d-faisabilite.md` existe avec captures et une conclusion par coup visé (tornado, twio dwit, 360 crescent, twio ap / dollyo) ; elle décide du contenu du lot 7.
+
+---
+
+##### Lot 7 — Démos 3D des coups sautés (étapes 3 à 5)
+**But** : montrer les coups que Jonas vise, dans la limite fixée par le test du lot 6.
+
+**Ce que voit l'utilisateur**
+- Selon le test : twio ap et twio dollyo bas, **tornado bas**, **360 crescent bas**, **twio dwit** ; sinon positions clés figées. Option **« décomposer »** : arrêt sur chaque position clé nommée (élan, décollage, rotation, frappe, réception).
+- **540** : positions clés figées seulement, étiquette « au club », aucune animation.
+
+**Tâches** : *chercheur* : positions clés de chaque coup sauté. *Codeur* : animations (corps en l'air, rotation), mode décomposer, repli prévu au lot 6. *Vérificateur* : planche, contrôle sol / jambe de réception / degrés.
+
+**Critères d'acceptation**
+1. Chaque démo retenue s'affiche pour les deux corps ; le corps quitte le sol et s'y repose sans pied sous le sol.
+2. La rotation fait les degrés annoncés (± 15°) ; la réception se fait sur la jambe indiquée (jambe d'élan pour le tornado).
+3. « Décomposer » s'arrête sur chaque position clé avec son nom.
+4. Le 540 n'existe qu'en positions figées avec « au club ».
+5. Chaque démo est rattachée à sa ligne du parcours (étapes 3 à 5).
+
+---
+
+##### Lot 8 — « Filme-toi » étape 2 : ta vidéo à côté de la démo 3D
+**But** : comparer son geste à la démo, au ralenti, sans rien envoyer.
+**Ce que voit l'utilisateur** : depuis la checklist d'un coup, « Choisir ma vidéo » ; elle se lit à côté de la démo 3D, avec ralenti.
+**Tâches** : *codeur* : `<input type="file" accept="video/*">` dans la simulation ; dans l'APK, sélecteur de fichiers (`onShowFileChooser` dans `MainActivity.kt`). *Vérificateur* : lecture d'une vidéo de test, onglet réseau.
+**Critères d'acceptation**
+1. Une vidéo choisie se lit à côté de la démo 3D du même coup, avec ralenti.
+2. Aucune requête réseau n'envoie la vidéo ; le texte dit qu'elle reste dans le téléphone.
+
+---
+
+##### Lot 9 — Rounds de cardio (famille J)
+**But** : un cardio par à-coups qui ressemble au combat, avec les coups déjà validés dans le parcours.
+**Ce que voit l'utilisateur** : séance « Rounds » (3 × 60 s, 60 s de repos, efforts de 4 à 10 s annoncés avec bip et vibration, rapport 1:7 → 1:4 puis rounds de 90 et 120 s) ; grand minuteur lisible de loin.
+**Tâches** : *chercheur* : formats et actions → `dev/recherche/lot9-rounds.md`. *Codeur* : mode rounds du lecteur. *Vérificateur* : minuteur en horloge virtuelle.
+**Critères d'acceptation**
+1. Première séance : 3 rounds de 60 s, 60 s de repos, rapport 1:7 (± 1 s).
+2. Chaque effort déclenche son et vibration et affiche l'action ; fin de round annoncée 3 s avant.
+3. Deux « Facile » font passer au rapport suivant puis allongent les rounds ; « Trop dur » revient d'un cran.
+4. Jamais le même jour qu'un bloc de sauts ; aucune annonce de coup non validé dans le parcours ni de coup sauté-tourné.
+
+---
+
+##### Lot 10 — Jeu adapté au taekwondo
+**But** : un habillage motivant, sans confusion avec les vrais grades.
+**Ce que voit l'utilisateur** : barrettes virtuelles Coachy (mention « pas un grade officiel »), titres de niveau taekwondo, accessoires (protège-tibias, pao), **badge par étape validée** et par « Validé au club », bilan du dimanche avec étape en cours, critères cochés, contacts de sauts, jours de club.
+**Tâches** : *chercheur* : 8-10 conseils de repos sourcés, vocabulaire coréen de base. *Codeur* : `LEVEL_REWARDS`, `levelTitle`, badges, bilan. *Vérificateur* : captures niveaux 1, 5, 10, 20, bilan, badges.
+**Critères d'acceptation**
+1. La ceinture du profil ne change jamais toute seule ; aucune couleur de ceinture n'est « gagnée » par le jeu.
+2. « Pas un grade officiel » visible sur l'écran des niveaux et à chaque passage de niveau.
+3. Chaque étape validée donne un badge visible dans le profil.
+4. Le bilan du dimanche affiche l'étape en cours, les critères cochés et les contacts de sauts de la semaine.
+
+---
+
+##### Lot 11 — Appli Android séparée (peut être avancé à tout moment)
+**But** : installer Coachy Taekwondo à côté de Coachy.
+**Tâches** : *codeur* : `applicationId` `com.coachy.taekwondo`, nom, icône (les icônes des coachs sont encore celles de Coachy), nouvelle clé, workflow qui publie `CoachyTaekwondo.apk`, `versionCode` 1 / `versionName` 1.0, zip pour le nouveau dépôt. *Vérificateur* : build CI vert, installation à côté de Coachy.
+**Critères d'acceptation**
+1. L'APK s'installe sans désinstaller Coachy ; données séparées.
+2. Le QR code mène à la dernière release du nouveau dépôt.
+3. Une mise à jour par-dessus garde les données.
+4. Les rappels ne sonnent pas les jours de club ni pendant les indisponibilités.
+
+---
+
+#### 2.3 Questions pour Jonas (15/12/2026, après la nouvelle orientation)
+Les anciennes questions 1, 3, 4 et 5 ont leur réponse (nom, ceinture bleue, 3 séances maison, coups visés). Les questions 2 (dépôt GitHub) et 6 (barrettes) attendent les lots 10 et 11.
+1. **Ton sol à la maison** : sur quoi t'entraînes-tu (tapis, parquet, carrelage…) ? As-tu ou peux-tu avoir un tapis ?
+   *Conseil* : sans sol qui amortit, l'appli garde les versions sans impact et les sauts restent au club. Un tapis puzzle en mousse d'environ 2 cm (quelques dalles, sur moins de 2 m × 2 m) suffit pour les sauts sur place du lot 5.
+2. **Ton prof** : accepterait-il de regarder le parcours (7 étapes) et de te dire « validé » pour les étapes 3 à 5 ? Et sur les points de désaccord (bras, élan et départ du tornado), que t'apprend-il ?
+   *Conseil* : oui, montre-lui l'onglet Parcours : ce qu'il enseigne passe avant l'appli, et on adaptera les textes à sa façon de faire.
+3. **Par où commencer** : tu es ceinture bleue et tu réussis sans doute déjà une partie du socle. Veux-tu commencer à l'étape 0 et cocher tout de suite ce que tu réussis, ou choisir toi-même ton étape de départ ?
+   *Conseil* : commencer à l'étape 0 et cocher les critères que tu réussis déjà : tu peux la valider dès ta première séance, et on est sûrs que les bases sont là avant les sauts.
+
+#### 2.4 Risques et parades
+| Risque | Parade |
+|---|---|
+| **Démos 3D des coups sautés** trop difficiles (corps en l'air, rotation 360°+, jambes hautes qui déforment la peau) | Test moteur au lot 6, avant le lot 7 ; repli : positions clés figées + « décomposer » + texte ; 540 jamais animé. Le parcours (lots 2-5) ne dépend pas de la 3D : il marche avec des fiches texte. |
+| **Blessure à la maison** (réception, genou de pivot, ischios à froid, sol glissant, plafond, vertige) | Sauts seulement sur sol qui amortit, après l'étape 0 validée, questionnaire, plafond de contacts, 48 h ; étiquette « au club » sans séance ni XP ; pas d'élan à la maison ; garde-fous d'âge ; douleur = stop. |
+| **Contenu non validé** (parcours = consensus d'instructeurs, peu de grades vérifiés, vidéos non vues) | « Montre-les à ton prof », « Demande à ton prof » sur les désaccords, validation des étapes 3-5 « au club », question 2. |
+| **Auto-validation trop facile** (cocher sans réussir) | Critères filmés et checklist vidéo (lot 4) ; étapes 3-5 validées par le prof ; pas de pénalité, mais les sauts ne s'ouvrent qu'après l'étape 0. |
+| **Surcharge avec le club** | Jours de club dans le planning ; option club « avec sauts » ; ressenti « Trop dur » qui réduit le volume. |
+| **Lots trop gros** | Lot 2 sans nouvelle séance ni 3D (données + un écran) ; chaque lot suivant ajoute une seule brique. |
+| **Deux projets à maintenir** (moteur 3D copié) | Coachy figé en v3.1 ; toute correction du moteur notée dans `CLAUDE.md` des deux projets. |
+| **Confusion avec un vrai grade** | Barrettes virtuelles, mention « pas un grade officiel », ceinture modifiable seulement par l'utilisateur. |
+
+### Étape 3 — Réalisation
+Lot 1 fait. **Prochain : lot 2 (Mon parcours)**, faisable en une session sans attendre les réponses (le choix « Je ne sais pas » couvre le sol inconnu). Les réponses aux questions 1 et 2 sont utiles avant le lot 5 (sauts) et le lot 7 (coups sautés). Le test moteur du lot 6 peut être lancé plus tôt par le codeur s'il reste du temps : il ne touche pas l'interface. Le lot 11 (APK) peut être avancé à tout moment.
+
+## Idées en attente
+- Pas quotidiens, case protéines, tour de taille et photos, défis de la semaine
+- Version iPhone en web app (GitHub Pages)
+- Serveur de notifications pour l'iPhone
+- Coachy Taekwondo : vocabulaire coréen avec prononciation, poomsae (Taegeuk) en 3D, défis entre amis du club, twio yeop / twio naeryo / doubles sautés comme parcours secondaires, 720 et butterfly twist détaillés (club)
+
+### Réponses de Jonas (15/12/2026)
+- Nom : **Coachy Taekwondo** (« Coachy TKD » sous l'icône).
+- Ceinture actuelle : **bleue** ; grille courante 10 keup acceptée.
+- Séances maison : **3 par semaine** en plus du club. Jours de club non précisés : on les choisit dans la présentation (réglables ensuite).
+- Espace maison : **moins de 2 m**, sol non précisé. Conséquence : pas de coups sautés ni tournés complets à la maison tant que l'espace n'est pas suffisant ; l'appli propose des variantes sur place (pivots, sauts verticaux sans déplacement si le sol amortit) et renvoie le reste au club.
+- Nouvelle orientation : l'appli est tournée vers **réussir des coups de pied sautés compliqués** : tornado, twio dwit, 360 crescent, puis 540 au club. Coups prioritaires = ces quatre-là (répond à l'ancienne question 5).
+
+## Reprise du 21/12/2026 (atelier perdu)
+L'atelier du 15-16/12 a été effacé (rien n'était sur GitHub). Le projet est **reconstruit depuis la simulation publiée** (version 1797425753-4b32, lots 1, 2, 2b et corrections inclus) :
+- `dev/app.html` = la simulation, avec `/*BODY3D*/`, `/*D3*/` et `<!--PANEL-->` ; `dev/build.py` la reconstruit à l'identique (vérifié octet pour octet).
+- Données du parcours et des exercices : maintenant **directement dans `dev/app.html`** (les fichiers Python `parcours.py`, `tkd_data.py` et leurs contrôles au build sont perdus).
+- Moteur 3D des exercices : seulement le **bundle minifié** `dev/3d/legacy_d3.js` (sources `demo3d.js`/`ex3d.js` finales perdues ; versions anciennes gardées en `*_v1_reference.js`).
+- Perdus : historique git, tests (`lot1test`, `lot2test`, `lot2btest`, `termtest`, `mascotsheet`), fiches `taekwondo.md`, `coups-de-pied-complexes.md`, `ceintures-noires.md` (leurs conclusions sont dans le parcours de l'appli et dans ce fichier). `terminologie-fftda.md` réécrite.
+- Coque Android reprise du dépôt public `jonas971/sport-xp` (à renommer au lot 11).
+- **À faire par Jonas : créer le dépôt GitHub `coachy-taekwondo` et y déposer le zip**, pour ne plus rien perdre.
+
+### Réponses de Jonas (16/12) rappel
+Prof d'accord pour valider les étapes ; sols tapis + moquette ; buts au choix ; bilan de départ + vérification à trois niveaux (lot 2b fait).
+
+### Réponses de Jonas (21/12/2026)
+- Le prof **ne sera pas filmé** : on s'inspire de **vidéos en ligne** comme exemples.
+- Priorité : **démos 3D correctes** pour apprendre les coups (lot « 3D coups de pied », remonté avant les autres).
