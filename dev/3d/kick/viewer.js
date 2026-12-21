@@ -6,6 +6,10 @@ import { loadBody, buildMesh, patchDQS, cpuSkin } from './body.js';
 import { makeRig, applyToSkeleton, V } from './rig.js';
 import { prepare, frameAt, jointReport, LIMITS } from './anim.js';
 import { KICKS, KICK_ORDER } from './kicks.js';
+import { DRILLS, DRILL_ORDER } from './drills.js';
+// éducatifs et Momdolyo tchagui (lot 3D-2) : même format, même moteur
+Object.assign(KICKS, DRILLS);
+for (const id of DRILL_ORDER) if (!KICK_ORDER.includes(id)) KICK_ORDER.push(id);
 
 const C = { ink: '#16181D', chalk: '#EDEEF1', hong: '#C8102E', chung: '#0B4DA2', volt: '#E0B13A', mute: '#5F6472' };
 const KICK_SIDE = -1, SUPPORT = 1; // données : jambe droite qui frappe, appui gauche
@@ -160,7 +164,7 @@ class Engine {
     }
     box.expandByPoint(V(box.min.x, 0, box.min.z));
     if (this.impact) box.expandByPoint(this.impact.clone().add(V(0, 0, 0.12)));
-    this.center = box.getCenter(V()); this.center.y = 0.92;
+    this.center = box.getCenter(V()); this.center.y = Math.max(0.92, (box.max.y + 0.3) / 2); // bras levés, sauts : on cadre aussi la hauteur
     this.size = box.getSize(V());
   }
   view(name, aspect) {
@@ -168,13 +172,13 @@ class Engine {
     const dirs = { face: V(0.05, 0.12, 1), cote: V(-1, 0.12, 0.08), dessus: V(0.0, 1, 0.16), derriere: V(0.05, 0.3, -1) };
     const d = dirs[name].clone().normalize(); if (this.leg === 'L') d.x *= -1;
     const c = this.center.clone(); if (this.leg === 'L') c.x *= -1;
-    const r = Math.max(1.2, Math.hypot(this.size.x, this.size.z) * 0.5 + 0.45);
+    const r = Math.max(1.2, Math.hypot(this.size.x, this.size.z) * 0.5 + 0.45, (this.center.y + 0.1) / 0.72); // pieds et mains toujours dans le cadre
     const vf = THREE.MathUtils.degToRad(this.camera.fov) / 2, hf = Math.atan(Math.tan(vf) * aspect);
     const dist = Math.max(r / Math.tan(Math.min(vf, hf)) * 0.72, 2.8) * ({ dessus: 1.05, face: 1.12, derriere: 1.2 }[name] || 1);
     this.camera.position.copy(c).addScaledVector(d, dist);
     this.controls.target.copy(c); this.camera.lookAt(c); this.silent = true; this.controls.update(); this.silent = false;
   }
-  updateMarkers(focus, showKeys, showTrace, showGhosts) {
+  updateMarkers(focus, showKeys, showTrace, showGhosts, kneeSide = KICK_SIDE) {
     const M = this.markers, J = this.cur.out.J, F = this.cur.F;
     for (const k in M) M[k].visible = false;
     if (this.trace) this.trace.visible = showTrace;
@@ -193,16 +197,15 @@ class Engine {
       labels.push(['tete', J.headTop.clone().add(V(0, 0.08, 0)), 'Tête']);
     }
     if (focus.includes('appui')) {
-      sup.forEach((s, i) => {
-        if (!F.plant[s]) return;
+      sup.filter(s => F.plant[s]).forEach((s, i, on) => {
         const m = i === 0 ? M.support : (M.support2 || (M.support2 = (() => { const c = M.support.clone(); c.material = M.support.material; this.markGrp.add(c); return c; })()));
         m.visible = true; m.position.copy(F.plant[s].ball).setY(0.004);
-        if (i === 0) labels.push(['appui', F.plant[s].ball.clone(), sup.length > 1 ? 'Appuis' : 'Pied d\'appui']);
+        if (i === 0) labels.push(['appui', F.plant[s].ball.clone(), on.length > 1 ? 'Appuis' : 'Pied d\'appui']);
       });
     }
     if (focus.includes('genou')) {
-      M.knee.visible = true; M.knee.position.copy(J['knee' + KICK_SIDE]);
-      labels.push(['genou', J['knee' + KICK_SIDE], this.id === 'garde' ? 'Genoux fléchis' : 'Genou']);
+      M.knee.visible = true; M.knee.position.copy(J['knee' + kneeSide]);
+      const kl = KICKS[this.id].kneeLabel; labels.push(['genou', J['knee' + kneeSide], this.id === 'garde' ? 'Genoux fléchis' : kl || 'Genou']);
     }
     if (focus.includes('hanche')) { M.hip.visible = true; M.hip.position.copy(J['hip' + KICK_SIDE]); labels.push(['hanche', J['hip' + KICK_SIDE], 'Hanche']); }
     if (focus.includes('pied') && KICKS[this.id].strike) {
@@ -225,7 +228,7 @@ class Engine {
   checks(id, sex) {
     const tl = this.timeline(id, sex), R = this.rig(sex), kick = KICKS[id];
     const mesh = this.meshes[sex];
-    const res = { id, slip: 0, slipT: 0, minY: 1, minYT: 0, limits: [], reach: 0, comOut: 0, frames: 0 };
+    const res = { id, slip: 0, slipT: 0, minY: 1, minYT: 0, limits: [], reach: 0, comOut: 0, comOut2: 0, frames: 0 };
     const n = Math.round(tl.dur * 60);
     let prev = null;
     const buf = new Float32Array(mesh.geometry.attributes.position.count * 3);
@@ -241,7 +244,7 @@ class Engine {
           const dd = Math.hypot(out.J['ball' + s].x - F.plant[s].ball.x, out.J['ball' + s].z - F.plant[s].ball.z);
           if (dd > res.slip) { res.slip = dd; res.slipT = t; }
         }
-        if (out.eff['ik' + s] != null && F.ikBlend[s] > 0.999) res.reach = Math.max(res.reach, out.eff['ik' + s]);
+        if (!air && out.eff['ik' + s] != null && F.ikBlend[s] > 0.999 && out.eff['ik' + s] > res.reach) { res.reach = out.eff['ik' + s]; res.reachT = t; }
       }
       prev = { plant: { 1: F.plant[1], '-1': F.plant[-1] }, ib: { ...F.ikBlend }, J: { ball1: out.J.ball1.clone(), 'ball-1': out.J['ball-1'].clone() } };
       // angles dans les limites
@@ -261,6 +264,21 @@ class Engine {
           const d = distSeg2(c, a, h);
           res.comOut = Math.max(res.comOut, d);
         }
+        // deux appuis complets : centre de masse dans le polygone des deux pieds (plantes et talons)
+        if (sup.length === 2) {
+          const pts = []; for (const s of sup) for (const k of ['ball', 'heel', 'toe']) pts.push(out.J[k + s]);
+          res.comOut2 = Math.max(res.comOut2 || 0, outsideHull(out.com, pts));
+        }
+      }
+      // phase aérienne : hauteur, pieds décollés, lacet au décollage et à la réception, genoux à l'amorti
+      if (kick.air) {
+        const ta = tl.T[kick.air[0]], tb = tl.T[kick.air[1]];
+        const A = res.airInfo || (res.airInfo = { flight: tb - ta, rise: 0, footMin: 1, yaw0: 0, yaw1: 0, kneeLand: 0, c0: null });
+        if (Math.abs(t - ta) < 0.5 / 60) { A.yaw0 = F.yaw / (Math.PI / 180); A.c0 = out.com.y; }
+        if (Math.abs(t - tb) < 0.5 / 60) A.yaw1 = F.yaw / (Math.PI / 180);
+        if (A.c0 != null && t > ta && t < tb) A.rise = Math.max(A.rise, out.com.y - A.c0);
+        if (t > ta + 0.3 * (tb - ta) && t < tb - 0.3 * (tb - ta)) for (const s of [1, -1]) for (const k of ['ball', 'heel', 'toe']) A.footMin = Math.min(A.footMin, out.J[k + s].y);
+        if (t >= tb && t < tb + 0.4) { const r = jointReport(R, out); A.kneeLand = Math.max(A.kneeLand, Math.min(r.knee1, r['knee-1'])); }
       }
       // aucun sommet sous le sol (skinning calculé comme dans le shader)
       if (i % 2 === 0) {
@@ -273,12 +291,36 @@ class Engine {
     return res;
   }
 }
+// distance (plan horizontal) d'un point à l'enveloppe convexe de points ; 0 s'il est dedans
+function outsideHull(p, pts) {
+  const P = pts.map(q => [q.x, q.z]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const lo = [], up = [];
+  for (const q of P) { while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], q) <= 0) lo.pop(); lo.push(q); }
+  for (const q of P.slice().reverse()) { while (up.length >= 2 && cr(up[up.length - 2], up[up.length - 1], q) <= 0) up.pop(); up.push(q); }
+  const H = lo.slice(0, -1).concat(up.slice(0, -1));
+  let inside = true, dmin = Infinity;
+  for (let i = 0; i < H.length; i++) {
+    const a = H[i], b = H[(i + 1) % H.length];
+    if (cr(a, b, [p.x, p.z]) < 0) inside = false;
+    dmin = Math.min(dmin, distSeg2(p, { x: a[0], z: a[1] }, { x: b[0], z: b[1] }));
+  }
+  return inside ? 0 : dmin;
+}
 function distSeg2(p, a, b) {
   const ax = b.x - a.x, az = b.z - a.z, l = ax * ax + az * az;
   let u = l ? ((p.x - a.x) * ax + (p.z - a.z) * az) / l : 0; u = Math.max(0, Math.min(1, u));
   return Math.hypot(p.x - (a.x + u * ax), p.z - (a.z + u * az));
 }
 
+// sous-titre : côté montré (miroir = jambe gauche, ou rotation vers la gauche)
+function subSide(kick, leg) {
+  const g = leg === 'L';
+  if (kick.side === 'tour') return 'tour vers la ' + (g ? 'gauche' : 'droite');
+  if (kick.side === 'travaille') return 'jambe ' + (g ? 'gauche' : 'droite') + ' qui travaille';
+  if (kick.strike) return 'jambe ' + (g ? 'gauche' : 'droite') + ' qui frappe';
+  return 'pied ' + (g ? 'droit' : 'gauche') + ' devant';
+}
 /* ---------- interface ---------- */
 const ICO = {
   play: '<svg viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg>',
@@ -337,6 +379,13 @@ const CSS = `
 .k3d-next{position:absolute;right:10px;bottom:10px;z-index:3;border:0;background:${C.ink};color:#fff;border-radius:12px;padding:9px 14px;font-weight:800;font-size:14px;box-shadow:0 4px 12px rgba(22,24,29,.3)}
 .k3d-msg{padding:30px 20px;font-weight:700;line-height:1.45}
 @media (prefers-reduced-motion: reduce){.k3d *{transition:none!important}}
+.k3m{position:relative;width:100%;height:100%;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;background:${C.ink}}
+.k3m-st{position:relative;flex:1;min-height:0;background:linear-gradient(180deg,#F7F8FA 0%,#E4E7EC 100%)}
+.k3m-st canvas{position:absolute;inset:0}
+.k3m-cue{flex-shrink:0;color:#fff;padding:6px 10px 7px;font-size:12.5px;line-height:1.3;font-weight:700;text-align:left;min-height:48px}
+.k3m-cue b{color:#E0B13A;margin-right:5px}
+.k3m-bar{position:absolute;left:0;right:0;top:0;height:4px;z-index:2;background:rgba(22,24,29,.12)}.k3m-bar i{display:block;height:100%;background:#C8102E}
+
 `;
 
 export class KickUI {
@@ -403,7 +452,7 @@ export class KickUI {
     E.setKick(st.id, st.sex, st.leg);
     st.t = Math.min(st.t, E.tl.dur);
     this.q('name').textContent = kick.name;
-    this.q('sub').textContent = `${kick.fr[0].toUpperCase() + kick.fr.slice(1)}, ${kick.strike ? 'jambe ' + (st.leg === 'L' ? 'gauche' : 'droite') + ' qui frappe' : 'pied ' + (st.leg === 'L' ? 'droit' : 'gauche') + ' devant'}`;
+    this.q('sub').textContent = `${kick.fr[0].toUpperCase() + kick.fr.slice(1)}, ${subSide(kick, st.leg)}`;
     const T = E.tl.T, dur = E.tl.dur;
     this.q('segs').innerHTML = kick.phases.map(p => `<i style="flex:${T[p.to] - T[p.from]}" class="${/frappe/i.test(p.name) ? 'hit' : ''}" title="${p.name}"></i>`).join('');
     E.view(st.view || 'cote', this.aspect());
@@ -459,7 +508,7 @@ export class KickUI {
     const kick = KICKS[st.id], T = E.tl.T, dur = E.tl.dur;
     if (!camOnly) E.pose(st.t);
     const pi = this.phaseAt(st.t, st.wait), ph = kick.phases[pi];
-    const labels = E.updateMarkers(ph.focus || [], st.keys, st.trace, st.ghosts);
+    const labels = E.updateMarkers(ph.focus || [], st.keys, st.trace, st.ghosts, ph.knee || KICK_SIDE);
     const stage = this.q('stage'), w = stage.clientWidth || 340, h = stage.clientHeight || 300;
     E.render(w, h);
     this.q('labels').innerHTML = labels.map(([k, p, txt]) => { const [x, y, ok] = E.project(p, w, h); return ok && x > 30 && x < w - 30 && y > 58 && y < h ? `<span class="k3d-lbl ${k}" style="left:${x.toFixed(0)}px;top:${y.toFixed(0)}px">${txt}</span>` : ''; }).join('');
@@ -480,6 +529,54 @@ export class KickUI {
   }
 }
 
+// Petite vue 3D en boucle (lecteur de séance) : même moteur et même canevas que le visualiseur plein écran,
+// qui le reprend quand il s'ouvre. L'élément survit aux rendus de l'appli : mount() le replace dans le nouvel emplacement.
+export class MiniView {
+  constructor(engine, ui) { this.E = engine; this.ui = ui; this.el = null; this.key = ''; this.t = 0; this.running = false; this.raf = 0; this.pi = -1; this.hold = 0; }
+  mount(slot, o = {}) {
+    if (!slot) { this.stop(); return; }
+    if (!document.getElementById('k3d-css')) { const st = document.createElement('style'); st.id = 'k3d-css'; st.textContent = CSS; document.head.appendChild(st); }
+    const id = KICKS[o.kick] ? o.kick : 'garde', key = [id, o.leg, o.sex].join('|');
+    if (!this.el) {
+      this.el = document.createElement('div'); this.el.className = 'k3m';
+      this.el.innerHTML = '<div class="k3m-bar"><i></i></div><div class="k3m-st"></div><div class="k3m-cue" aria-live="polite"></div>';
+    }
+    if (key !== this.key) { this.key = key; this.o = { id, leg: o.leg === 'L' ? 'L' : 'R', sex: o.sex === 'f' ? 'f' : 'm', speed: o.speed || 0.5, view: o.view || 'cote' }; this.t = 0; this.pi = -1; this.hold = 0; this.loaded = false; }
+    if (this.el.parentNode !== slot) slot.appendChild(this.el);
+    if (this.ui && this.ui.el) { this.stop(); return; } // le plein écran a la main
+    this.draw(); this.start();
+  }
+  load() {
+    const E = this.E, o = this.o; E.setKick(o.id, o.sex, o.leg);
+    const r = this.el.querySelector('.k3m-st').getBoundingClientRect(); E.view(o.view, (r.width || 320) / (r.height || 200));
+    E.camera.position.lerp(E.controls.target, 0.16); E.camera.lookAt(E.controls.target); // petite vue : un peu plus près
+    this.loaded = true;
+  }
+  start() { if (this.running) return; this.running = true; this.last = performance.now(); const loop = now => { if (!this.running) return; this.tick(now); this.raf = requestAnimationFrame(loop); }; this.raf = requestAnimationFrame(loop); }
+  stop() { this.running = false; cancelAnimationFrame(this.raf); }
+  tick(now) {
+    if (!this.el || !this.el.isConnected || (this.ui && this.ui.el)) { this.stop(); return; }
+    const dt = Math.min(0.05, (now - this.last) / 1000); this.last = now;
+    const dur = this.E.tl ? this.E.tl.dur : 1;
+    if (this.hold > 0) { this.hold -= dt; if (this.hold <= 0) this.t = 0; }
+    else { this.t += dt * this.o.speed; if (this.t >= dur) { this.t = dur; this.hold = KICKS[this.o.id].loop ? 0 : 1.0; if (KICKS[this.o.id].loop) this.t = 0; } }
+    this.draw();
+  }
+  setT(t) { this.t = t; this.draw(); }
+  draw() {
+    const E = this.E, o = this.o; if (!this.el || !this.el.isConnected) return;
+    if (!this.loaded || E.id !== o.id || E.sex !== o.sex || E.leg !== o.leg) this.load();
+    const st = this.el.querySelector('.k3m-st'), cv = E.renderer.domElement; if (cv.parentNode !== st) st.prepend(cv);
+    const kick = KICKS[o.id], T = E.tl.T, t = Math.min(this.t, E.tl.dur);
+    E.pose(t);
+    let pi = kick.phases.findIndex(p => t < T[p.to] - 1e-6); if (pi < 0) pi = kick.phases.length - 1;
+    const ph = kick.phases[pi];
+    E.updateMarkers(ph.focus || [], true, true, false, ph.knee || KICK_SIDE);
+    const r = st.getBoundingClientRect(); E.render(r.width || 320, r.height || 200);
+    this.el.querySelector('.k3m-bar i').style.width = (t / E.tl.dur * 100).toFixed(1) + '%';
+    if (pi !== this.pi) { this.pi = pi; this.el.querySelector('.k3m-cue').innerHTML = `<b>${pi + 1}/${kick.phases.length} ${ph.name}</b>${ph.cue}`; }
+  }
+}
 export async function createEngine() {
   const B = await loadBody();
   return new Engine(B);

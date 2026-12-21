@@ -1,35 +1,40 @@
 // Démos 3D des coups de pied : point d'entrée (bundlé par dev/build.py après le moteur des exercices).
 // API : window.Kick3D = { ready, ok, has(nom|id), open({ kick, leg, sex, list }), close(), kicks }
 import './pre.js';
-import { createEngine, KickUI, KICKS, KICK_ORDER } from './viewer.js';
+import { createEngine, KickUI, MiniView, KICKS, KICK_ORDER } from './viewer.js';
 import { KICK_BY_NAME } from './kicks.js';
 import { cpuSkin as cpuSkinRef } from './body.js';
 
-const K = { ok: false, kicks: KICK_ORDER.map(id => ({ id, name: KICKS[id].name, fr: KICKS[id].fr })) };
-let engine = null, ui = null;
+const K = { ok: null, kicks: KICK_ORDER.map(id => ({ id, name: KICKS[id].name, fr: KICKS[id].fr, strike: KICKS[id].strike })) };
+let engine = null, ui = null, mini = null;
 function webglOk() { try { const c = document.createElement('canvas'); return !!c.getContext('webgl2'); } catch (e) { return false; } }
 K.idOf = x => (KICKS[x] ? x : KICK_BY_NAME[x] || null);
 K.has = x => !!K.idOf(x);
 K.ready = (async () => {
-  if (!webglOk() || typeof DecompressionStream === 'undefined' || !document.getElementById('body3d')) return false;
-  engine = await createEngine(); ui = new KickUI(engine); K.ok = true; return true;
-})().catch(e => { console.warn('Démos 3D des coups indisponibles', e); return false; });
+  if (!webglOk() || typeof DecompressionStream === 'undefined' || !document.getElementById('body3d')) { K.ok = false; return false; }
+  engine = await createEngine(); ui = new KickUI(engine); mini = new MiniView(engine, ui); K.ok = true; return true;
+})().catch(e => { K.ok = false; console.warn('Démos 3D des coups indisponibles', e); return false; });
 K.open = async (o = {}) => {
   if (!(await K.ready)) return false;
+  if (mini) mini.stop();
   ui.open({ ...o, kick: K.idOf(o.kick) || 'tuit', list: (o.list || [o.kick]).map(K.idOf).filter(Boolean) });
   if (o.onClose) ui.onClose = o.onClose;
   return true;
 };
 K.close = () => ui && ui.close();
+// petite vue en boucle (lecteur de séance) : K.mini(emplacement, { kick, leg, sex, speed }) ; K.mini(null) l'arrête
+K.mini = (slot, o) => { if (!K.ok || !mini) return false; mini.mount(slot, o); return true; };
 K.isOpen = () => !!(ui && ui.el);
 // accès de test : boucle arrêtée, rendu à la demande, contrôles automatiques
 K._debug = {
   engine: () => engine, ui: () => ui,
-  stop: () => ui && ui.stop(),
+  stop: () => { if (ui) ui.stop(); if (mini) mini.stop(); },
+  mini: () => mini,
   set: o => { const st = ui.st; Object.assign(st, o); if (o.id || o.leg || o.sex) ui.load(); if (o.view) engine.view(o.view, ui.aspect()); ui.draw(); return st.t; },
   look: (dir, dist, target) => { const c = engine.camera, tg = target ? engine.world.localToWorld(new (c.position.constructor)(...target)) : engine.controls.target; c.position.copy(tg).add(new (c.position.constructor)(...dir).normalize().multiplyScalar(dist)); engine.controls.target.copy(tg); c.lookAt(tg); ui.draw(true); },
   checks: (id, sex = 'm') => engine.checks(id, sex),
   keyTimes: id => engine.timeline(id, ui ? ui.st.sex : 'm').T,
+  info: id => { const k = KICKS[id], T = engine.timeline(id, 'm').T; return { turn: k.turn || 0, pre: k.pre || 0, air: k.air ? [T[k.air[0]], T[k.air[1]]] : null, dur: T[T.length - 1] }; },
   phases: id => KICKS[id].phases.map(p => ({ name: p.name, t0: engine.timeline(id, 'm').T[p.from], t1: engine.timeline(id, 'm').T[p.to] })),
   low: (id, t) => {
     const E = engine, tl = E.timeline(id, 'm'), mesh = E.meshes.m;

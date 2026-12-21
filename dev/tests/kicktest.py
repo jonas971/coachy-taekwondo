@@ -10,7 +10,10 @@ Contrôles, pour chaque coup (calcul image par image à 60 i/s, skinning recalcu
 Planches (dev/out/shots/) : k3d_<coup>.png (une image par phase, vue de côté puis de face), k3d_hanche.png (gros plans
 de la hanche jambe haute), k3d_ui.png (le visualiseur dans le téléphone, la fiche d'étape, jambe gauche en miroir).
 Boucle de rendu arrêtée : chaque image est rendue à la demande.
-Usage : python3 dev/tests/kicktest.py   (après python3 dev/build.py)"""
+Lot 3D-2 : les éducatifs (drills.js) et Momdolyo tchagui passent les mêmes contrôles, plus, en deux appuis, le centre de masse
+dans le polygone des pieds, et pour les sauts : vol cohérent avec h = g·t²/8, pieds décollés, rotation de 180° ou 360°,
+réception genoux fléchis (≥ 25°). Planche du saut avec des images supplémentaires en l'air (k3d_d_saut360.png).
+Usage : python3 dev/tests/kicktest.py [id ...]   (après python3 dev/build.py ; avec des id : seulement ces animations)"""
 import asyncio, json, os, sys
 from playwright.async_api import async_playwright
 from PIL import Image, ImageDraw, ImageFont
@@ -20,7 +23,7 @@ SIM = f"file://{D}/out/simulation.html"
 OUT = f"{D}/out/shots"; os.makedirs(OUT, exist_ok=True)
 CHROME = ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"]
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
-KICKS = ["garde", "tuit", "tolyo"]
+ONLY = sys.argv[1:]
 fails = []
 
 def ok(cond, msg):
@@ -49,15 +52,21 @@ async def main():
         ready = await pg.evaluate("window.Kick3D ? Kick3D.ready : false")
         ok(ready is True, "Kick3D prêt (WebGL2, corps MakeHuman décodés)")
         if not ready: return
+        KICKS = await pg.evaluate("Kick3D.kicks.map(k => k.id)")
+        if ONLY: KICKS = [k for k in KICKS if k in ONLY]
+        ok(not ONLY and len(KICKS) >= 15 or bool(ONLY), f"{len(KICKS)} animations : {', '.join(KICKS)}")
         # ---------- page de démonstration (panneau de la simulation) ----------
-        await pg.click("[data-kickdemo]")
-        await pg.wait_for_selector(".k3d")
-        await pg.wait_for_timeout(1500)
-        t_play = await pg.evaluate("Kick3D._debug.ui().st.t")
-        ok(t_play > 0.2, f"lecture en temps réel (0,5×) : t = {t_play:.2f} s après 1,5 s")
-        await pg.evaluate("Kick3D._debug.stop()")
-        tabs = await pg.eval_on_selector_all(".k3d-tabs button", "b => b.map(x => x.textContent)")
-        ok(tabs == ["Kyeurogui junbi", "Tuit tchagui", "Tolyo tchagui"], f"page de démonstration : onglets {tabs}")
+        if ONLY:
+            await pg.evaluate("Kick3D.open({kick:'garde',noLoop:true})"); await pg.wait_for_selector(".k3d")
+        else:
+          await pg.click("[data-kickdemo]")
+          await pg.wait_for_selector(".k3d")
+          await pg.wait_for_timeout(1500)
+          t_play = await pg.evaluate("Kick3D._debug.ui().st.t")
+          ok(t_play > 0.2, f"lecture en temps réel (0,5×) : t = {t_play:.2f} s après 1,5 s")
+          await pg.evaluate("Kick3D._debug.stop()")
+          tabs = await pg.eval_on_selector_all(".k3d-tabs button", "b => b.map(x => x.textContent)")
+          ok(tabs[:4] == ["Kyeurogui junbi", "Tuit tchagui", "Tolyo tchagui", "Momdolyo tchagui"] and len(tabs) == len(KICKS), f"page de démonstration : {len(tabs)} onglets {tabs[:5]}…")
         # ---------- contrôles automatiques ----------
         for k in KICKS:
             r = await pg.evaluate(f"Kick3D._debug.checks('{k}')")
@@ -66,21 +75,41 @@ async def main():
             ok(not r["limits"], f"{k} : angles dans les limites {r['limits'][:4]}")
             ok(r["comOut"] < 0.03, f"{k} : centre de masse au-dessus de l'appui ({r['comOut']*100:.1f} cm)")
             ok(r["reach"] < 0.999, f"{k} : jambe d'appui jamais étirée (portée {r['reach']:.3f})")
+            ok(r["comOut2"] < 0.02, f"{k} : en deux appuis, centre de masse entre les pieds ({r['comOut2']*100:.1f} cm hors du polygone)")
+            A = r.get("airInfo")
+            if A:
+                h = 9.81 * A["flight"] ** 2 / 8
+                ok(abs(A["rise"] - h) < 0.05 and A["rise"] > 0.05, f"{k} : vol {A['flight']:.2f} s, montée du centre de masse {A['rise']*100:.0f} cm (g·t²/8 = {h*100:.0f} cm)")
+                ok(A["footMin"] > 0.03, f"{k} : en plein vol, les deux pieds sont décollés (point le plus bas {A['footMin']*100:.1f} cm)")
+                turn = (await pg.evaluate(f"Kick3D._debug.info('{k}')")).get("turn")
+                if turn: ok(abs(abs(A["yaw1"] - A["yaw0"]) + abs((await pg.evaluate(f"Kick3D._debug.info('{k}')"))["pre"]) - turn) < 8, f"{k} : rotation {turn}° (bassin {A['yaw0']:.0f} -> {A['yaw1']:.0f} en l'air, plus l'élan au sol)")
+                ok(A["kneeLand"] >= 25, f"{k} : réception genoux fléchis (genou le moins plié à l'amorti : {A['kneeLand']:.0f}°)")
         # ---------- planches par phase : côté et face ----------
         await pg.evaluate("Kick3D._debug.set({speed:0.5,keys:true,trace:true,ghosts:false})")
         for k in KICKS:
             ph = await pg.evaluate(f"Kick3D._debug.phases('{k}')")
             await pg.evaluate(f"Kick3D._debug.set({{id:'{k}',t:0,leg:'R'}})")
             paths, labels = [], []
+            info = await pg.evaluate(f"Kick3D._debug.info('{k}')")
+            times = []
+            for i, x in enumerate(ph):
+                t = x["t1"] - 1e-3 if i < len(ph) - 1 or k == "garde" else x["t0"] + 1e-3
+                if k != "garde" and i == len(ph) - 1: t = (x["t0"] + x["t1"]) / 2
+                times.append((t, f"{i+1}. {x['name']}"))
+            if info.get("air"):  # images en l'air : décollage, sommet, avant la réception
+                ta, tb = info["air"]
+                times += [(ta + (tb - ta) * f, f"vol {int(f*100)} %") for f in (0.25, 0.5, 0.85)]
+                times.sort()
+            cols = len(times)
             for view, vname in [("cote", "côté"), ("face", "face")]:
-                for i, x in enumerate(ph):
-                    t = x["t1"] - 1e-3 if i < len(ph) - 1 or k == "garde" else x["t0"] + 1e-3
-                    if k != "garde" and i == len(ph) - 1: t = (x["t0"] + x["t1"]) / 2
+                for t, lb in times:
                     await pg.evaluate(f"Kick3D._debug.set({{t:{t},view:'{view}'}})")
                     path = f"{OUT}/_k{len(paths)}.png"
                     await (await pg.query_selector(".k3d-stage")).screenshot(path=path)
-                    paths.append(path); labels.append(f"{i+1}. {x['name']} ({vname}, {t:.2f} s)")
-            sheet(paths, labels, f"{OUT}/k3d_{k}.png", len(ph))
+                    paths.append(path); labels.append(f"{lb} ({vname}, {t:.2f} s)")
+            sheet(paths, labels, f"{OUT}/k3d_{k}.png", cols)
+        if ONLY:
+            ok(not errors, f"console sans erreur {errors[:3]}"); await br.close(); return
         # ---------- gros plans hanche (jambe haute), sans marqueurs ----------
         await pg.evaluate("Kick3D._debug.set({keys:false,trace:false})")
         shots = [("tolyo", 0.33, [0.3, 0.2, 1], [-0.12, 0.95, 0.3], "Tolyo : armé, aine"),
@@ -107,7 +136,7 @@ async def main():
         await pg.click('[data-step="1"]')
         await pg.wait_for_timeout(700)
         btns = await pg.eval_on_selector_all('.stsheet [data-act="kick3d"]', "b => b.map(x => x.dataset.kick)")
-        ok(btns == ["Tuit tchagui"], f"fiche de l'étape 1 : boutons 3D {btns} (Momdolyo et Furyeu : pas encore de démo)")
+        ok(btns[:2] == ["Tuit tchagui", "Momdolyo tchagui"], f"fiche de l'étape 1 : boutons 3D {btns} (Furyeu : pas encore de démo)")
         await (await pg.query_selector(".phone")).screenshot(path=f"{OUT}/_u1.png")
         await pg.click('.stsheet [data-act="kick3d"]')
         await pg.wait_for_selector(".k3d")
@@ -125,5 +154,5 @@ async def main():
         await br.close()
 
 asyncio.run(main())
-print(f"\n{'Tout est bon' if not fails else str(len(fails)) + ' échec(s)'} · planches : {OUT}/k3d_garde.png, k3d_tuit.png, k3d_tolyo.png, k3d_hanche.png, k3d_ui.png")
+print(f"\n{'Tout est bon' if not fails else str(len(fails)) + ' échec(s)'} · planches : {OUT}/k3d_<id>.png (une par animation), k3d_hanche.png, k3d_ui.png")
 sys.exit(1 if fails else 0)

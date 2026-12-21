@@ -539,14 +539,15 @@
   .cbtn.gold{background:#FBF3DC;color:#5A440C;box-shadow:inset 0 0 0 1.5px var(--volt)}
   .cbtn.ghost{background:none;color:var(--mute);text-decoration:underline;padding:7px 4px}
   .needtxt{line-height:1.45;margin:12px 0 0}
+  .overlay[data-bg="test"]{z-index:13} /* auto-test proposé depuis le lecteur (lot 3D-2) */
   .tstsheet{max-height:94%}.tstsheet h3{font-size:22px;line-height:1.1}
   .how{display:flex;gap:8px;align-items:flex-start;background:#E6EEF9;color:#0A2E63;border-radius:12px;padding:8px 10px;font-size:13px;font-weight:700;line-height:1.4}
   .how .ico{width:17px;height:17px;color:var(--chung);flex-shrink:0;margin-top:1px}
   .pts{display:flex;flex-direction:column;gap:6px}
-  .pt{display:flex;gap:10px;align-items:center;border:2px solid var(--line);background:#fff;border-radius:12px;padding:9px 10px;font:inherit;font-weight:700;font-size:14px;color:var(--ink);text-align:left;cursor:pointer;line-height:1.3}
-  .pt i{width:22px;height:22px;border-radius:7px;border:2px solid #AFB3BC;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
-  .pt i .ico{width:15px;height:15px;color:#fff}
-  .pt.on{border-color:var(--mint);background:#F1F9F4}.pt.on i{background:var(--mint);border-color:var(--mint)}
+  .pts .pt{display:flex;gap:10px;align-items:center;border:2px solid var(--line);background:#fff;border-radius:12px;padding:9px 10px;font:inherit;font-weight:700;font-size:14px;color:var(--ink);text-align:left;cursor:pointer;line-height:1.3}
+  .pts .pt i{width:22px;height:22px;border-radius:7px;border:2px solid #AFB3BC;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+  .pts .pt i .ico{width:15px;height:15px;color:#fff}
+  .pts .pt.on{border-color:var(--mint);background:#F1F9F4}.pts .pt.on i{background:var(--mint);border-color:var(--mint)}
   .bstep{margin-top:10px}.bsh{display:flex;align-items:center;gap:8px;font-size:15px}.bsh .stnum{width:28px;height:28px;font-size:16px}
   .bcrit{padding:8px 0;border-top:1px solid var(--chalk)}.bcrit .ct{font-weight:700;font-size:13.5px;line-height:1.35}
   .bplace{display:flex;gap:8px;align-items:flex-start;background:var(--ink);color:#fff;border-radius:14px;padding:10px 12px;margin-top:12px;font-size:14px;font-weight:700;line-height:1.4}
@@ -558,6 +559,36 @@
   .k3dbtn i{width:26px;height:26px;border-radius:8px;background:var(--flame);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
   .k3dbtn i svg{width:16px;height:16px;fill:#fff}
   .k3dbtn small{display:block;font-weight:700;font-size:11.5px;color:#B9BDC7}
+  /* lot 3D-2 : entrée « Coups en 3D », éducatifs, bloc technique du lecteur */
+  .k3dcard{display:flex;align-items:center;gap:12px;width:calc(100% - 32px);margin:10px 16px 0;background:var(--ink);color:#fff;border:0;border-radius:18px;padding:12px 14px;text-align:left;font:inherit;cursor:pointer;position:relative;overflow:hidden;box-shadow:0 2px 0 var(--line)}
+  .k3dcard::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:linear-gradient(90deg,var(--flame) 0 50%,var(--chung) 50% 100%)}
+  .k3dcard.path{width:100%;margin:0 0 12px}
+  .k3dcard .k3i{width:42px;height:42px;border-radius:12px;background:var(--flame);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .k3dcard .k3i svg{width:26px;height:26px;color:#fff}
+  .k3dcard b{display:block;font-family:var(--display);font-size:23px;font-weight:800;line-height:1}
+  .k3dcard small{display:block;font-size:12.5px;color:#B9BDC7;font-weight:700;margin-top:3px;line-height:1.3}
+  .k3dcard>.ico{width:22px;height:22px;color:var(--volt);flex-shrink:0}
+  .pl.edu .pn{align-items:center}
+  .e3d{display:inline-flex;align-items:center;gap:4px;border:0;background:var(--ink);color:#fff;border-radius:9px;padding:4px 9px;font:inherit;font-weight:800;font-size:12.5px;cursor:pointer;flex-shrink:0}
+  .e3d .ico{width:13px;height:13px;color:var(--flame)}
+  .efiche{font-size:11.5px;font-weight:800;color:var(--mute);text-transform:uppercase;letter-spacing:.3px;flex-shrink:0}
+  .pl .ecarp{color:#6B5212}
+  .eok{display:flex;gap:6px;align-items:flex-start;font-size:12.5px;font-weight:700;line-height:1.4;margin-top:5px;color:var(--ink)}
+  .eok .ico{width:15px;height:15px;color:var(--chung);flex-shrink:0;margin-top:1px}
+  .eok i{display:block;font-style:normal;color:var(--chung);font-weight:800;margin-top:1px}
+  .exh.tech{color:var(--flame)}
+  .exr .mb.an.e3t{height:46px;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-family:var(--display);font-weight:800;font-size:17px;border-radius:12px}
+  .exr .mb.an.e3t .ico{width:22px;height:22px;color:#fff}
+  .phase.tech{background:var(--ink);color:#fff}
+  .player.tech h2{font-size:30px;line-height:1.05;margin-top:2px}
+  .player.tech .amt{font-size:52px}.player.tech .amt small{font-size:20px}
+  .player.tech .body{justify-content:flex-start;padding-top:4px;overflow-y:auto}
+  .player.tech .bigfig.k3fig{height:268px;width:100%;max-width:360px;margin:6px auto 8px}
+  .pk3d{width:100%;height:100%}
+  .pland{font-size:12.5px;color:#13643A;background:#E3F3EA;border-radius:8px;padding:5px 9px;margin-top:8px;font-weight:700;line-height:1.4;max-width:320px}
+  .pland.ni{color:#0B4DA2;background:#E6EEF9}
+  .tchk{width:100%;max-width:340px;margin-top:12px;text-align:left}
+  .tcrit{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--chalk);font-weight:700;font-size:14px;line-height:1.35}
   .panel .k3dsec{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
   .panel .k3dsec h3{font-size:14px;margin:0 0 4px}
   .panel .k3dsec p{font-size:12.5px;color:var(--mute);margin:0 0 8px;line-height:1.4}
@@ -581,7 +612,7 @@
     <button class="pbtn warn" data-sim="reset">Tout réinitialiser</button>
   </div>
   <div class="next" id="nextBox"></div>
-  <div class="k3dsec"><h3>Démos 3D des coups de pied</h3><p>Garde, Tuit tchagui et Tolyo tchagui : phases, vitesse, image par image, vues et jambe.</p>
+  <div class="k3dsec"><h3>Démos 3D des coups de pied</h3><p>Garde, Tuit tchagui, Tolyo tchagui, Momdolyo tchagui et les 11 éducatifs des étapes : phases, vitesse, image par image, vues et jambe.</p>
     <button class="pbtn dark" style="width:100%" data-kickdemo="1">Ouvrir la page de démonstration</button></div>
   <div class="log"><h3>Journal</h3><div id="log"></div></div>
 </div>
@@ -602,6 +633,94 @@ const WARMUP = [{"id": "w_guard", "fam": "W", "name": "Pas de garde sur place", 
 const STRETCHES = [{"id": "s_butterfly", "fam": "S", "name": "Papillon (adducteurs)", "d3": "", "eq": "B", "base": 30, "sec": true, "suf": "", "diff": 1, "uni": "", "space": false, "cues": ["Assis, plantes des pieds l'une contre l'autre, genoux vers l'extérieur.", "Dos long, laisse descendre les genoux sans appuyer fort."], "err": "Appuyer en rebond sur les genoux.", "next": ""}, {"id": "s_hamstring", "fam": "S", "name": "Étirement des ischios assis", "d3": "hamstring stretch", "eq": "B", "base": 30, "sec": true, "suf": "", "diff": 1, "uni": "", "space": false, "cues": ["Assis jambes tendues, penche le buste vers les pieds.", "Dos long, pas besoin de toucher les orteils."], "err": "Arrondir le dos pour aller plus loin.", "next": ""}, {"id": "s_hipflexor", "fam": "S", "name": "Fente basse tenue (fléchisseurs de hanche)", "d3": "kneeling hip flexor stretch", "eq": "B", "base": 30, "sec": true, "suf": " par côté", "diff": 1, "uni": "cote", "space": false, "cues": ["Un genou au sol, avance doucement le bassin.", "Buste droit, serre la fesse de la jambe arrière."], "err": "Cambrer le bas du dos au lieu d'avancer le bassin.", "next": ""}, {"id": "s_figure4", "fam": "S", "name": "Étirement en 4 (fessiers, piriforme)", "d3": "", "eq": "B", "base": 30, "sec": true, "suf": " par côté", "diff": 1, "uni": "cote", "space": false, "cues": ["Sur le dos, cheville posée sur le genou opposé.", "Ramène doucement la cuisse vers toi jusqu'à sentir la fesse."], "err": "Tirer fort sur la jambe : reste à une tension légère.", "next": ""}, {"id": "s_soleus", "fam": "S", "name": "Mollet genou fléchi au mur (soléaire)", "d3": "", "eq": "B", "base": 30, "sec": true, "suf": " par côté", "diff": 1, "uni": "cote", "space": false, "cues": ["Mains au mur, une jambe derrière, talon au sol, genou arrière un peu fléchi.", "Avance doucement le genou jusqu'à sentir le bas du mollet."], "err": "Décoller le talon du sol.", "next": ""}];
 const PATH = [{"id": 0, "name": "Socle", "kicks": ["Tolyo tchagui", "Furyeu tchagui", "Tuit tchagui"], "goal": "Construire la force, le gainage rotatif, la souplesse active et l'équilibre dont tous les coups sautés ont besoin (2 à 4 semaines).", "validate": "self", "home": [{"where": "home", "ex": "slrdl", "note": "Force des jambes, côté faible d'abord.", "jump": false, "land": "", "noimpact": null, "needs": []}, {"where": "home", "ex": "threadneedle", "note": "Gainage rotatif en priorité : la science le place avant la souplesse pour les coups tournés (Li 2025).", "jump": false, "land": "", "noimpact": null, "needs": []}, {"where": "home", "ex": "frontraise", "note": "Montées de jambe devant et derrière, séries de 12 ; sur le côté seulement si tu as la place. Mène la jambe, ne la lance pas (Kurz).", "jump": false, "land": "", "noimpact": null, "needs": []}, {"where": "home", "ex": "balanceeyes", "note": "Équilibre sur une jambe, puis yeux fermés près d'un mur.", "jump": false, "land": "", "noimpact": null, "needs": []}, {"where": "home", "ex": "pivot90", "note": "Pivots sur la plante, talon décollé : commence petit.", "jump": false, "land": "", "noimpact": null, "needs": []}, {"where": "home", "ex": "chamber", "note": "Armé tenu 3 s, le genou haut et devant.", "jump": false, "land": "", "noimpact": null, "needs": []}], "club": [{"where": "club", "ex": "Coups de base des deux côtés avec ton prof, puis sur pao", "note": "", "jump": false, "land": "", "noimpact": null, "needs": ["pao"]}], "crit": [{"id": "s0_bal", "text": "Tenir 30 s sur une jambe", "sides": true, "film": false, "how": "Avec un chrono, pieds nus.", "look": ["30 s au chrono sans poser l'autre pied", "Sans te tenir à rien", "Le pied d'appui ne sautille pas pour te rattraper", "Tête droite, regard sur un point fixe", "Épaules relâchées, centre de gravité bas"], "src": "Sang H. Kim (équilibre : tête, regard, alignement du corps)"}, {"id": "s0_squat", "text": "5 demi-squats sur une jambe", "sides": true, "film": false, "how": "Devant un miroir, de face.", "look": ["5 demi-squats d'affilée, sans poser l'autre pied", "Le genou reste dans l'axe des orteils, il ne rentre pas vers l'intérieur", "Buste droit, poitrine au-dessus du genou", "Talon d'appui au sol", "Descente et montée contrôlées"], "src": "Enkamp (pointe du pied et genou dans le même axe), genoux qui rentrent = défaut majeur (fiche §4.1)"}, {"id": "s0_kicks", "text": "10 tolyo tchagui et 10 furyeu tchagui propres, sans vaciller", "sides": true, "film": false, "how": "Devant un miroir, ou filme-toi.", "look": ["10 tolyo tchagui puis 10 furyeu tchagui d'affilée", "Tu ne poses pas le pied pour te rattraper", "Pivot sur la plante du pied d'appui, talon tourné vers la cible", "Retour à l'armé avant de reposer le pied", "Tronc droit, garde en place"], "src": "Darebee (10 coups propres), van Roon et Shaw (pivot sur la plante, talon vers la cible), Lozo (tronc)"}, {"id": "s0_chamber", "text": "Armé de tuit tchagui tenu 3 s, tibia parallèle au sol", "sides": true, "film": false, "how": "De côté, devant un miroir ou en vidéo.", "look": ["Tibia parallèle au sol", "Tenu 3 s, compté à voix haute", "Tronc vertical, sans pencher", "Regard par-dessus l'épaule, vers la cible", "Pied d'appui immobile"], "src": "Lozo (tibia parallèle au sol, tronc vertical, la tête voit la cible avant de frapper)"}], "prof": [], "source": "Darebee (10 coups propres), Lozo (armé de tuit tchagui), Kurz (montées de jambe), Li 2025 (gainage rotatif)."}, {"id": 1, "name": "Retournés au sol, bas et lents", "kicks": ["Tuit tchagui", "Momdolyo tchagui", "Furyeu tchagui"], "goal": "Apprendre la rotation des coups retournés au sol, lentement et bas : la tête tourne avant le corps, le pied d'appui pivote sur la plante.", "validate": "self", "home": [{"where": "home", "ex": "pivot180", "note": "Pivot 180° « tête d'abord », 10 par côté : le regard part en premier (Lozo, Shaw).", "jump": false, "land": "", "noimpact": null, "needs": []}, {"where": "home", "ex": "Tuit tchagui lent et bas, sans réajuster le pied avant", "note": "Le coup part vers l'arrière : vérifie la place derrière toi (Lozo).", "jump": false, "land": "", "noimpact": null, "needs": []}, {"where": "home", "ex": "Momdolyo tchagui lent, jambe basse jusqu'au bout de la rotation", "note": "Jambe pas complètement tendue si la place manque (van Roon).", "jump": false, "land": "", "noimpact": null, "needs": []}, {"where": "home", "ex": "Furyeu tchagui jambe avant, avec petits sautillés", "note": "Les petits sautillés aident l'équilibre (Reyes).", "jump": true, "land": "Réception des sautillés sur la plante, genoux souples, sans bruit.", "noimpact": {"ex": "Furyeu tchagui jambe avant, en pas glissés", "note": "Sans décoller : un petit pas glissé sur la plante."}, "needs": []}, {"where": "home", "ex": "Positions fixes au miroir : armé, extension, retour en garde", "note": "Vérifie que le coup ne s'annonce pas (Lozo, Shaw).", "jump": false, "land": "", "noimpact": null, "needs": []}], "club": [{"where": "club", "ex": "Les mêmes coups à vitesse réelle, sur pao", "note": "", "jump": false, "land": "", "noimpact": null, "needs": ["pao"]}], "crit": [{"id": "s1_dwit", "text": "Tuit tchagui lent : 3 sur 3 avec la tête qui arrive avant le tronc, le talon d'appui vers la cible, le tronc vertical et une sortie stable en garde", "sides": true, "film": true, "how": "Filme 3 essais, puis regarde la vidéo au ralenti.", "look": ["La tête tourne avant le tronc : tu vois la cible avant de frapper", "Talon d'appui tourné vers la cible", "Tronc vertical pendant la rotation", "Pied avant pas réajusté avant de tourner", "Sortie stable, garde remise", "3 essais réussis sur 3"], "src": "Lozo (tête plus vite que le tronc, pas de réajustement, tronc vertical), van Roon et Shaw (talon vers la cible)"}, {"id": "s1_huryeo", "text": "Momdolyo tchagui lent : 3 sur 3 avec les mêmes points (tête d'abord, talon vers la cible, tronc vertical, sortie en garde)", "sides": true, "film": true, "how": "Filme 3 essais, puis regarde la vidéo au ralenti.", "look": ["La tête tourne avant le tronc", "Pivot sur la plante, talon d'appui tourné vers la cible", "Tronc vertical pendant la rotation", "Jambe basse jusqu'au bout de la rotation", "Sortie stable, garde remise", "3 essais réussis sur 3"], "src": "Lozo et Shaw (tête d'abord), van Roon (talon levé vers la cible, jambe basse jusqu'au bout de la rotation)"}], "prof": [], "source": "Lozo (tête plus vite que le tronc, pas de réajustement), van Roon (talon vers la cible, jambe basse), Shaw (miroir), Reyes (sautillés)."}, {"id": 2, "name": "Saut, genou d'élan et rotation sans frappe", "kicks": ["360 tolyo tchagui", "360 crescent", "Tuyo tuit tchagui"], "goal": "Sauter, monter le genou d'élan et tourner en l'air sans encore frapper : la détente et la rotation des coups sautés.", "validate": "self", "home": [{"where": "home", "ex": "Sauts groupés", "note": "Peu de sauts, en début de séance, frais.", "jump": true, "land": "Réception sur l'avant du pied puis le talon, genoux fléchis dans l'axe des pieds, sans bruit.", "noimpact": {"ex": "Montées de genou rapides sans décoller", "note": "Sur la pointe des pieds, genoux à hauteur de hanche."}, "needs": []}, {"where": "home", "ex": "Squats sautés", "note": "Pousse le sol, genoux dans l'axe des pieds.", "jump": true, "land": "Réception sur l'avant du pied puis le talon, genoux fléchis dans l'axe des pieds, sans bruit.", "noimpact": {"ex": "Squat rapide sur pointes", "note": "Descends contrôlé, remonte vite sur la pointe des pieds, sans décoller."}, "needs": []}, {"where": "home", "ex": "Genou d'élan, bras lancés puis serrés", "note": "Le genou monte haut et devant ; les bras partent vers le haut au décollage puis se serrent (Enkamp).", "jump": true, "land": "Réception sur l'avant du pied puis le talon, genoux fléchis dans l'axe des pieds, sans bruit.", "noimpact": {"ex": "Genou d'élan sur la pointe, sans décoller", "note": "Même geste de bras ; le pied d'appui monte seulement sur la pointe."}, "needs": []}, {"where": "home", "ex": "Changements de jambe sautés", "note": "Garde en place, réception jambes fléchies.", "jump": true, "land": "Réception sur l'avant du pied puis le talon, genoux fléchis dans l'axe des pieds, sans bruit.", "noimpact": {"ex": "Changements de jambe en fente, sans décoller", "note": "Lents et contrôlés, buste droit."}, "needs": []}, {"where": "home", "ex": "Sauts tournés 90°, puis 180°, 270° et 360°, dans les deux sens", "note": "Le regard tourne en premier ; tu montes d'un quart de tour quand la réception est propre.", "jump": true, "land": "Réception tenue 2 s, genoux fléchis, regard sur un point fixe.", "noimpact": {"ex": "pivot180", "note": "Pivot 180° sur la plante, position tenue 2 s, dans les deux sens."}, "needs": []}, {"where": "home", "ex": "Aerostep bas", "note": "Un petit pas en l'air de quelques centimètres, puis un coup bas de l'autre jambe (Kim).", "jump": true, "land": "Réception sur l'avant du pied puis le talon, genoux fléchis dans l'axe des pieds, sans bruit.", "noimpact": {"ex": "Changement d'appui rapide sur la plante", "note": "Sans décoller, puis coup bas de l'autre jambe."}, "needs": []}, {"where": "home", "ex": "Saut par-dessus un bâton posé au sol, jambe déjà armée", "note": "Version basse sur sol amorti (Russell).", "jump": true, "land": "Réception sur l'avant du pied puis le talon, genoux fléchis dans l'axe des pieds, sans bruit.", "noimpact": {"ex": "chamberball", "note": "Armé tenu sur la plante, puis enjambe lentement le bâton posé au sol."}, "needs": []}], "club": [{"where": "club", "ex": "Bonds en longueur et sauts par-dessus un obstacle", "note": "", "jump": false, "land": "", "noimpact": null, "needs": ["saut en longueur"]}, {"where": "club", "ex": "Sauts en contrebas depuis une caisse", "note": "", "jump": false, "land": "", "noimpact": null, "needs": ["saut en contrebas", "tapis épais"]}], "crit": [{"id": "s2_360", "text": "Saut tourné 360° réceptionné, 3 sur 3 dans chaque sens", "sides": true, "film": true, "how": "Sur un sol qui amortit (tapis, herbe) ou au club. Filme de face pour la réception.", "look": ["Le regard part en premier", "Bras lancés au décollage, puis serrés pour tourner", "Tour complet : tu retombes face au même point", "Réception tenue 2 s, sans pas de rattrapage", "Genoux fléchis, dans l'axe des pieds", "3 sur 3 dans ce sens"], "src": "Chou & Link (sauts tournés), Enkamp (réception), van Roon (bras serrés pour tourner), « Règles transversales »"}, {"id": "s2_tuck", "text": "Sauts groupés sans défaut majeur : genoux qui ne rentrent pas, réception silencieuse", "sides": false, "film": true, "how": "Sur un sol qui amortit (tapis, herbe) ou au club. Filme de face, puis de profil.", "look": ["Genoux à hauteur de hanche", "Les genoux ne rentrent pas vers l'intérieur à la réception", "Réception silencieuse : avant du pied puis talon", "Tronc droit, poitrine au-dessus des genoux", "Tu retombes au même endroit à chaque saut"], "src": "Enkamp (réception), grille des sauts groupés (fiche §4.1)"}], "prof": [{"topic": "Les bras", "a": "Lance les bras vers le haut : ils donnent de la hauteur (Enkamp, Russell).", "b": "Serre les bras contre toi : tu tournes plus vite et tu n'annonces pas le coup (van Roon, Evolve MMA).", "read": "Les deux se combinent : lance-les au décollage, serre-les pour tourner."}, {"topic": "La hauteur du saut", "a": "Cherche la hauteur et le temps suspendu : c'est ce qui fait réussir les coups compliqués (Russell, biomécanique).", "b": "Reste bas : la hauteur annonce le coup et ralentit, surtout en combat (tkdtutor, Shaw).", "read": "Pour ton but, la hauteur compte, mais après la technique basse : d'abord propre et bas, ensuite plus haut."}], "source": "Enkamp (genou d'élan, réception), Kim (aerostep), Russell (bâton, peu de sauts), Chou & Link (sauts tournés), ITFNZ et NSCA (sol souple, pas de sauts en contrebas à la maison)."}, {"id": 3, "name": "Sautés sans rotation, bas", "kicks": ["Tuyo ap tchagui", "Tuyo tolyo tchagui", "Tuyo yop tchagui"], "goal": "Premiers coups sautés sans tour : bas, sur place, avec une réception stable sur deux pieds.", "validate": "club", "home": [{"where": "home", "ex": "Tuyo ap tchagui bas, sur place", "note": "Avec prudence : plafond haut, sans lustre, et après un premier essai au club.", "jump": true, "land": "Réception sur deux pieds, genoux fléchis, garde remise.", "noimpact": {"ex": "Armé d'ap tchagui sur la pointe, puis extension lente", "note": "Sans décoller, jambe à hauteur de hanche."}, "needs": []}, {"where": "home", "ex": "Tuyo tolyo tchagui bas avec changement de jambe, sur place", "note": "Avec prudence, comme le tuyo ap tchagui.", "jump": true, "land": "Réception sur deux pieds, genoux fléchis, garde remise.", "noimpact": {"ex": "Changement de jambe sans décoller, puis tolyo tchagui lent et bas", "note": "Pivot sur la plante du pied d'appui."}, "needs": []}], "club": [{"where": "club", "ex": "Tuyo yop tchagui avec 1 pas d'élan, puis 2 à 3 pas", "note": "", "jump": false, "land": "", "noimpact": null, "needs": ["élan"]}, {"where": "club", "ex": "La hauteur qui monte peu à peu, frappe sur pao", "note": "", "jump": false, "land": "", "noimpact": null, "needs": ["pao"]}], "crit": [{"id": "s3_low", "text": "Tuyo ap tchagui et tuyo tolyo tchagui bas : 3 sur 3, réception stable sur deux pieds", "sides": true, "film": true, "how": "Au club, ou chez toi sur tapis avec un plafond haut, après un premier essai au club.", "look": ["Genou monté avant de décoller", "Coup bas, sur place", "Réception sur deux pieds, genoux fléchis", "Garde remise à la réception", "3 sur 3 de ce côté"], "src": "Berlow (genou monté, réception sur deux pieds), Russell (coup solide au sol avant d'être sauté)"}], "prof": [], "source": "Berlow (genou monté, pas posé, puis saut ; tuyo yop tchagui avec 1, 2 puis 3 pas), Russell (coup solide au sol avant d'être sauté)."}, {"id": 4, "name": "360 tolyo tchagui et 360 crescent", "kicks": ["360 tolyo tchagui", "360 crescent"], "goal": "Le 360 tolyo tchagui « marché » puis sauté, et l'an tchagui tournant comme marche vers le 360 crescent : rotation serrée, hanche qui tourne vraiment.", "validate": "club", "home": [{"where": "home", "ex": "360 tolyo tchagui « marché », sans saut : pas, tour, genou, changement, tolyo tchagui lent", "note": "Répète lentement jusqu'à sentir la force venir de la torsion du tronc (JP3, MartialTalk).", "jump": false, "land": "", "noimpact": null, "needs": []}, {"where": "home", "ex": "Rotation serrée : la jambe d'élan passe au centre, pas en grand cercle", "note": "Bras et genou serrés près du corps pour tourner plus vite (van Roon, andyjeffries).", "jump": false, "land": "", "noimpact": null, "needs": []}, {"where": "home", "ex": "An tchagui tournant bas", "note": "La marche vers le 360 crescent : un an tchagui bas demande moins de souplesse (Inauen).", "jump": false, "land": "", "noimpact": null, "needs": []}, {"where": "home", "ex": "Frappe arrêtée par le genou, puis sortie en garde", "note": "La réception se prépare : répète les sorties (van Roon).", "jump": false, "land": "", "noimpact": null, "needs": []}], "club": [{"where": "club", "ex": "360 tolyo tchagui avec un petit saut, puis complet", "note": "", "jump": false, "land": "", "noimpact": null, "needs": ["geste sauté et tourné complet"]}, {"where": "club", "ex": "Frappe sur pao", "note": "", "jump": false, "land": "", "noimpact": null, "needs": ["pao"]}, {"where": "club", "ex": "Hauteur et élan, ajoutés à la fin", "note": "", "jump": false, "land": "", "noimpact": null, "needs": ["élan"]}, {"where": "club", "ex": "Pop 360 crescent complet", "note": "", "jump": false, "land": "", "noimpact": null, "needs": ["geste sauté et tourné complet"]}], "crit": [{"id": "s4_tornado", "text": "360 tolyo tchagui : 3 sur 3, réception stable sur la jambe d'élan, hanche qui tourne vraiment (le coup ne devient pas un croissant)", "sides": true, "film": true, "how": "Au club : demande à quelqu'un de te filmer.", "look": ["Talon d'appui vers la cible au départ", "Rotation serrée : la jambe d'élan passe au centre", "Bras et coudes serrés pendant la rotation", "La hanche tourne vraiment : c'est un tolyo tchagui, pas un croissant", "Réception stable sur la jambe d'élan", "3 sur 3 de ce côté"], "src": "van Roon (talon vers la cible, coudes serrés), andyjeffries (rotation serrée), ATC (hanche qui tourne)"}, {"id": "s4_pain", "text": "Aucune douleur à la hanche ni au genou", "sides": false, "film": false, "how": "Fais le point pendant les essais, puis le lendemain.", "look": ["Aucune douleur à la hanche pendant les essais", "Aucune douleur au genou pendant les essais", "Aucune douleur le lendemain", "Pivot sur la plante, talon décollé, à chaque essai"], "src": "Pivoter sur la plante et commencer petit protège le genou (Razm 2026, fiche §4.1)"}], "prof": [{"topic": "L'élan dans le 360 tolyo tchagui", "a": "Peu ou pas d'élan pour apprendre : il gêne le passage de la hanche (StudentCarl, Gwai Lo Dan).", "b": "Un pas en avant aide à couvrir la distance ; l'élan s'ajoute à la fin (Rumy73, Inauen, Berlow).", "read": "Pas d'élan pour apprendre (et pas de place chez toi) : l'élan vient en dernier, au club."}, {"topic": "Le point de départ du 360 tolyo tchagui", "a": "Partir d'un tuyo tolyo tchagui bien maîtrisé (ATC).", "b": "Partir de l'an tchagui tournant ou du furyeu tchagui (Inauen, troubleenuf), ou du jeu de jambes (Touch Of Death).", "read": "Les deux marchent : l'appli garde le tolyo tchagui et ajoute l'an tchagui tournant bas comme marche vers le 360 crescent."}], "source": "Forum MartialTalk (360 tolyo tchagui marché, rotation serrée, hanche), van Roon (talon vers la cible, coudes serrés, frein par le genou), Inauen (pop 360)."}, {"id": 5, "name": "Retournés sautés", "kicks": ["Tuyo tuit tchagui", "Tuyo momdolyo tchagui"], "goal": "Les coups retournés sautés : saut, demi-tour et armé de tuit tchagui, puis le geste complet avec ton prof.", "validate": "club", "home": [{"where": "home", "ex": "Saut 180° puis armé de tuit tchagui", "note": "Réception sur deux pieds (Berlow).", "jump": true, "land": "Réception sur deux pieds, genoux fléchis, regard sur la cible.", "noimpact": {"ex": "pivot180", "note": "Pivot 180° sur la plante, puis armé de tuit tchagui tenu 2 s."}, "needs": []}, {"where": "home", "ex": "Rotation 360° seule, jambe « flottante » basse", "note": "La marche vers le tuyo momdolyo tchagui (Berlow).", "jump": true, "land": "Réception tenue 2 s, genoux fléchis.", "noimpact": {"ex": "pivot180", "note": "Pivot 180° sur la plante, jambe libre basse, position tenue 2 s, dans les deux sens."}, "needs": []}], "club": [{"where": "club", "ex": "Tuyo tuit tchagui complet", "note": "", "jump": false, "land": "", "noimpact": null, "needs": ["geste sauté et tourné complet"]}, {"where": "club", "ex": "Tuyo momdolyo tchagui complet", "note": "", "jump": false, "land": "", "noimpact": null, "needs": ["geste sauté et tourné complet"]}, {"where": "club", "ex": "Version 360° du tuit tchagui (casse, démonstration)", "note": "", "jump": false, "land": "", "noimpact": null, "needs": ["geste sauté et tourné complet", "pao"]}], "crit": [{"id": "s5_prof", "text": "Tuyo tuit tchagui réussi devant ton prof", "sides": false, "film": true, "how": "Au club : demande à quelqu'un de te filmer.", "look": ["Changement de garde, genoux montés", "La tête tourne avant le tronc", "Tronc vertical pendant la rotation", "Tibia parallèle au sol, poussée à l'horizontale", "Réception sur deux pieds, genoux fléchis"], "src": "Berlow (changement de garde, réception sur deux pieds), Lozo et Shaw (tête d'abord, tibia parallèle au sol)"}], "prof": [], "source": "Berlow (changement de garde, réception sur deux pieds, rotation 360° seule), Lozo et Shaw (tête d'abord)."}, {"id": 6, "name": "Au club seulement", "kicks": ["540", "Cheat 720", "Butterfly twist"], "goal": "Les coups les plus risqués : décrits ici pour que tu saches où tu vas, mais travaillés seulement au club, avec ton prof.", "validate": null, "home": [], "club": [{"where": "club", "ex": "540", "note": "Prérequis : 360 tolyo tchagui stable des deux côtés et une bonne détente. L'élan et la vitesse vers l'avant au départ font la réussite (Yoo 2014) ; le corps « s'arme » deux fois avant de frapper (van Roon) ; réception sur la jambe de frappe.", "jump": false, "land": "", "noimpact": null, "needs": ["élan", "geste sauté et tourné complet"]}, {"where": "club", "ex": "Cheat 720 et plus", "note": "Prérequis : un 540 stable (Welch, Inauen).", "jump": false, "land": "", "noimpact": null, "needs": ["élan", "geste sauté et tourné complet"]}, {"where": "club", "ex": "Butterfly twist", "note": "Prérequis : le butterfly kick. Fosse de sable ou tapis épais, avec quelqu'un qui pare, dans une salle de tricking ou de gymnastique (Flash Mavi).", "jump": false, "land": "", "noimpact": null, "needs": ["tapis épais", "partenaire", "geste sauté et tourné complet"]}], "crit": [], "prof": [], "source": "Yoo et al. 2014 (540), van Roon, Welch, Inauen, Flash Mavi (butterfly twist)."}];
 const PATH_PROF = {"topic": "Apprendre seul en vidéo", "a": "C'est possible avec une base solide (pratiquants du forum MartialTalk, Darebee).", "b": "À éviter sans enseignant : la rotation et la position se corrigent mal seul (Tez3, Dirty Dog, Taekwondo Preschool).", "read": "Les fondations à la maison, le geste complet validé au club."};
+// lot 3D-2 : éducatifs par étape (exercices spécifiques aux figures). k3d = animation de dev/3d/kick (kicks.js, drills.js) ;
+// dose = séries × répétitions PAR CÔTÉ (côté faible d'abord) ; side : "jambe" (jambe qui travaille) ou "sens" (sens de rotation) ;
+// jump = saut (seulement sur tapis, tatami ou herbe, sinon noimpact) ; pivot = pivot sur la plante (sur le tapis si moquette) ;
+// crit = critère de passage de l'étape que l'éducatif prépare. Aucun éducatif avec élan ou déplacement : tout se fait sur place.
+const EDU = [
+  { id: "e0_arme_tuit", step: 0, name: "Armé de Tuit tchagui tenu", k3d: "d_arme_tuit", sets: 2, reps: 4, hold: 3, repSec: 9, side: "jambe", pivot: true,
+    cues: ["Le regard part en premier, puis demi-tour sur la plante jusqu'à tourner le dos à ta cible.", "Genou près de la jambe d'appui, talon vers la cible, tibia parallèle au sol : tiens 3 s."],
+    err: "Pencher le tronc en avant pour monter le pied : le tronc reste vertical.", success: "Tenu 3 s, tibia à plat, tronc vertical, pied d'appui immobile.", crit: "s0_chamber", src: "Lozo (tibia parallèle au sol, tronc vertical) ; fiche cinématique §2" },
+  { id: "e0_arme_tolyo", step: 0, name: "Armé de Tolyo tchagui sur la plante", k3d: "d_arme_plante", sets: 2, reps: 4, hold: 3, repSec: 8, side: "jambe", pivot: true,
+    cues: ["Charge la jambe avant, puis monte le genou vers la cible en tournant le pied d'appui sur la plante.", "Talon d'appui décollé, tibia à plat, garde haute : tiens 3 s."],
+    err: "Laisser retomber le talon d'appui, ou se pencher en arrière.", success: "3 s sans reposer le pied, talon d'appui décollé, tibia à plat.", crit: "s0_kicks", src: "Hee Il Cho (armé et pivot ensemble) ; fiche cinématique §4" },
+  { id: "e0_tolyo_lent", step: 0, name: "Tolyo tchagui lent, retour à l'armé", k3d: "tolyo", speed: 0.25, sets: 2, reps: 5, repSec: 5, side: "jambe", pivot: true,
+    cues: ["Armé et pivot ensemble, puis extension lente à hauteur de hanche.", "Reviens à l'armé avant de reposer le pied, sans vaciller."],
+    err: "Poser le pied juste après l'extension : repasse toujours par l'armé.", success: "5 d'affilée sans poser le pied pour te rattraper.", crit: "s0_kicks", src: "Darebee (10 coups propres), van Roon et Shaw (pivot, talon vers la cible), Kurz (ré-armé)" },
+  { id: "e0_equilibre", step: 0, name: "Équilibre sur une jambe, garde haute", k3d: null, sets: 2, reps: 30, unit: "s", repSec: 1, side: "jambe",
+    cues: ["Genou d'appui un peu fléchi, regard sur un point fixe, garde haute.", "Les 10 dernières secondes, tourne lentement la tête à gauche et à droite."],
+    err: "Bloquer le genou d'appui complètement tendu.", success: "30 s sans poser l'autre pied ni sautiller.", crit: "s0_bal", src: "Sang H. Kim (tête, regard, alignement du corps)" },
+
+  { id: "e1_pivot180", step: 1, name: "Pivot 180° tête d'abord", k3d: "d_pivot180", sets: 2, reps: 5, repSec: 6, side: "sens", pivot: true,
+    cues: ["Tourne d'abord la tête vers l'épaule, puis pivote sur les deux plantes, talons décollés.", "Arrête-toi dos à la cible, genoux fléchis, regard par-dessus l'épaule : tiens 2 s."],
+    err: "Tourner la tête en dernier : le regard part en premier.", success: "Arrêt net sans pas de rattrapage, la tête arrivée avant le tronc.", crit: "s1_dwit", src: "Lozo, Shaw (la tête plus vite que le tronc)" },
+  { id: "e1_tuit_lent", step: 1, name: "Tuit tchagui lent et bas, décomposé", k3d: "d_tuit_lent", sets: 2, reps: 4, repSec: 9, side: "jambe", pivot: true, space: true,
+    cues: ["Demi-tour, armé (arrête-toi 1 s), extension à hauteur de hanche (1 s), ré-armé, pose.", "Au début, une main contre un mur pour l'équilibre. Vérifie la place derrière toi."],
+    err: "Réajuster le pied avant avant de tourner, ou ouvrir le genou sur le côté.", success: "Talon d'appui vers la cible, tronc vertical, sortie stable en garde.", crit: "s1_dwit", src: "Lozo (tête d'abord, pas de réajustement), Kurz (ré-armé) ; fiche cinématique §2" },
+  { id: "e1_momdolyo_lent", step: 1, name: "Momdolyo tchagui lent, jambe basse", k3d: "momdolyo", speed: 0.25, sets: 2, reps: 4, repSec: 7, side: "jambe", pivot: true, space: true,
+    cues: ["La tête tourne en premier, puis les épaules, les hanches et la jambe.", "Jambe basse jusqu'au bout de la rotation, à hauteur de ventre ; replie le genou juste après la cible."],
+    err: "Lancer la jambe tendue dès le départ, en balancier.", success: "Pivot sur la plante, talon d'appui vers la cible, sortie stable en garde.", crit: "s1_huryeo", src: "van Roon (jambe basse jusqu'au bout de la rotation), Kurz (impact à 180° de rotation) ; fiche cinématique §3" },
+  { id: "e1_miroir", step: 1, name: "Positions fixes au miroir", k3d: null, sets: 2, reps: 3, repSec: 8, side: "jambe",
+    cues: ["Devant un miroir, tiens 2 s chaque position du Tuit tchagui : armé, extension, ré-armé.", "Vérifie que rien ne bouge avant la tête : le coup ne s'annonce pas."],
+    err: "Tourner les épaules avant la tête.", success: "Chaque position tenue 2 s sans vaciller.", crit: "s1_dwit", src: "Lozo, Shaw (miroir)" },
+
+  { id: "e2_elan", step: 2, name: "Genou d'élan sauté, bras lancés puis serrés", k3d: "d_elan_saut", sets: 2, reps: 5, repSec: 5, side: "jambe", jump: true,
+    land: "Réception sur la plante puis le talon, genou fléchi dans l'axe du pied, sans bruit.",
+    noimpact: { name: "Genou d'élan sur la pointe, sans décoller", k3d: "d_elan_pointe", note: "Même geste de bras ; le pied d'appui monte seulement sur la pointe." },
+    cues: ["Le genou monte haut et devant ; les bras partent vers le haut au décollage.", "Puis serre les bras contre toi : c'est ce qui fera tourner."],
+    err: "Lancer la jambe tendue au lieu de monter le genou.", success: "Genou à hauteur de hanche, réception silencieuse.", crit: "s2_tuck", src: "Enkamp (genou d'élan, réception)" },
+  { id: "e2_saut180", step: 2, name: "Saut sur place 180°, sans frappe", k3d: "d_saut180", sets: 2, reps: 3, repSec: 7, side: "sens", jump: true,
+    land: "Réception sur les deux pieds, plantes puis talons, genoux fléchis, tenue 2 s.",
+    noimpact: { name: "Pivot 180° sur la plante, tenu 2 s", k3d: "d_pivot180", pivot: true, note: "Dans les deux sens : arrêt net, position tenue 2 s." },
+    cues: ["Regard d'abord, bras lancés au décollage puis serrés pour tourner.", "Retombe dos à ton point de départ, genoux fléchis, et tiens 2 s."],
+    err: "Retomber jambes tendues, ou faire un pas pour te rattraper.", success: "3 sur 3 dans chaque sens, réception tenue 2 s sans pas.", crit: "s2_360", src: "Chou & Link (sauts tournés), Enkamp (réception), van Roon (bras serrés)" },
+  { id: "e2_saut360", step: 2, name: "Saut sur place 360°, sans frappe", k3d: "d_saut360", sets: 2, reps: 3, repSec: 7, side: "sens", jump: true,
+    land: "Réception sur les deux pieds, plantes puis talons, genoux fléchis, tenue 2 s.",
+    noimpact: { name: "Tour sur la plante, genou d'élan serré", k3d: "d_tour_genou", pivot: true, note: "Le tour complet sans décoller, lentement, dans les deux sens ; arrêt stable en garde." },
+    cues: ["Passe au 360° quand le 180° puis le 270° sont propres.", "Tu retombes face au même point, genoux fléchis, sans pas de rattrapage."],
+    err: "Ouvrir les bras pendant le tour : tu ralentis et tu retombes de travers.", success: "3 sur 3 dans chaque sens, face au même point, tenu 2 s.", crit: "s2_360", src: "Chou & Link (sauts tournés), Enkamp (réception), van Roon (bras serrés)" },
+  { id: "e2_groupes", step: 2, name: "Sauts groupés bas", k3d: null, sets: 2, reps: 5, repSec: 3, side: "", jump: true,
+    land: "Réception sur l'avant du pied puis le talon, genoux fléchis dans l'axe des pieds, sans bruit.",
+    noimpact: { name: "Montées de genou rapides sans décoller", k3d: null, note: "Sur la pointe des pieds, genoux à hauteur de hanche." },
+    cues: ["Genoux vers la poitrine, sans chercher la hauteur.", "Tu retombes au même endroit, sans bruit."],
+    err: "Genoux qui rentrent vers l'intérieur à la réception.", success: "Réception silencieuse, genoux dans l'axe des pieds.", crit: "s2_tuck", src: "Enkamp (réception), grille des sauts groupés" },
+
+  { id: "e3_changement", step: 3, name: "Genou d'élan et changement de jambe", k3d: "d_changement", sets: 2, reps: 4, repSec: 7, side: "jambe", jump: true,
+    land: "Réception sur la jambe d'élan, plante puis talon, genou fléchi ; puis pose l'autre pied, garde remise.",
+    noimpact: { name: "Genou d'élan sur la pointe, puis changement de jambe sans décoller", k3d: "d_elan_pointe", note: "Monte le genou droit sur la pointe, repose, puis arme la jambe gauche, sans quitter le sol." },
+    cues: ["Le genou droit monte, tu décolles bas ; en l'air, la droite descend et la gauche s'arme.", "Retombe sur la jambe d'élan et garde l'armé 1 s."],
+    err: "Sauter sans monter le genou d'élan d'abord.", success: "Réception stable sur la jambe d'élan, armé gardé, garde remise.", crit: "s3_low", src: "Berlow (genou monté avant le saut) ; fiche cinématique §8" },
+  { id: "e3_tolyo", step: 3, name: "Tolyo tchagui lent et bas", k3d: "tolyo", speed: 0.25, sets: 2, reps: 5, repSec: 5, side: "jambe", pivot: true,
+    cues: ["Armé haut, pivot du pied d'appui, extension à hauteur de hanche.", "Un coup solide au sol avant de le sauter."],
+    err: "Armé sur le côté au lieu de monter le genou vers la cible.", success: "5 coups propres d'affilée, retour à l'armé.", crit: "s3_low", src: "Russell (coup solide au sol avant d'être sauté), Kurz" },
+  { id: "e3_ap", step: 3, name: "Armé d'Ap tchagui sur la pointe, extension lente", k3d: null, sets: 2, reps: 5, repSec: 5, side: "jambe",
+    cues: ["Monte sur la pointe du pied d'appui en armant le genou au-dessus de la ceinture.", "Tends lentement à hauteur de hanche, orteils relevés, puis ré-arme."],
+    err: "Se pencher en arrière pendant l'extension.", success: "Sur la pointe pendant tout le geste, sans vaciller.", crit: "s3_low", src: "Kurz (ap tchagui), Berlow" },
+
+  { id: "e4_tour", step: 4, name: "Tour sur la plante, genou d'élan serré", k3d: "d_tour_genou", sets: 2, reps: 3, repSec: 8, side: "sens", pivot: true,
+    cues: ["La tête part, le pied avant pivote sur la plante, le genou d'élan monte serré.", "Tour complet lent : la jambe d'élan reste au centre, bras serrés, puis retour en garde."],
+    err: "Ouvrir le genou en grand cercle : tu tournes moins vite et tu perds l'équilibre.", success: "Tour complet sans poser le pied, retour stable en garde.", crit: "s4_tornado", src: "MartialTalk, andyjeffries (rotation serrée), van Roon (coudes serrés) ; fiche cinématique §7" },
+  { id: "e4_tolyo", step: 4, name: "Tolyo tchagui lent : la hanche passe", k3d: "tolyo", speed: 0.25, sets: 2, reps: 5, repSec: 5, side: "jambe", pivot: true,
+    cues: ["Talon d'appui vers la cible à l'impact : la hanche passe par-dessus.", "C'est ce passage de hanche qui fait un vrai 360 tolyo tchagui, pas un croissant."],
+    err: "Garder la hanche de face : le coup devient un croissant.", success: "Talon d'appui vers la cible à chaque coup.", crit: "s4_tornado", src: "ATC (hanche qui tourne), van Roon" },
+  { id: "e4_marche", step: 4, name: "360 tolyo tchagui « marché », sans saut", k3d: null, sets: 2, reps: 3, repSec: 8, side: "jambe", pivot: true,
+    cues: ["Pas, tour, genou, changement, tolyo tchagui lent : tout au sol.", "Répète lentement jusqu'à sentir la force venir de la torsion du tronc."],
+    err: "Pousser avec les bras au lieu de tourner le tronc.", success: "Enchaînement fluide, sortie stable en garde.", crit: "s4_tornado", src: "JP3, MartialTalk" },
+
+  { id: "e5_saut_arme", step: 5, name: "Saut 180° puis armé de Tuit tchagui", k3d: "d_saut180_arme", sets: 2, reps: 3, repSec: 9, side: "jambe", jump: true,
+    land: "Réception sur deux pieds, genoux fléchis, regard sur la cible.",
+    noimpact: { name: "Pivot 180° puis armé de Tuit tchagui tenu 2 s", k3d: "d_arme_tuit", pivot: true, note: "Pivot sur la plante, puis armé tenu 2 s." },
+    cues: ["Demi-tour sauté, réception sur deux pieds, regard sur la cible par-dessus l'épaule.", "Puis armé de Tuit tchagui : genou près de la jambe d'appui, talon vers la cible, tenu 2 s."],
+    err: "Armer avant d'être stable sur les deux pieds.", success: "Réception sur deux pieds sans pas, armé tenu 2 s.", crit: "s5_prof", src: "Berlow (réception sur deux pieds), Lozo (tibia parallèle au sol)" },
+  { id: "e5_saut360", step: 5, name: "Rotation 360° seule, jambes basses", k3d: "d_saut360", sets: 2, reps: 3, repSec: 7, side: "sens", jump: true,
+    land: "Réception tenue 2 s, genoux fléchis.",
+    noimpact: { name: "Tour sur la plante, genou d'élan serré", k3d: "d_tour_genou", pivot: true, note: "Le tour complet sans décoller, lentement, dans les deux sens ; arrêt stable en garde." },
+    cues: ["La marche vers le tuyo momdolyo tchagui : le tour complet d'abord, sans frappe.", "Bras serrés, tête en premier, réception face au même point."],
+    err: "Lever une jambe en l'air avant d'avoir un tour propre.", success: "Tour complet, réception tenue 2 s sans pas.", crit: "s5_prof", src: "Berlow (rotation 360° seule)" },
+  { id: "e5_tuit", step: 5, name: "Tuit tchagui lent et bas, décomposé", k3d: "d_tuit_lent", sets: 2, reps: 4, repSec: 9, side: "jambe", pivot: true, space: true,
+    cues: ["Tête d'abord, demi-tour, armé, extension, ré-armé : chaque position tenue 1 s.", "La base du tuyo tuit tchagui : le geste doit être propre au sol."],
+    err: "Partir en toupie et perdre l'équilibre.", success: "Talon d'appui vers la cible, sortie stable en garde.", crit: "s5_prof", src: "Lozo, Shaw (tête d'abord) ; fiche cinématique §2" },
+];
 const CLUB_NEEDS = ["élan", "course", "saut en longueur", "saut en contrebas", "pao", "sac", "partenaire", "tapis épais", "geste sauté et tourné complet"];
 const FILM_TIP = "Filme-toi : téléphone de côté, à environ 3 m, à hauteur de hanche ; de face pour la réception.";
 const NO_RUNUP = "Pas d'élan à la maison : moins de 2 m, c'est trop court.";
@@ -1568,9 +1687,9 @@ const Game = {
     const e = epochDay(day), level = Game.levelForXp(P.profile.xp), per = personal();
     const plan = planFor(e), type = plan ? plan.key : null;
     if (!type) {
-      if (isClub(e)) return { type: null, club: true, name: "Entraînement au club", rounds: 0, minutes: 0, warmup: [], exercises: [], stretches: [], maxDiff: 1, fams: [] };
+      if (isClub(e)) return { type: null, club: true, name: "Entraînement au club", rounds: 0, minutes: 0, warmup: [], tech: [], exercises: [], stretches: [], maxDiff: 1, fams: [] };
       const st = stretchesFor(e, 4);
-      return { type: null, name: "Récupération active", rounds: 1, minutes: 6, warmup: [], exercises: [], stretches: st, maxDiff: 1, fams: [] };
+      return { type: null, name: "Récupération active", rounds: 1, minutes: 6, warmup: [], tech: [], exercises: [], stretches: st, maxDiff: 1, fams: [] };
     }
     const S0 = SESSIONS[type];
     // difficulté : niveau du jeu, ceinture (débutant = plus facile au début), âge
@@ -1604,8 +1723,9 @@ const Game = {
     const rest = S0.rest || per.rest;
     const warmSec = warmup.reduce((a, x) => a + setSec(x) + 5, 0), coolSec = stretches.reduce((a, x) => a + setSec(x) + 5, 0);
     const mainSec = rounds * exercises.reduce((a, x) => a + setSec(x), 0) + Math.max(0, rounds * exercises.length - 1) * rest;
-    return { type, name: plan.name, rounds, warmup, exercises, stretches, rest, warmMin: Math.round(warmSec / 60), mainMin: Math.round(mainSec / 60),
-             minutes: Math.round((warmSec + mainSec + coolSec) / 60), maxDiff, fams: [...new Set(picked.map(x => x.fam))] };
+    const { tech, techMin } = techFor(e, mini);   // lot 3D-2 : bloc « Technique de ton étape » juste après l'échauffement
+    return { type, name: plan.name, rounds, warmup, tech, techMin, exercises, stretches, rest, warmMin: Math.round(warmSec / 60), mainMin: Math.round(mainSec / 60),
+             minutes: Math.round((warmSec + mainSec + coolSec) / 60) + techMin, maxDiff, fams: [...new Set(picked.map(x => x.fam))] };
   },
   /** Dernière séance prévue avant aujourd'hui ratée (sans joker) ? -> message bienveillant + bonus de retour */
   comeback(t) {
@@ -1877,7 +1997,7 @@ function render() {
     <div class="notif ${S.notif ? "show" : ""}" id="notif"><div class="row" style="align-items:flex-start"><div class="nm">${mascot(42, S.notif?.mood || "happy", S.notif?.pose || "flex")}</div><div class="grow"><div class="app">Coachy Taekwondo · maintenant</div><div class="ti">${S.notif ? esc(S.notif.ti) : ""}</div><div class="tx">${S.notif ? esc(S.notif.tx) : ""}</div></div></div></div>
     <div class="content" id="content">${gloss(body)}</div>
     ${onb ? "" : `<nav class="nav">${[[0,"home","Aujourd'hui"],[1,"stairs","Parcours"],[4,"search","Exercices"],[2,"calendar","Planning"],[3,"user","Profil"]].map(([k, i, l]) => `<button class="${S.tab === k ? "on" : ""}" data-tab="${k}">${ico(i)}${l}</button>`).join("")}</nav>`}
-    ${[stepView, testView, goalsView, bilanView, sheetView, groupView, levelsView, recapView, shareView, dialogView, playerView, finishView, mapView, levelUpView, chestView].map(f => gloss(f())).join("")}${S.toast ? `<div class="toast" role="status">${S.toast}</div>` : ""}`;
+    ${[stepView, goalsView, bilanView, sheetView, groupView, levelsView, recapView, shareView, dialogView, playerView, testView, finishView, mapView, levelUpView, chestView].map(f => gloss(f())).join("")}${S.toast ? `<div class="toast" role="status">${S.toast}</div>` : ""}`;
   if (S.keepScroll) { document.getElementById("content").scrollTop = sc; S.keepScroll = false; }
   S.shown = [S.test && "test:" + S.test.id, S.goalsOpen && "goals", S.bilan && "bilan"].filter(Boolean);
   for (const id of ["testsc", "goalsc", "bilansc"]) { const el = document.getElementById(id); if (el && S["sc_" + id] != null && el.style.animation === "none") el.scrollTop = S["sc_" + id]; }
@@ -1887,6 +2007,7 @@ function render() {
   positionTour();
   if (S.map && S.mapScroll) { const m = document.getElementById("mapsc"); if (m) { const me = m.querySelector(".mapme"); m.scrollTop = me.offsetTop - m.clientHeight / 2; } S.mapScroll = false; }
   if (use3d()) D3.sync();
+  mountKickMini();
 }
 
 // ------------------------------------------------ bilan du dimanche
@@ -1907,11 +2028,13 @@ function weekQual(m) {
     if (!isHome(e)) continue;
     const w = Game.workoutFor(fromEpochDay(e), false);
     for (const x of w.exercises) { const q = FAMS[x.fam].q; plan[q] = (plan[q] || 0) + w.rounds; }
+    plan.technique = (plan.technique || 0) + (w.tech || []).length;
     plan.souplesse = (plan.souplesse || 0) + w.stretches.length;
   }
   const club = Array.from({ length: 7 }, (_, i) => m + i).filter(isClub), clubDone = P.profile.clubDays.filter(e => e >= m && e <= m + 6).length;
   return QUALS.map(([k, name]) => {
     if (k === "explo") return { k, name, off: true, txt: "sauts : après l'étape 0, sur sol qui amortit" };
+    if (k === "technique" && (plan.technique || done.technique)) { const n = (done.technique || 0) + clubDone, of = (plan.technique || 0) + club.length; return { k, name, n, of, r: of ? n / of : 0, txt: club.length ? "maison et club" : "à la maison" }; }
     if (k === "cardio" || k === "technique") return club.length ? { k, name, n: clubDone, of: club.length, r: clubDone / club.length, txt: "au club" } : { k, name, off: true, txt: "au club" };
     const of = plan[k] || 0, n = done[k] || 0;
     return { k, name, n, of, r: of ? n / of : 0, off: !of && !n };
@@ -1929,6 +2052,9 @@ function qualCard() {
     ${low.length ? `<p class="small" style="color:#A30D26;margin-top:8px">Un peu oubliés cette semaine : ${low.join(", ")}. Une séance bonus peut aider.</p>` : ""}</div>`;
 }
 const NO_JUMP_MSG = "Pas de sauts dans tes séances pour l'instant : ils viendront après l'étape 0, si ton sol amortit.";
+// séance du jour : sauts du bloc technique (seulement sur tapis, tatami ou herbe) ou message sans saut
+const sessJumpMsg = w => (w.tech || []).some(x => x.jump) ? `${JUMP_WHERE()} Sur place seulement, jamais d'élan ni de bond en longueur à la maison. Peu de sauts, en début de séance, frais.`
+  : (w.tech || []).some(x => x.swap) ? "Les sauts sur place demandent un sol qui amortit (tapis, tatami, herbe). Sur ton sol, on garde les versions sans impact." : NO_JUMP_MSG;
 const SAFETY = "Douleur au genou, à la cheville ou au dos : arrête l'exercice. L'échauffement est obligatoire, et on ne fait jamais d'étirement en rebond.";
 function weekRecap(m) {
   const in7 = e => e >= m && e <= m + 6;
@@ -1974,9 +2100,11 @@ function sessRows(w) {
   const row = (x, i) => `<div class="exr" data-demo="${i}"><div class="mb an">${demoThumb(x)}</div><div class="grow"><div class="n">${esc(x.name)}${P.liked.includes(x.name) ? `<span class="lk">${ico("heart", "fill")}</span>` : ""}${Object.values(P.upg).includes(x.name) ? `<span class="upb">niveau +</span>` : ""}</div><div class="a">${esc(x.amount)}${x.side ? " · " + esc(x.side) : ""} · ${esc(famName(x.fam))}</div></div><span class="go">${ico("play", "fill")}</span></div>`;
   const grp = (k, title, sub) => `<div class="exr grp" data-group="${k}"><div class="mb an">${famTile(k === "warm" ? "W" : "S")}</div><div class="grow"><div class="n">${title}</div><div class="a">${sub}</div></div><span class="go">${ico("right")}</span></div>`;
   let h = "";
-  if (w.warmup.length) h += `<div class="exh">1 · Échauffement</div>` + grp("warm", "Échauffement dynamique", `${w.warmMin} min · ${w.warmup.length} mouvements · obligatoire`);
-  if (w.exercises.length) h += `<div class="exh">2 · ${esc(w.name)} · ${w.rounds} tour${w.rounds > 1 ? "s" : ""}</div>` + w.exercises.map(row).join("");
-  if (w.stretches.length) h += `<div class="exh">${w.exercises.length ? "3 · " : ""}Étirements tenus</div>` + grp("cool", "Étirements tenus", `${w.stretches.length} étirements · ${personal().hold} s, sans rebond`);
+  let n = 0;
+  if (w.warmup.length) h += `<div class="exh">${++n} · Échauffement</div>` + grp("warm", "Échauffement dynamique", `${w.warmMin} min · ${w.warmup.length} mouvements · obligatoire`);
+  if ((w.tech || []).length) h += `<div class="exh tech">${++n} · Technique de ton étape ${P.path.step} · ${w.techMin} min</div>` + w.tech.map(x => `<div class="exr edur"${has3d(x.k3d) ? ` data-act="edu3d" data-id="${x.k3d}"` : ""}><div class="mb an e3t">${has3d(x.k3d) ? `<span>3D</span>` : ico("stairs")}</div><div class="grow"><div class="n">${esc(x.name)}${x.swap ? ` <span class="nitag">sans impact</span>` : ""}</div><div class="a">${esc(x.amount)}${x.sideTxt ? " · " + esc(x.sideTxt) : ""}</div></div>${has3d(x.k3d) ? `<span class="go">${ico("play", "fill")}</span>` : ""}</div>`).join("");
+  if (w.exercises.length) h += `<div class="exh">${++n} · ${esc(w.name)} · ${w.rounds} tour${w.rounds > 1 ? "s" : ""}</div>` + w.exercises.map(row).join("");
+  if (w.stretches.length) h += `<div class="exh">${w.exercises.length ? `${++n} · ` : ""}Étirements tenus</div>` + grp("cool", "Étirements tenus", `${w.stretches.length} étirements · ${personal().hold} s, sans rebond`);
   return h;
 }
 function todayView() {
@@ -2019,7 +2147,7 @@ function todayView() {
       ${training ? `<div class="seg"><button class="${!S.mini ? "on" : ""}" data-mini="0">Complète</button><button class="${S.mini ? "on" : ""}" data-mini="1">Courte</button></div>` : ""}
       ${per.young && training ? `<div class="tonemsg" style="margin:0 0 8px">Volumes adaptés à ton âge : moins de répétitions et de tours.</div>` : ""}
       ${sessRows(w)}
-      ${training ? `<div class="safety">${esc(NO_JUMP_MSG)}${floorTip() ? `<br>${esc(floorTip())}` : ""}</div>` : ""}
+      ${training ? `<div class="safety">${esc(sessJumpMsg(w))}${floorTip() ? `<br>${esc(floorTip())}` : ""}</div>` : ""}
     </div>`;
   return `
     <div class="hero">
@@ -2035,6 +2163,7 @@ function todayView() {
       ${heroBelt()}
     </div>
     ${goalCard()}
+    ${k3dCard("today")}
     ${recapCard()}
     ${coachBubble(line, done ? "cheer" : "happy", false, 78, done ? "cheer" : !training ? "rest" : isBusy(S.now) ? "wave" : "flex")}
     ${card}
@@ -2154,11 +2283,109 @@ function kick3dButtons(names) {
   if (!list.length) return "";
   return `<div class="k3dbtns">${list.map(n => `<button class="k3dbtn" data-act="kick3d" data-kick="${esc(n)}"><i><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></i><span>Voir le coup en 3D<small>${esc(n)}</small></span></button>`).join("")}</div>`;
 }
-function openKick3d(kick, list) {
+function openKick3d(kick, list, leg) {
   if (!K3D) return;
-  K3D.open({ kick, list: list || [kick], leg: kickLeg(), sex: P.sex === "f" ? "f" : "m" });
+  K3D.open({ kick, list: list || [kick], leg: leg || kickLeg(), sex: P.sex === "f" ? "f" : "m", onClose: () => { if (S.player) render(); } });
 }
-if (K3D) K3D.ready.then(ok => { if (!ok) render(); });
+// la 3D (WebGL) arrive après le premier rendu : on redessine pour faire apparaître les boutons et la vue du lecteur
+if (K3D) K3D.ready.then(() => render());
+
+// =============================================================== lot 3D-2 : éducatifs par étape (données EDU, en tête du fichier)
+const has3d = id => !!(id && K3D && K3D.ok !== false && K3D.has(id));
+const eduOf = k => EDU.filter(e => e.step === k);
+// version faisable chez toi : un saut devient sa variante sans impact si le sol n'amortit pas, ou à partir de 50 ans (jumpsOk)
+function eduRes(e) {
+  const swap = !!e.jump && !jumpsOk(), n = swap ? e.noimpact : null;
+  return { ...e, name: n ? n.name : e.name, k3d: n ? n.k3d : e.k3d, note: n ? n.note : "", swap, jump: !!e.jump && !swap, pivot: n ? !!n.pivot : !!e.pivot, orig: e.name };
+}
+const eduReps = e => personal().young ? Math.max(3, e.reps - (e.unit === "s" ? 10 : 1)) : e.reps;   // moins de 18 ans : un peu moins
+const eduSides = e => e.side ? sideOrder() : [null];                                                // côté faible d'abord
+const eduSideTxt = e => !e.side ? "" : e.side === "sens" ? `vers la ${sideOrder()[0]} d'abord` : `jambe ${sideOrder()[0]} d'abord`;
+const eduSideLbl = (e, s) => e.side === "sens" ? `Tour vers la ${s}` : `Jambe ${s}`;
+const eduAmount = (e, sets = e.sets) => `${sets} × ${eduReps(e)}${e.unit === "s" ? " s" : ""}${e.hold ? `, tenu ${e.hold} s` : ""}${e.side === "sens" ? " dans chaque sens" : e.side ? " par jambe" : ""}`;
+// durée estimée : répétitions + 20 s entre deux séries, pour chaque côté, + 15 s de mise en place
+const eduSec = (e, sets) => eduSides(e).length * (sets * eduReps(e) * (e.unit === "s" ? 1 : e.repSec) + (sets - 1) * 20) + 15;
+// bloc « Technique de ton étape » (8 à 12 min, après l'échauffement) : 3 éducatifs de l'étape en cours (2 en séance courte),
+// ceux qui ont leur 3D d'abord, qui tournent d'un jour à l'autre ; une série de plus si le bloc fait moins de 8 min.
+function techFor(e, mini) {
+  const list = eduOf(P.path.step).map(eduRes);
+  const uniq = list.filter((x, i) => list.findIndex(y => y.name === x.name) === i);   // deux sauts remplacés par le même pivot
+  if (!uniq.length) return { tech: [], techMin: 0 };
+  const rot = (a, n) => a.map((_, i) => a[(i + n) % a.length]);
+  const w3 = uniq.filter(x => K3D && K3D.has(x.k3d)), wo = uniq.filter(x => !(K3D && K3D.has(x.k3d))), want = mini ? 2 : 3;
+  let pick = w3.length ? rot(w3, e).slice(0, want) : [];
+  if (pick.length < want && wo.length) pick = pick.concat(rot(wo, e).slice(0, want - pick.length));
+  pick.sort((a, b) => uniq.indexOf(a) - uniq.indexOf(b));
+  const sets = pick.map(x => x.sets), sec = () => pick.reduce((a, x, i) => a + eduSec(x, sets[i]), 0);
+  if (!mini) { for (let i = 0; i < pick.length && sec() < 8 * 60; i++) sets[i]++; while (sec() > 12 * 60 && sets.some(v => v > 1)) sets[sets.indexOf(Math.max(...sets))]--; }
+  return { tech: pick.map((x, i) => ({ ...x, sets: sets[i], amount: eduAmount(x, sets[i]), sideTxt: eduSideTxt(x) })), techMin: Math.round(sec() / 60) };
+}
+// critères de l'étape que le bloc prépare et qui ne sont pas encore réussis : proposés en auto-test à la fin du bloc
+function techChecks(w) {
+  const ids = [...new Set((w.tech || []).map(x => x.crit).filter(Boolean))];
+  return ids.map(critOf).filter(r => r && r.k === P.path.step && editable(r.k) && !critDone(r.c)).map(r => r.c);
+}
+const carpetEdu = () => hasFloor("mat") ? "Sur moquette, le pied accroche : fais ce pivot sur le tapis." : "Sur moquette, le pied accroche : fais ce pivot sur un sol lisse, pieds nus.";
+// une ligne d'éducatif (fiche d'étape, bibliothèque)
+function eduRow(x) {
+  const r = critOf(x.crit);
+  return `<div class="pl edu ${x.swap ? "noimp" : x.jump ? "jump" : ""}" data-edu="${x.id}"><div class="pn"><span>${esc(x.name)}${x.swap ? ` <span class="nitag">sans impact</span>` : ""}</span>${has3d(x.k3d) ? `<button class="e3d" data-act="edu3d" data-id="${x.k3d}">${ico("play", "fill")}3D</button>` : `<span class="efiche">fiche</span>`}</div>
+    <div class="pt"><b>${esc(eduAmount(x))}</b>${x.side ? ` · ${esc(eduSideTxt(x))}` : ""}</div>
+    <div class="pt">${esc(x.swap ? x.note : x.cues[0])}</div>
+    ${x.jump ? `<div class="land">${esc(x.land)}</div>` : ""}${x.pivot && hasFloor("carpet") ? `<div class="pt ecarp">${esc(carpetEdu())}</div>` : ""}${x.space && !P.tkd.space ? `<div class="pt ecarp">Espace réduit : jambe pas complètement tendue, vérifie la place autour de toi.</div>` : ""}
+    <div class="eok">${ico("check")}<span>Réussi quand : ${esc(x.success)}${r ? `<i>Prépare : ${esc(r.c.text)}</i>` : ""}</span></div></div>`;
+}
+// « Coups en 3D » : tous les coups qui ont leur démo + les éducatifs 3D de l'étape en cours ; ouvert sur le coup de l'étape
+function open3dList() {
+  const st = PATH[P.path.step];
+  const kicks = (K3D ? K3D.kicks : []).filter(k => k.strike && !k.id.startsWith("d_")).map(k => k.id);
+  const edus = [...new Set(eduOf(st.id).map(eduRes).map(x => x.k3d).filter(id => K3D && K3D.has(id)))];
+  const first = st.kicks.map(n => K3D && K3D.idOf(n)).find(Boolean) || edus[0] || "tuit";
+  return { first, list: [...new Set([first, ...edus, ...kicks.filter(k => k !== first)])] };
+}
+function k3dCard(where) {
+  if (!K3D || K3D.ok === false) return "";
+  const st = PATH[P.path.step], o = open3dList(), nE = o.list.filter(id => id.startsWith("d_")).length;
+  const own = st.kicks.filter(n => K3D.has(n)), pl = (n, w) => `${n} ${w}${n > 1 ? "s" : ""}`;
+  return `<button class="k3dcard ${where}" data-act="open3d"><span class="k3i"><svg viewBox="0 0 24 24"><path d="M12 2.5 3.5 7v10L12 21.5 20.5 17V7z M3.5 7 12 11.5 20.5 7 M12 11.5v10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span>
+    <span class="grow"><b>Coups en 3D</b><small>Étape ${st.id} : ${own.length ? pl(own.length, "coup") + (nE ? " et " : "") : ""}${nE ? pl(nE, "éducatif") : ""}, au ralenti et sous tous les angles</small></span>${ico("play", "fill")}</button>`;
+}
+// lecteur : un éducatif du bloc technique, avec la 3D en boucle (côté du pas en cours)
+function techStepView(pl, s, prog) {
+  const x = s.x, last = pl.k === pl.steps.length - 1, d3 = has3d(x.k3d) && K3D.ok;
+  const fig = d3 ? `<div class="bigfig k3fig"><div class="pk3d" data-k3d="${x.k3d}" data-k3leg="${s.leg}" data-speed="${x.speed || 0.5}"></div></div>`
+    : `<div class="bigfig txt"><div class="tcard"><div class="lbl">Fiche</div><ol>${x.cues.map(c => `<li>${esc(c)}</li>`).join("")}</ol><div class="errf"><b>Erreur fréquente :</b> ${esc(x.err)}</div></div></div>`;
+  const warn = x.jump ? `<div class="pland">${esc(JUMP_WHERE())} ${esc(x.land)}</div>` : x.swap ? `<div class="pland ni">Sans impact : ${esc(x.note)}</div>` : x.pivot && hasFloor("carpet") ? `<div class="pland">${esc(carpetEdu())}</div>` : "";
+  return `<div class="player tech"><div class="ph"><button class="close" data-act="quit" aria-label="Quitter">${ico("x")}</button>${prog}</div>
+    <div class="body">
+      <span class="phase tech">Technique de l'étape ${P.path.step}</span><div class="count">Éducatif ${s.i + 1} sur ${s.n}</div>
+      ${fig}
+      <h2>${esc(x.name)}</h2>
+      ${s.sideLbl ? `<div class="sidetag">${esc(s.sideLbl)}${s.first ? " d'abord" : ""}</div>` : ""}
+      <div class="pcue">${esc(d3 ? x.cues[1] || x.cues[0] : x.success)}</div>
+      ${warn}
+      <div class="amt">${x.sets} × ${eduReps(x)}<small>${x.unit === "s" ? " s" : ""}${x.hold ? `, tenu ${x.hold} s` : ""}</small></div>
+      <div class="row" style="gap:18px;margin-top:10px;justify-content:center">${d3 ? `<button class="lnk" data-act="edu3d" data-id="${x.k3d}" data-k3leg="${s.leg}">Voir en grand, au ralenti</button>` : ""}</div>
+    </div>
+    <div class="foot"><button class="cta" data-act="doneStep">${ico("check")}${s.first ? "Côté suivant" : last ? "Terminer" : "C'est fait"}</button></div></div>`;
+}
+// fin du bloc technique : les critères à vérifier (auto-test)
+function checkStepView(pl, s, prog) {
+  return `<div class="player tech"><div class="ph"><button class="close" data-act="quit" aria-label="Quitter">${ico("x")}</button>${prog}</div>
+    <div class="body"><span class="phase tech">Fin du bloc technique</span><h2 style="font-size:28px">À vérifier</h2>
+      <p class="pcue" style="margin-top:4px">Tu viens de préparer ces critères de l'étape ${P.path.step}. Tu te sens prêt ? Fais l'auto-test maintenant (2 minutes), sinon continue la séance.</p>
+      <div class="tchk">${s.crits.map(c => `<div class="tcrit"><span class="grow">${esc(c.text)}${critToVerify(c) ? ` <span class="tvtag">à vérifier</span>` : ""}</span><button class="cbtn" data-act="openTest" data-c="${c.id}">${ico("video")}Auto-test</button></div>`).join("")}</div>
+    </div>
+    <div class="foot"><button class="cta" data-act="doneStep">${ico("right")}Continuer la séance</button></div></div>`;
+}
+// vue 3D du lecteur : replacée après chaque rendu (l'élément et sa boucle survivent au innerHTML)
+function mountKickMini() {
+  if (!K3D || !K3D.ok) return;
+  const slot = document.querySelector(".pk3d");
+  if (!slot) return K3D.mini(null);
+  if (K3D.isOpen()) return;
+  K3D.mini(slot, { kick: slot.dataset.k3d, leg: slot.dataset.k3leg, sex: P.sex === "f" ? "f" : "m", speed: +slot.dataset.speed || 0.5 });
+}
 
 function stepView() {
   if (S.step == null) return "";
@@ -2181,6 +2408,7 @@ function stepView() {
     ${gl.length ? `<div class="goalat">${ico("target")}<span>Ton but : ${gl.map(g => esc(g.name)).join(", ")}</span></div>` : ""}
     <p class="goaltxt">${esc(st.goal)}</p>
     ${k >= 3 ? `<div class="safety">${esc(NO_RUNUP)}</div>` : ""}
+    ${eduOf(k).length ? `<div class="psec" data-part="edu">${ico("play")}Éducatifs de l'étape</div><p class="small" style="line-height:1.45;margin:0 0 6px">Exercices spécifiques des figures, sur place : côté faible d'abord. Ils reviennent dans le bloc « Technique » de tes séances quand l'étape est en cours.</p><div class="plist">${eduOf(k).map(eduRes).map(eduRow).join("")}</div>` : ""}
     ${st.home.length ? `<div class="psec" data-part="home">${ico("home")}À la maison</div>${jn}<div class="plist">${st.home.map(pathLine).join("")}</div>` : ""}
     <div class="psec" data-part="club">${ico("shield")}Au club</div><div class="plist">${st.club.map(pathLine).join("")}</div>
     ${st.crit.length ? `<div class="psec" data-part="crit">${ico("stairs")}Pour passer à l'étape suivante</div>${lvLegend()}${st.crit.map(c => critRow(c, st, k)).join("")}${validateBlock(st, k)}` : `<p class="small" style="line-height:1.45;margin-top:10px">Aucun critère à cocher à la maison : ces coups se travaillent et se valident seulement au club, avec ton prof.</p>`}
@@ -2279,6 +2507,7 @@ function pathView() {
   return `<div class="pad">
     <h1 class="t">Mon parcours</h1>
     <p class="lead">${goalsLead(gs)} Touche une étape : ce qui se fait à la maison, au club, et ce qu'il faut réussir pour passer.</p>
+    ${k3dCard("path")}
     <div class="profnote"><div class="m">${mascot(46, "happy", "point")}</div><div>Ces étapes viennent d'instructeurs ceinture noire. Montre-les à ton prof : c'est lui qui a le dernier mot.</div></div>
     <div class="card wayto"><div class="row"><b class="grow">Où veux-tu aller ?</b><button class="lnk" data-act="openGoals">Changer</button></div>
       <div class="gchips">${gs.map(g => `<span class="gchip">${ico("target")}${esc(g.name)}<small>étape ${g.step}</small></span>`).join("")}</div></div>
@@ -2312,7 +2541,7 @@ function programView() {
     <button class="card row lvcard" data-tab="4"><span class="rwi jk" style="width:40px;height:40px">${ico("search")}</span><span class="grow"><b>Chercher des exercices</b><span class="small">${P.liked.length ? `${P.liked.length} favori${P.liked.length > 1 ? "s" : ""} : ils reviennent plus souvent dans tes séances` : "Mets un cœur à ceux que tu aimes : ils reviendront plus souvent"}</span></span>${ico("right")}</button>`;
 }
 // ------------------------------------------------ recherche d'exercices
-const LIB_GROUPS = [["all", "Tous"], ["fav", "Favoris"], ["E", null], ["F", null], ["G", null], ["H", null], ["W", "Échauffement"], ["S", "Étirements"]];
+const LIB_GROUPS = [["all", "Tous"], ["T", "Coups et éducatifs 3D"], ["fav", "Favoris"], ["E", null], ["F", null], ["G", null], ["H", null], ["W", "Échauffement"], ["S", "Étirements"]];
 const norm = t => (t || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9 ]/g, " ");
 // mots que les gens tapent souvent, en plus du nom et de la famille
 const SYN = { E: "jambes cuisses fessiers mollets force squat fente", F: "gainage abdos ventre tronc rotation pompes", G: "souplesse hanches mobilite jambe tendue arme", H: "equilibre pivot cheville appui une jambe", W: "echauffement", S: "etirement souplesse etirements" };
@@ -2337,8 +2566,18 @@ const SYN_X = {
   w_swingside: "yop tchagui yeop lateral",
 };
 function libItems() { return ALLX.map(x => ({ ...x, kind: x.fam === "W" ? "warm" : x.fam === "S" ? "stretch" : "ex" })); }
+// lot 3D-2 : coups qui ont leur démo 3D, puis les éducatifs de chaque étape (version faisable sur ton sol)
+function libTech(q) {
+  const hit = t => q.every(w => norm(t).includes(w));
+  const kicks = (K3D ? K3D.kicks : []).filter(k => !k.id.startsWith("d_") && hit(k.name + " " + k.fr));
+  let h = kicks.length ? `<div class="exh" style="margin-top:6px">Coups de pied</div>${kick3dButtons(kicks.map(k => k.name))}` : "";
+  for (const st of PATH) { const l = eduOf(st.id).map(eduRes).filter(x => hit(x.name + " " + x.orig + " " + x.cues.join(" ")));
+    if (l.length) h += `<div class="exh">Étape ${st.id} · ${esc(st.name)}${st.id === P.path.step ? " · en cours" : ""}</div><div class="plist">${l.map(eduRow).join("")}</div>`; }
+  return h || `<div class="libempty">${mascot(80, "sad", "rest")}<p><b>Aucun coup ni éducatif ne correspond.</b></p></div>`;
+}
 function libResults() {
   const L = S.lib, q = norm(L.q).trim().split(/\s+/).filter(Boolean);
+  if (L.group === "T") return libTech(q);
   let items = libItems();
   if (L.group === "fav") items = items.filter(x => P.liked.includes(x.name));
   else if (L.group !== "all") items = items.filter(x => x.fam === L.group);
@@ -2755,6 +2994,9 @@ function buildSteps(w) {
     else steps.push({ x, part, r, i, n });
   };
   w.warmup.forEach((x, i) => add(x, "warm", 0, i, w.warmup.length));
+  // bloc technique : chaque éducatif d'un côté puis de l'autre (côté faible d'abord), puis les critères à vérifier
+  (w.tech || []).forEach((x, i) => { const sd = eduSides(x); sd.forEach((sv, j) => steps.push({ x, part: "tech", r: 0, i, n: w.tech.length, sideLbl: sv ? eduSideLbl(x, sv) : "", leg: sv === "gauche" ? "L" : "R", first: sd.length > 1 && j === 0 })); });
+  if ((w.tech || []).length) { const cr = techChecks(w); if (cr.length) steps.push({ x: { name: "À vérifier", amount: "" }, part: "check", crits: cr, r: 0, i: 0, n: 1 }); }
   for (let r = 0; r < w.rounds; r++) w.exercises.forEach((x, i) => add(x, "main", r, i, w.exercises.length));
   w.stretches.forEach((x, i) => add(x, "cool", 0, i, w.stretches.length));
   return steps;
@@ -2776,6 +3018,8 @@ function playerView() {
         <div class="count">Ensuite</div><h2 style="font-size:30px;margin-top:4px">${esc(nx.name)}</h2><div class="count" style="margin-top:4px">${esc(nx.amount)}</div></div>
       <div class="foot"><button class="cta" data-act="skipRest">Passer le repos</button></div></div>`;
   }
+  if (s.part === "tech") return techStepView(pl, s, prog);
+  if (s.part === "check") return checkStepView(pl, s, prog);
   const x = s.x, timed = x.sec > 0, left = pl.left ?? x.sec, main = s.part === "main", last = k === steps.length - 1;
   const head = s.part === "warm" ? `<span class="phase">Échauffement obligatoire</span><div class="count">Mouvement ${s.i + 1} sur ${s.n}</div>${s.i === 0 ? `<div class="small safety" style="margin-top:6px;line-height:1.4">${SAFETY}</div>` : ""}`
     : s.part === "cool" ? `<span class="phase cool">Étirement tenu, sans rebond</span><div class="count">Étirement ${s.i + 1} sur ${s.n}</div>`
@@ -2822,7 +3066,7 @@ function runTick(onEnd) {
 // séries comptées par qualité (tableau des qualités)
 function countSet(st) {
   if (st.first) return;
-  const q = st.part === "main" ? FAMS[st.x.fam].q : st.part === "cool" ? "souplesse" : null; if (!q) return;
+  const q = st.part === "main" ? FAMS[st.x.fam].q : st.part === "cool" ? "souplesse" : st.part === "tech" ? "technique" : null; if (!q) return;
   const e = epochDay(S.now), d = P.qsets[e] || (P.qsets[e] = {}); d[q] = (d[q] || 0) + 1;
 }
 function nextStep() {
@@ -3030,6 +3274,8 @@ screen.addEventListener("click", e => {
     case "openPath": S.tab = 1; S.step = null; S.keepScroll = false; render(); break;
     case "closeStep": S.step = null; render(); break;
     case "kick3d": openKick3d(ds.kick); break;
+    case "edu3d": openKick3d(ds.id, null, ds.k3leg); break;
+    case "open3d": { const o = open3dList(); openKick3d(o.first, o.list); break; }
     case "seeStep": S.dialog = null; S.tab = 1; S.step = +ds.k; render(); break;
     case "validateStep": validateStep(ds.k != null ? +ds.k : P.path.step); break;
     // lot 2b
@@ -3143,7 +3389,7 @@ screen.addEventListener("click", e => {
   }
 });
 document.querySelector(".panel")?.addEventListener("click", e => {
-  if (e.target.closest("[data-kickdemo]")) return openKick3d("Tuit tchagui", ["Kyeurogui junbi", "Tuit tchagui", "Tolyo tchagui"]);
+  if (e.target.closest("[data-kickdemo]")) return openKick3d("Tuit tchagui", K3D ? K3D.kicks.map(k => k.id) : ["Tuit tchagui"]);   // tous les coups et éducatifs
   const b = e.target.closest("[data-sim]"); if (!b) return;
   const v = b.dataset.sim, now = S.now;
   if (v === "60") advanceTo(addMin(now, 60));
@@ -3202,7 +3448,7 @@ function doReset() {
   document.getElementById("content").scrollTop = 0; window.scrollTo(0, 0);
 }
 // accès pour les tests automatiques (dev/tests/lot1test.py)
-window.__tkd = { get P() { return P; }, PATH, GOALS, stepState, canValidate, jumpsOk, critDone, critLevel, placeFromBilan, floors, Game, planFor, forceDays, buildSchedule, applyProgress, personal, buildSteps, isClub, isHome, epochDay, fromEpochDay, dowE, sideText, hasDemo, EXERCISES, WARMUP, STRETCHES, render, save, STORE };
+window.__tkd = { get P() { return P; }, get S() { return S; }, PATH, GOALS, EDU, eduRes, techFor, techChecks, has3d, open3dList, stepState, canValidate, jumpsOk, critDone, critLevel, placeFromBilan, floors, Game, planFor, forceDays, buildSchedule, applyProgress, personal, buildSteps, isClub, isHome, epochDay, fromEpochDay, dowE, sideText, hasDemo, EXERCISES, WARMUP, STRETCHES, render, save, STORE };
 if (!P.log.length) log("Appli ouverte pour la première fois");
 appRefresh(); save(); render();
 })();

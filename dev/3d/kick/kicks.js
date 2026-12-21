@@ -153,4 +153,4 @@ export const KICKS = {
 
 export const KICK_ORDER = ['garde', 'tuit', 'tolyo'];
 // noms affichés dans le parcours -> démo 3D disponible
-export const KICK_BY_NAME = { 'Kyeurogui junbi': 'garde', 'Tuit tchagui': 'tuit', 'Tolyo tchagui': 'tolyo' };
+export const KICK_BY_NAME = { 'Kyeurogui junbi': 'garde', 'Tuit tchagui': 'tuit', 'Tolyo tchagui': 'tolyo', 'Momdolyo tchagui': 'momdolyo' }; // Momdolyo : drills.js

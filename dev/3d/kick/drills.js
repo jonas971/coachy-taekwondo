@@ -1,0 +1,379 @@
+// Éducatifs des figures (lot 3D-2) et Momdolyo tchagui : même format que kicks.js (conventions en tête de kicks.js).
+// Les temps des clés sont écrits en SECONDES (champ ts) puis normalisés par mk() ; jambe DROITE qui travaille,
+// rotation vers la droite (lacet qui diminue). L'autre côté (et l'autre sens de rotation) = miroir du visualiseur.
+// Sources : dev/recherche/cinematique-coups.md (fiche du chercheur) et le parcours de dev/app.html
+// (Lozo, Berlow, Enkamp, Chou & Link, van Roon). « est. » = estimation, justifiée en commentaire.
+import { GUARD } from './kicks.js';
+
+const G = (o = {}) => ({ ...GUARD, ...o });
+const FRONT = [0.04, 0.30], BACK = [-0.08, -0.32];
+const TIGHT = { shL: [48, 12, 35], elL: 122, shR: [44, 10, 35], elR: 128 };
+// bras lancés vers l'arrière (flexion d'impulsion) puis vers le haut (décollage) [Enkamp, cité au parcours, étape 2]
+const ARMS_BACK = { shL: [-38, 14, 0], elL: 24, shR: [-38, 14, 0], elR: 24 };
+const ARMS_UP = { shL: [140, 16, 0], elL: 34, shR: [140, 16, 0], elR: 34 };
+// pieds parallèles, écartés de la largeur des épaules (≈ 0,32 m entre les plantes, est.), face à la cible, garde haute
+const PW = 0.16;
+const PAR = {
+  pel: [0, 4, 0], sp: [4, 0, 0], hd: [6, 0, 0], w: 0.5,
+  fL: [PW, 0.02, 0, 0], fR: [-PW, 0.02, 0, 0], kneeL: 14, kneeR: 14,
+  shL: [50, 16, 25], elL: 112, shR: [50, 16, 25], elR: 112,
+};
+const P_ = (o = {}) => ({ ...PAR, ...o });
+// ts (secondes) -> t (0..1)
+function mk(d) {
+  const dur = d.dur;
+  d.keys = d.keys.map(k => { const { ts, ...r } = k; return { ...r, t: +(ts / dur).toFixed(5) }; });
+  return d;
+}
+
+/* ---------- pivots, armés ---------- */
+// Dos à la cible après le demi-tour sur les plantes : pieds −175 / −160, bassin −165, poids 60 % devant
+// (fiche §2, clé « dos à la cible » ; tête par-dessus l'épaule droite [KURZ-dwit, TPS-dwit]).
+const BACKTURN = {
+  pel: [-165, 8, 0], sp: [4, 0, -14], hd: [6, 0, -72], w: 0.6,
+  fL: [FRONT[0], FRONT[1], -175, 12], fR: [BACK[0], BACK[1], -160, 22], kneeL: 24, kneeR: 22, ...TIGHT,
+};
+// début du tour : la tête part la première (fiche §2, 0,12)
+const LOOK = G({ pel: [-82, 8, 0], sp: [4, 0, -8], hd: [8, 0, -10], w: 0.62, fL: [FRONT[0], FRONT[1], -88, 10], fR: [BACK[0], BACK[1], -76, 20], ...TIGHT });
+// Armé de Tuit tchagui « tibia parallèle au sol, tronc vertical » (critère de l'étape 0, Lozo) : cuisse 50° devant
+// (hanche 50 + bassin 10), genou 140 -> tibia à −80° de la verticale, talon vers la cible (est., vérifié sur la planche).
+const ARME_TUIT = {
+  pel: [-178, 10, 0], sp: [2, 0, -14], hd: [4, 0, -78], w: 1,
+  fL: [FRONT[0], FRONT[1], -178, 8], kneeL: 26, hipR: [50, 2, 6], kneeR: 140, ankR: 10, ...TIGHT,
+};
+
+export const DRILLS = {
+  d_pivot180: mk({
+    id: 'd_pivot180', name: 'Pivot 180° tête d\'abord', fr: 'éducatif, demi-tour sur les plantes', dur: 3.2, strike: null, side: 'tour',
+    keys: [
+      { ts: 0, e: 'l', ...G() },
+      { ts: 0.35, e: 'l', ...LOOK },
+      { ts: 0.95, e: 'io', ...BACKTURN },
+      { ts: 1.75, e: 'l', ...BACKTURN },  // position tenue (2 s dans l'exercice)
+      { ts: 2.2, e: 'l', ...LOOK, hd: [8, 0, 30] },
+      { ts: 2.75, e: 'io', ...G() },
+      { ts: 3.2, e: 'l', ...G() },
+    ],
+    phases: [
+      { from: 0, to: 1, name: 'Le regard part en premier', cue: 'Tourne la tête vers ton épaule droite avant le reste du corps.', focus: ['tete'] },
+      { from: 1, to: 2, name: 'Demi-tour sur les plantes', cue: 'Les deux talons décollés, tu tournes sur l\'avant des pieds jusqu\'à mettre le dos vers la cible.', focus: ['appui', 'tete'] },
+      { from: 2, to: 3, name: 'Arrêt stable', cue: 'Arrête-toi net, genoux fléchis, regard sur la cible par-dessus l\'épaule. Tiens 2 s.', focus: ['appui', 'tete'] },
+      { from: 3, to: 6, name: 'Retour en garde', cue: 'Refais le demi-tour dans l\'autre sens, la tête toujours en premier.', focus: ['tete'] },
+    ],
+    ghosts: [0, 2], focusSide: { appui: [1, -1] },
+  }),
+
+  d_arme_tuit: mk({
+    // critère s0_chamber : « Armé de tuit tchagui tenu 3 s, tibia parallèle au sol » (Lozo : tronc vertical, la tête voit la cible)
+    id: 'd_arme_tuit', name: 'Armé de Tuit tchagui tenu', fr: 'éducatif, armé du coup de pied arrière', dur: 3.6, strike: null, side: 'travaille',
+    keys: [
+      { ts: 0, e: 'l', ...G() },
+      { ts: 0.3, e: 'l', ...LOOK },
+      { ts: 0.85, e: 'io', ...BACKTURN },
+      // le pied droit quitte le sol, poids sur l'avant (fiche §2, 0,45)
+      { ts: 1.15, e: 'l', ...BACKTURN, w: 1, fR: undefined, pel: [-172, 10, 0], hipR: [24, 3, 4], kneeR: 80, ankR: 6 },
+      { ts: 1.45, e: 'io', ...ARME_TUIT },
+      { ts: 2.45, e: 'l', ...ARME_TUIT, kneeL: 27 },   // armé tenu (3 s dans l'exercice)
+      { ts: 2.85, e: 'io', ...BACKTURN, fR: [BACK[0], BACK[1], -165, 10, 'new'], kneeR: 20 },
+      { ts: 3.3, e: 'io', ...G() },
+      { ts: 3.6, e: 'l', ...G() },
+    ],
+    phases: [
+      { from: 0, to: 2, name: 'Tête, puis demi-tour', cue: 'Le regard part en premier, puis tu pivotes sur la plante jusqu\'à tourner le dos à la cible.', focus: ['tete', 'appui'] },
+      { from: 2, to: 4, name: 'L\'armé', cue: 'Genou près de la jambe d\'appui, talon vers la cible, tibia parallèle au sol.', focus: ['genou', 'appui'] },
+      { from: 4, to: 5, name: 'Tiens 3 s', cue: 'Tronc vertical, regard sur la cible par-dessus l\'épaule, pied d\'appui immobile. Compte à voix haute.', focus: ['genou', 'tete', 'appui'] },
+      { from: 5, to: 8, name: 'Retour en garde', cue: 'Pose le pied dos à la cible, puis refais le demi-tour.', focus: ['appui'] },
+    ],
+    ghosts: [0, 4], kneeLabel: 'Tibia à plat',
+  }),
+
+  d_arme_plante: mk({
+    // « Armé tenu sur la plante » (exercice chamberball, étape 0) : armé de Tolyo tchagui (fiche §4, clé 0,30) sur la plante,
+    // talon d'appui décollé (≈ 30°, est.) et déjà tourné ; retour par le même chemin.
+    id: 'd_arme_plante', name: 'Armé de Tolyo tchagui sur la plante', fr: 'éducatif, armé tenu talon décollé', dur: 3.4, strike: null, side: 'travaille',
+    keys: [
+      { ts: 0, e: 'l', ...G() },
+      { ts: 0.3, e: 'l', ...G({ pel: [-42, 4, 0], hd: [8, 0, 40], w: 1, fR: undefined, fL: [FRONT[0], FRONT[1], -18, 10], hipR: [8, 4, 0], kneeR: 50, ankR: -20 }) },
+      { ts: 0.75, e: 'io', pel: [30, 0, 26], sp: [2, -4, 4], hd: [8, 4, -20], w: 1, fL: [FRONT[0], FRONT[1], 66, 30], kneeL: 22,
+        hipR: [70, 52, 44], kneeR: 100, ankR: -45, shL: [70, 16, 30], elL: 112, shR: [24, 14, 10], elR: 100 },
+      { ts: 2.0, e: 'l', pel: [32, 0, 26], sp: [2, -4, 4], hd: [8, 4, -22], w: 1, fL: [FRONT[0], FRONT[1], 66, 30], kneeL: 23,
+        hipR: [72, 52, 44], kneeR: 100, ankR: -45, shL: [70, 16, 30], elL: 112, shR: [24, 14, 10], elR: 100 },
+      { ts: 2.75, e: 'io', ...G({ pel: [-48, 4, 0], hd: [8, 0, 42], w: 0.65, fL: [FRONT[0], FRONT[1], -26, 4], fR: [BACK[0], BACK[1], -58, 10, 'new'], kneeR: 22 }) },
+      { ts: 3.4, e: 'io', ...G() },
+    ],
+    phases: [
+      { from: 0, to: 1, name: 'Le poids passe devant', cue: 'Charge la jambe avant : le pied arrière se décolle.', focus: ['appui'] },
+      { from: 1, to: 2, name: 'Armé et pivot ensemble', cue: 'Genou haut vers la cible, tibia à plat ; tu montes sur la plante et le talon d\'appui tourne.', focus: ['genou', 'appui'] },
+      { from: 2, to: 3, name: 'Tiens sur la plante', cue: 'Talon d\'appui décollé, garde en haut, sans te pencher en arrière.', focus: ['appui', 'genou'] },
+      { from: 3, to: 5, name: 'Retour en garde', cue: 'Repose le pied derrière, sans bruit.', focus: ['appui'] },
+    ],
+    ghosts: [0, 2],
+  }),
+
+  d_tuit_lent: mk({
+    // Tuit tchagui lent et bas, décomposé (étape 1) : mêmes clés que le Tuit tchagui (fiche §2) mais frappe à hauteur de
+    // hanche (hanche −24, bascule 52 : talon ≈ 0,8 m, vérifié sur le squelette) et arrêts marqués à l'armé et jambe tendue (« positions fixes », Lozo, Shaw).
+    id: 'd_tuit_lent', name: 'Tuit tchagui lent et bas', fr: 'éducatif, coup de pied arrière décomposé', dur: 4.2, strike: 'talon', side: 'frappe',
+    keys: [
+      { ts: 0, e: 'l', ...G() },
+      { ts: 0.3, e: 'l', ...LOOK },
+      { ts: 0.85, e: 'io', ...BACKTURN },
+      { ts: 1.15, e: 'l', ...BACKTURN, w: 1, fR: undefined, pel: [-172, 10, 0], hipR: [24, 3, 4], kneeR: 80, ankR: 6 },
+      { ts: 1.5, e: 'io', ...ARME_TUIT },
+      { ts: 2.1, e: 'l', ...ARME_TUIT, kneeL: 27 },
+      { ts: 2.55, e: 'io', pel: [-182, 52, 0], sp: [0, 0, -18], hd: [-22, 0, -78], w: 1, fL: [FRONT[0], FRONT[1], -180, 8], kneeL: 28,
+        hipR: [-24, 4, 10], kneeR: 8, ankR: 14, shL: [66, 10, 30], elL: 118, shR: [16, 12, 10], elR: 120 },
+      { ts: 3.15, e: 'l', pel: [-182, 52, 0], sp: [0, 0, -18], hd: [-22, 0, -78], w: 1, fL: [FRONT[0], FRONT[1], -180, 8], kneeL: 29,
+        hipR: [-24, 4, 10], kneeR: 8, ankR: 14, shL: [66, 10, 30], elL: 118, shR: [16, 12, 10], elR: 120 },
+      { ts: 3.5, e: 'io', ...ARME_TUIT },
+      { ts: 3.85, e: 'io', ...BACKTURN, fR: [BACK[0], BACK[1], -165, 10, 'new'], kneeR: 20 },
+      { ts: 4.2, e: 'io', ...G() },
+    ],
+    phases: [
+      { from: 0, to: 2, name: 'Tête, puis demi-tour', cue: 'Le regard part en premier ; tu tournes sur la plante sans réajuster le pied avant.', focus: ['tete', 'appui'] },
+      { from: 2, to: 5, name: 'Armé, arrêt 1 s', cue: 'Genou près de la jambe d\'appui, talon vers la cible. Arrête-toi : tu es stable ?', focus: ['genou', 'appui'] },
+      { from: 5, to: 7, name: 'La frappe, arrêt 1 s', cue: 'Pousse le talon en ligne droite, à hauteur de hanche. Orteils vers le sol. Tiens.', focus: ['pied', 'tete'] },
+      { from: 7, to: 8, name: 'Le ré-armé', cue: 'Ramène le talon vers la fesse avant de reposer le pied.', focus: ['genou'] },
+      { from: 8, to: 10, name: 'Retour en garde', cue: 'Pose le pied dos à la cible, puis refais le demi-tour.', focus: ['appui'] },
+    ],
+    ghosts: [0, 4, 6], impact: 6, trace: [4, 8],
+  }),
+
+  /* ---------- Momdolyo tchagui (fiche §3) ---------- */
+  momdolyo: mk({
+    // 1,4 s ; jambe droite ; le pied d'appui (gauche) pivote sur la plante pendant tout le tour ; retour par le tour complet.
+    // Écart à la fiche : bassin −282 à l'impact (fiche −180 à −200). Jambe tendue sur le côté (abd 52, hanche 30),
+    // le talon n'arrive sur la ligne de la cible que lorsque le côté droit lui fait face, soit 180° après la position
+    // de profil (−90) : c'est le « 180° de rotation » de [KURZ-hook]. Pied d'appui −236 (la hanche d'appui ne tourne
+    // pas de plus de ~50° : même écart que le Tolyo tchagui, talon d'appui en direction de la cible mais pas pile).
+    // Bassin basculé (side +26) comme au Tolyo tchagui pour monter la jambe sur le côté. Hauteur : talon ≈ 0,86 m (ventre),
+    // pas la tête (étape 1 : « jambe basse ») ; le talon sort à droite, monte, traverse la ligne de la cible puis repart à gauche.
+    id: 'momdolyo', name: 'Momdolyo tchagui', fr: 'coup de pied retourné circulaire', dur: 1.5, strike: 'talon', side: 'frappe',
+    keys: [
+      { ts: 0, e: 'l', ...G() },
+      // pivot du pied avant, la tête tourne la première (0,19 ; cou −70 à −90 [KURZ-hook, W89])
+      { ts: 0.27, e: 'l', ...G({ pel: [-92, 8, 0], sp: [4, 0, -10], hd: [8, 0, -40], w: 0.72, fL: [FRONT[0], FRONT[1], -110, 14], fR: [BACK[0], BACK[1], -92, 24], kneeL: 25, ...TIGHT }) },
+      // fin de la poussée : le pied droit décolle (0,25 ; hanche 20, genou 40)
+      { ts: 0.4, e: 'l', pel: [-128, 12, 0], sp: [4, 0, -12], hd: [8, 0, -70], w: 1, fL: [FRONT[0], FRONT[1], -150, 16], kneeL: 27,
+        hipR: [20, 14, 0], kneeR: 44, ankR: 0, ...TIGHT },
+      // montée de la jambe vers le côté (0,38 ; hanche 40-60, abd 40-55, genou 30-60 ; inclinaison du tronc loin de la cible)
+      { ts: 0.56, e: 'l', pel: [-200, 4, 18], sp: [2, 8, -10], hd: [6, -8, -62], w: 1, fL: [FRONT[0], FRONT[1], -175, 16], kneeL: 27,
+        hipR: [44, 46, 0], kneeR: 46, ankR: 4, ...TIGHT },
+      // impact (0,49) : genou ≈ 5 (3-35 [W89]), abd 52 ; tronc penché loin de la cible (bassin +26, tronc +10) ; bras droit vers l'arrière
+      { ts: 0.7, e: 'i', pel: [-282, -2, 26], sp: [0, 10, -6], hd: [8, -16, -52], w: 1, fL: [FRONT[0], FRONT[1], -236, 14], kneeL: 25,
+        hipR: [30, 52, 0], kneeR: 6, ankR: 4, shL: [60, 18, 35], elL: 116, shR: [-10, 30, 0], elR: 40 },
+      // crochet : le genou se replie près de la cible (0,58 ; genou 90-110)
+      { ts: 0.84, e: 'o', pel: [-322, 2, 16], sp: [2, 6, -4], hd: [8, -10, -40], w: 1, fL: [FRONT[0], FRONT[1], -280, 14], kneeL: 26,
+        hipR: [44, 40, 0], kneeR: 100, ankR: 6, ...TIGHT },
+      // pied posé derrière après le tour complet (0,80)
+      { ts: 1.15, e: 'io', ...G({ pel: [-408, 4, 0], hd: [8, 0, 46], w: 0.62, fL: [FRONT[0], FRONT[1], -386, 6], fR: [BACK[0], BACK[1], -424, 12, 'new'], kneeR: 22 }) },
+      { ts: 1.5, e: 'io', ...G({ pel: [-420, 4, 0], fL: [FRONT[0], FRONT[1], -390, 4], fR: [BACK[0], BACK[1], -430, 12] }) },
+    ],
+    phases: [
+      { from: 0, to: 1, name: 'Le regard part en premier', cue: 'Repère la cible et tourne la tête vers l\'épaule droite avant les épaules et les hanches.', focus: ['tete'] },
+      { from: 1, to: 3, name: 'Pivot et montée de la jambe', cue: 'Pivote sur la plante du pied avant ; la jambe droite monte sur le côté, le tronc se penche loin de la cible.', focus: ['appui', 'genou', 'tete'] },
+      { from: 3, to: 4, name: 'La frappe', cue: 'Le talon traverse la cible à hauteur de ventre, jambe presque tendue, quand ton côté droit lui fait face.', focus: ['pied', 'hanche'] },
+      { from: 4, to: 5, name: 'Le crochet', cue: 'Replie le genou juste après la cible : le talon va vers la fesse.', focus: ['genou'] },
+      { from: 5, to: 7, name: 'Retour en garde', cue: 'Finis le tour et repose le pied derrière, garde haute.', focus: ['appui'] },
+    ],
+    ghosts: [0, 3, 4, 5], impact: 4, trace: [3, 5],
+  }),
+
+  /* ---------- étape 2 : genou d'élan, sauts tournés (phase aérienne) ---------- */
+  d_elan_pointe: mk({
+    // variante sans impact (parcours, étape 2) : « même geste de bras ; le pied d'appui monte seulement sur la pointe »
+    id: 'd_elan_pointe', name: 'Genou d\'élan sur la pointe', fr: 'éducatif sans impact, sans décoller', dur: 2.6, strike: null, side: 'travaille',
+    keys: [
+      { ts: 0, e: 'l', ...G() },
+      { ts: 0.45, e: 'io', ...G({ kneeL: 36, kneeR: 30, w: 0.7, ...ARMS_BACK, pel: [-56, 10, 0], sp: [10, 0, 4] }) },
+      // genou droit haut et serré devant (hanche 100-110, genou 90-110 [NS]) ; plante gauche, talon 35° (est.) ; bras en haut
+      { ts: 0.85, e: 'o', pel: [-40, 2, 0], sp: [0, 0, 0], hd: [6, 0, 30], w: 1, fL: [FRONT[0], FRONT[1], -26, 36], kneeL: 6,
+        hipR: [104, 4, 10], kneeR: 104, ankR: -20, ...ARMS_UP },
+      // les bras se serrent (pour tourner) en gardant le genou
+      { ts: 1.35, e: 'l', pel: [-42, 2, 0], sp: [2, 0, -4], hd: [6, 0, 32], w: 1, fL: [FRONT[0], FRONT[1], -26, 34], kneeL: 8,
+        hipR: [104, 4, 10], kneeR: 106, ankR: -20, ...TIGHT },
+      { ts: 1.9, e: 'io', ...G({ w: 0.6, fR: [BACK[0], BACK[1], -70, 12, 'new'], kneeL: 24, kneeR: 24 }) },
+      { ts: 2.6, e: 'l', ...G() },
+    ],
+    phases: [
+      { from: 0, to: 1, name: 'Prépare', cue: 'Genoux fléchis, bras qui partent vers l\'arrière.', focus: ['genou'] },
+      { from: 1, to: 2, name: 'Genou d\'élan', cue: 'Le genou droit monte haut et devant ; tu montes sur la pointe du pied gauche, bras vers le haut. Sans décoller.', focus: ['genou', 'appui'] },
+      { from: 2, to: 3, name: 'Bras serrés', cue: 'Serre les bras contre toi, comme pour tourner. Tiens 1 s.', focus: ['appui'] },
+      { from: 3, to: 5, name: 'Repose', cue: 'Repose le pied derrière, en garde.', focus: ['appui'] },
+    ],
+    ghosts: [0, 2], kneeLabel: 'Genou d\'élan',
+  }),
+
+  d_elan_saut: mk({
+    // Genou d'élan sauté, bras lancés puis serrés (parcours étape 2, Enkamp) : petit saut vertical sur la jambe gauche,
+    // vol 0,32 s -> +0,12 m (h = g·t²/8, fiche §0) ; réception sur la même jambe, plante puis talon, genou fléchi (est. 30-40).
+    id: 'd_elan_saut', name: 'Genou d\'élan sauté', fr: 'éducatif, saut sur place', dur: 2.6, strike: null, side: 'travaille',
+    keys: [
+      { ts: 0, e: 'l', ...G() },
+      { ts: 0.45, e: 'io', ...G({ kneeL: 40, kneeR: 32, w: 0.75, ...ARMS_BACK, pel: [-56, 12, 0], sp: [10, 0, 4] }) },
+      // décollage : jambe d'appui tendue, sur la plante ; genou d'élan qui monte, bras vers le haut
+      { ts: 0.68, e: 'i', pel: [-44, 2, 0], sp: [0, 0, 0], hd: [6, 0, 30], w: 1, fL: [FRONT[0], FRONT[1], -26, 32], kneeL: 7,
+        hipR: [88, 4, 10], kneeR: 100, ankR: -20, ...ARMS_UP },
+      { ts: 0.84, e: 'l', air: true, pel: [-42, 2, 0], sp: [2, 0, -2], hd: [6, 0, 32], kneeL: 8, hipL: [6, 2, 0], ankL: -28,
+        hipR: [106, 4, 10], kneeR: 106, ankR: -20, shL: [96, 14, 20], elL: 90, shR: [96, 14, 20], elR: 90 },
+      // réception sur la plante gauche (talon encore levé), genou qui amortit
+      { ts: 1.0, e: 'l', pel: [-42, 4, 0], sp: [2, 0, -4], hd: [6, 0, 32], w: 1, fL: [FRONT[0], FRONT[1], -26, 24, 'new'], kneeL: 18,
+        hipR: [100, 4, 10], kneeR: 106, ankR: -20, ...TIGHT },
+      { ts: 1.2, e: 'o', pel: [-44, 8, 0], sp: [6, 0, -4], hd: [6, 0, 32], w: 1, fL: [FRONT[0], FRONT[1], -26, 0], kneeL: 38,
+        hipR: [96, 4, 10], kneeR: 106, ankR: -20, ...TIGHT },
+      { ts: 1.7, e: 'l', pel: [-44, 6, 0], sp: [4, 0, -4], hd: [6, 0, 32], w: 1, fL: [FRONT[0], FRONT[1], -26, 0], kneeL: 30,
+        hipR: [94, 4, 10], kneeR: 104, ankR: -20, ...TIGHT },
+      { ts: 2.15, e: 'io', ...G({ w: 0.6, fR: [BACK[0], BACK[1], -70, 12, 'new'], kneeL: 24, kneeR: 24 }) },
+      { ts: 2.6, e: 'l', ...G() },
+    ],
+    phases: [
+      { from: 0, to: 1, name: 'Flexion', cue: 'Plie la jambe d\'appui, bras vers l\'arrière.', focus: ['genou'] },
+      { from: 1, to: 3, name: 'Genou d\'élan et décollage', cue: 'Le genou droit monte haut et devant, les bras partent vers le haut : tu décolles de quelques centimètres.', focus: ['genou', 'tete'] },
+      { from: 3, to: 5, name: 'Réception', cue: 'Plante puis talon, genou fléchi dans l\'axe du pied, sans bruit. Bras serrés.', focus: ['appui'] },
+      { from: 5, to: 8, name: 'Tiens, puis repose', cue: 'Tiens 1 s sur une jambe, puis repose le pied derrière en garde.', focus: ['appui'] },
+    ],
+    ghosts: [0, 3], kneeLabel: 'Genou d\'élan', air: [2, 4], land: 4,
+  }),
+};
+
+// Saut sur place avec demi-tour ou tour complet, sans frappe (parcours étape 2 : « sauts tournés 90° -> 360° », Chou & Link ;
+// réception tenue 2 s, genoux fléchis [Enkamp]). Départ pieds parallèles face à la cible ; rotation vers la droite.
+// Vol : 180° = 0,34 s (+0,14 m), 360° = 0,44 s (+0,24 m) par h = g·t²/8 (fiche §0 ; ordre de grandeur des sautés, §7 et §9).
+function spinJump(id, deg, name, extra) {
+  const fly = deg >= 360 ? 0.44 : 0.34, t0 = 0.62, t1 = t0 + fly;
+  const pre = -22;                                       // rotation déjà lancée au sol, sur les plantes (est.)
+  const yawAt = f => pre + (-deg - pre) * f;             // lacet du bassin en l'air
+  const land = deg % 360 === 0 ? 1 : -1;                 // 360 : mêmes places ; 180 : pieds échangés
+  const fx = PW * land, o = -deg;
+  const air = (f, o2) => ({ air: true, pel: [yawAt(f), 4, 0], sp: [2, 0, -6], hd: [4, 0, -26], ...TIGHT, ...o2 });
+  const keys = [
+    { ts: 0, e: 'l', ...P_() },
+    // flexion d'impulsion : genoux 55 (quart de squat, est.), bras vers l'arrière, la tête regarde déjà vers la droite
+    { ts: 0.4, e: 'io', ...P_({ kneeL: 56, kneeR: 56, pel: [0, 22, 0], sp: [14, 0, 0], hd: [2, 0, -24], ...ARMS_BACK }) },
+    // décollage : jambes tendues, sur les plantes ; bras lancés vers le haut ; le bassin a commencé à tourner
+    { ts: t0, e: 'i', ...P_({ pel: [pre, 2, 0], sp: [0, 0, -6], hd: [4, 0, -34], kneeL: 10, kneeR: 10,
+      fL: [PW, 0.02, -14, 28], fR: [-PW, 0.02, -14, 28], ...ARMS_UP }) },
+    // en l'air : bras serrés pour tourner [van Roon] ; jambes un peu groupées puis tendues vers le sol, pointes basses
+    air(0.3, { ts: t0 + fly * 0.3, kneeL: 30, kneeR: 30, hipL: [30, 4, 0], hipR: [30, 4, 0], ankL: -20, ankR: -20 }),
+    air(0.66, { ts: t0 + fly * 0.66, kneeL: 24, kneeR: 24, hipL: [20, 4, 0], hipR: [20, 4, 0], ankL: -24, ankR: -24 }),
+    // contact : plantes d'abord (talons levés 24°), genoux 20
+    { ts: t1, e: 'l', ...P_({ pel: [o, 6, 0], sp: [4, 0, -4], hd: [6, 0, -4], kneeL: 24, kneeR: 24, ...TIGHT,
+      fL: [fx, 0.02 * land, o, 24, 'new'], fR: [-fx, 0.02 * land, o, 24, 'new'] }) },
+    // amorti : talons posés, genoux 50 dans l'axe des pieds, bassin en arrière, garde
+    { ts: t1 + 0.16, e: 'o', ...P_({ pel: [o, 18, 0], sp: [12, 0, 0], hd: [4, 0, 0], kneeL: 50, kneeR: 50,
+      fL: [fx, 0.02 * land, o, 0], fR: [-fx, 0.02 * land, o, 0] }) },
+    // réception tenue (2 s dans l'exercice ; 0,8 s ici)
+    { ts: t1 + 0.96, e: 'l', ...P_({ pel: [o, 16, 0], sp: [10, 0, 0], hd: [6, 0, 0], kneeL: 46, kneeR: 46,
+      fL: [fx, 0.02 * land, o, 0], fR: [-fx, 0.02 * land, o, 0] }) },
+    { ts: t1 + 1.4, e: 'io', ...P_({ pel: [o, 4, 0], kneeL: 14, kneeR: 14, fL: [fx, 0.02 * land, o, 0], fR: [-fx, 0.02 * land, o, 0] }) },
+  ];
+  const d = {
+    id, name, fr: 'éducatif, saut sur place sans frappe', dur: t1 + 1.4, strike: null, side: 'tour', air: [2, 5], land: 5, turn: deg, pre,
+    keys,
+    phases: [
+      { from: 0, to: 1, name: 'Flexion et regard', cue: 'Genoux fléchis, bras vers l\'arrière ; la tête tourne déjà vers ton épaule droite.', focus: ['tete', 'genou'] },
+      { from: 1, to: 2, name: 'Décollage', cue: 'Pousse le sol avec les deux pieds, bras lancés vers le haut.', focus: ['appui'] },
+      { from: 2, to: 5, name: deg >= 360 ? 'Le tour en l\'air' : 'Le demi-tour en l\'air', cue: 'Serre les bras contre toi pour tourner ; la tête arrive la première.', focus: ['tete'] },
+      { from: 5, to: 7, name: 'Réception', cue: 'Plantes puis talons, sur les deux pieds, genoux fléchis dans l\'axe des pieds, sans bruit.', focus: ['appui', 'genou'] },
+      { from: 7, to: 8, name: 'Tiens 2 s', cue: deg >= 360 ? 'Tu retombes face au même point. Tiens sans faire de pas, puis remonte.' : 'Dos à ton point de départ. Tiens sans faire de pas, puis remonte.', focus: ['appui'] },
+    ],
+    ghosts: [0, 2, 5], focusSide: { appui: [1, -1] }, kneeLabel: 'Genoux fléchis',
+  };
+  if (extra) extra(d, { o, fx, land });
+  return mk(d);
+}
+DRILLS.d_saut180 = spinJump('d_saut180', 180, 'Saut 180° sans frappe');
+DRILLS.d_saut360 = spinJump('d_saut360', 360, 'Saut 360° sans frappe');
+// Saut 180° puis armé de Tuit tchagui (étape 5, Berlow : réception sur deux pieds, puis l'armé) : après l'amorti,
+// le pied droit se lève en armé (tibia à plat, talon vers la cible qui est maintenant derrière), tenu, puis reposé.
+DRILLS.d_saut180_arme = spinJump('d_saut180_arme', 180, 'Saut 180° puis armé de Tuit tchagui', (d, { o, fx, land }) => {
+  const k = d.keys, T = k[6].ts;
+  const fl = [fx, 0.02 * land, o, 0];
+  k.length = 7;
+  k.push(
+    { ts: T + 0.45, e: 'io', ...P_({ pel: [o, 10, 0], sp: [4, 0, -12], hd: [6, 0, -70], kneeL: 30, kneeR: 30, w: 0.75, fL: fl, fR: [-fx, 0.02 * land, o, 10], ...TIGHT }) },
+    { ts: T + 0.85, e: 'io', pel: [o + 2, 10, 0], sp: [2, 0, -14], hd: [4, 0, -78], w: 1, fL: fl, kneeL: 28, hipR: [50, 2, 6], kneeR: 140, ankR: 10, ...TIGHT },
+    { ts: T + 1.75, e: 'l', pel: [o + 2, 10, 0], sp: [2, 0, -14], hd: [4, 0, -78], w: 1, fL: fl, kneeL: 29, hipR: [50, 2, 6], kneeR: 140, ankR: 10, ...TIGHT },
+    { ts: T + 2.2, e: 'io', ...P_({ pel: [o, 6, 0], hd: [6, 0, -30], kneeL: 20, kneeR: 20, fL: fl, fR: [-fx, 0.02 * land, o, 6, 'new'] }) },
+    { ts: T + 2.6, e: 'l', ...P_({ pel: [o, 4, 0], fL: fl, fR: [-fx, 0.02 * land, o, 0] }) },
+  );
+  d.dur = T + 2.6;
+  d.fr = 'éducatif, saut puis armé du coup de pied arrière';
+  d.phases = d.phases.slice(0, 4).concat([
+    { from: 6, to: 7, name: 'Regard sur la cible', cue: 'Sur les deux pieds, regarde la cible par-dessus l\'épaule droite.', focus: ['tete'] },
+    { from: 7, to: 9, name: 'Armé de Tuit tchagui', cue: 'Genou près de la jambe d\'appui, talon vers la cible, tibia à plat. Tiens 2 s.', focus: ['genou', 'appui'] },
+    { from: 9, to: 11, name: 'Repose', cue: 'Repose le pied, garde haute.', focus: ['appui'] },
+  ]);
+  d.phases[3] = { ...d.phases[3], to: 6 };
+  d.ghosts = [0, 5, 8]; d.kneeLabel = null;
+});
+
+/* ---------- étape 3 : genou d'élan + changement de jambe en l'air ---------- */
+// Fiche §8 (Tuyo tolyo tchagui, version retenue) sans la frappe : genou d'élan droit, saut sur le pied gauche, en l'air la
+// droite descend et la gauche monte en armé ; réception sur la jambe d'élan (droite), genou fléchi ; le pied gauche se pose
+// devant (garde). Vol 0,30 s -> +0,11 m (version basse de la fiche).
+DRILLS.d_changement = mk({
+  id: 'd_changement', name: 'Genou d\'élan et changement de jambe', fr: 'éducatif, saut bas avec changement de jambe', dur: 3.0, strike: null, side: 'travaille',
+  keys: [
+    { ts: 0, e: 'l', ...G() },
+    { ts: 0.42, e: 'io', ...G({ kneeL: 40, kneeR: 32, w: 0.75, ...ARMS_BACK, pel: [-56, 12, 0], sp: [10, 0, 4] }) },
+    { ts: 0.66, e: 'i', pel: [-60, 2, 0], sp: [0, 0, 0], hd: [6, 0, 50], w: 1, fL: [FRONT[0], FRONT[1], -30, 32], kneeL: 7,
+      hipR: [92, 4, 10], kneeR: 100, ankR: -20, ...ARMS_UP },
+    { ts: 0.76, e: 'l', air: true, pel: [-62, 2, 0], sp: [2, 0, 0], hd: [6, 0, 50], kneeL: 30, hipL: [30, 6, 0], ankL: -24,
+      hipR: [70, 4, 6], kneeR: 80, ankR: -16, ...TIGHT },
+    // changement : la gauche monte en armé (hanche 80, genou 100, abd 30, fiche §8), la droite descend (hanche 40)
+    { ts: 0.86, e: 'l', air: true, pel: [-66, 2, 0], sp: [2, 0, 0], hd: [6, 0, 52], kneeL: 100, hipL: [78, 26, 10], ankL: -30,
+      hipR: [30, 4, 4], kneeR: 30, ankR: -22, ...TIGHT },
+    // réception sur la jambe d'élan (droite), plante puis talon, genou fléchi
+    { ts: 0.96, e: 'l', pel: [-68, 4, 0], sp: [2, 0, 0], hd: [6, 0, 52], w: 0, fR: [-0.04, 0.06, -62, 22, 'new'], kneeR: 18,
+      kneeL: 102, hipL: [80, 28, 10], ankL: -30, ...TIGHT },
+    { ts: 1.14, e: 'o', pel: [-68, 10, 0], sp: [6, 0, 0], hd: [6, 0, 52], w: 0, fR: [-0.04, 0.06, -62, 0], kneeR: 40,
+      kneeL: 102, hipL: [78, 28, 10], ankL: -30, ...TIGHT },
+    // armé de la jambe gauche tenu (pour le Tuyo tolyo tchagui gauche)
+    { ts: 1.9, e: 'l', pel: [-68, 8, 0], sp: [4, 0, 0], hd: [6, 0, 52], w: 0, fR: [-0.04, 0.06, -62, 0], kneeR: 32,
+      kneeL: 100, hipL: [76, 28, 10], ankL: -30, ...TIGHT },
+    { ts: 2.4, e: 'io', ...G({ pel: [-62, 4, 0], hd: [8, 0, 50], w: 0.45, fR: [-0.04, 0.06, -64, 10], fL: [0.08, 0.64, -30, 4, 'new'] }) },
+    { ts: 3.0, e: 'l', ...G({ fR: [-0.04, 0.06, -70, 12], fL: [0.08, 0.64, -30, 4] }) },
+  ],
+  phases: [
+    { from: 0, to: 1, name: 'Flexion', cue: 'Plie la jambe avant, bras vers l\'arrière.', focus: ['genou'] },
+    { from: 1, to: 2, name: 'Genou d\'élan', cue: 'Le genou droit monte haut et devant, tu décolles sur le pied gauche.', focus: ['genou'] },
+    { from: 2, to: 4, name: 'Changement en l\'air', cue: 'La jambe droite descend, la gauche monte en armé : genou haut, tibia à plat.', focus: ['genou'], knee: 1 },
+    { from: 4, to: 6, name: 'Réception sur la jambe d\'élan', cue: 'Tu retombes sur le pied droit, plante puis talon, genou fléchi. Garde l\'armé gauche.', focus: ['appui', 'genou'], knee: 1 },
+    { from: 6, to: 9, name: 'Tiens, puis pose devant', cue: 'Tiens 1 s, puis pose le pied gauche devant toi, en garde.', focus: ['appui'] },
+  ],
+  ghosts: [0, 2, 4], air: [2, 5], land: 5, kneeLabel: 'Genou', focusSide: { appui: [1, -1] },
+});
+
+/* ---------- étape 4 : tour sur la plante, genou d'élan serré (partie au sol du 360 tolyo tchagui, sans saut) ---------- */
+// Fiche §7 : pied avant planté, on tourne vers la jambe arrière sur la plante, genou arrière haut et serré [NS],
+// bras serrés [WH], regard qui repère la cible le plus longtemps possible [NS]. Tour complet lent sur une jambe
+// (« rotation serrée : la jambe d'élan passe au centre, pas en grand cercle », MartialTalk, van Roon), sans saut.
+DRILLS.d_tour_genou = mk({
+  id: 'd_tour_genou', name: 'Tour sur la plante, genou serré', fr: 'éducatif, rotation serrée sans saut', dur: 3.4, strike: null, side: 'tour',
+  keys: [
+    { ts: 0, e: 'l', ...G() },
+    { ts: 0.35, e: 'l', ...G({ pel: [-88, 8, 0], sp: [4, 0, -8], hd: [8, 0, -36], w: 0.72, fL: [FRONT[0], FRONT[1], -78, 22], fR: [BACK[0], BACK[1], -84, 22], kneeL: 26, ...TIGHT }) },
+    { ts: 0.75, e: 'l', pel: [-170, 4, 0], sp: [2, 0, -10], hd: [6, 0, -60], w: 1, fL: [FRONT[0], FRONT[1], -150, 30], kneeL: 16,
+      hipR: [100, -4, 10], kneeR: 110, ankR: -20, ...TIGHT },
+    { ts: 1.3, e: 'l', pel: [-275, 4, 0], sp: [2, 0, -8], hd: [6, 0, -50], w: 1, fL: [FRONT[0], FRONT[1], -245, 30], kneeL: 16,
+      hipR: [104, -6, 10], kneeR: 112, ankR: -20, ...TIGHT },
+    { ts: 1.85, e: 'l', pel: [-375, 4, 0], sp: [2, 0, 0], hd: [6, 0, -8], w: 1, fL: [FRONT[0], FRONT[1], -345, 30], kneeL: 16,
+      hipR: [104, -6, 10], kneeR: 112, ankR: -20, ...TIGHT },
+    { ts: 2.25, e: 'o', pel: [-410, 4, 0], sp: [2, 0, 4], hd: [8, 0, 40], w: 1, fL: [FRONT[0], FRONT[1], -385, 20], kneeL: 20,
+      hipR: [96, -4, 10], kneeR: 110, ankR: -20, shL: [62, 18, 20], elL: 105, shR: [38, 16, 28], elR: 118 },
+    { ts: 2.85, e: 'io', ...G({ pel: [-420, 4, 0], w: 0.6, fL: [FRONT[0], FRONT[1], -390, 6], fR: [BACK[0], BACK[1], -430, 12, 'new'], kneeR: 22 }) },
+    { ts: 3.4, e: 'l', ...G({ pel: [-420, 4, 0], fL: [FRONT[0], FRONT[1], -390, 4], fR: [BACK[0], BACK[1], -430, 12] }) },
+  ],
+  phases: [
+    { from: 0, to: 1, name: 'Le regard part en premier', cue: 'La tête tourne vers l\'épaule droite, le pied avant pivote sur la plante.', focus: ['tete', 'appui'] },
+    { from: 1, to: 2, name: 'Genou d\'élan serré', cue: 'Le genou droit monte haut et près du corps, bras serrés.', focus: ['genou', 'appui'] },
+    { from: 2, to: 4, name: 'Le tour sur la plante', cue: 'Tourne sur l\'avant du pied gauche, talon décollé ; la jambe d\'élan reste au centre, pas en grand cercle.', focus: ['appui', 'genou'] },
+    { from: 4, to: 5, name: 'Retrouve la cible', cue: 'La tête retrouve la cible avant la fin du tour.', focus: ['tete'] },
+    { from: 5, to: 7, name: 'Retour en garde', cue: 'Repose le pied derrière, garde haute.', focus: ['appui'] },
+  ],
+  ghosts: [0, 2, 3, 4], kneeLabel: 'Genou d\'élan',
+});
+
+export const DRILL_ORDER = ['momdolyo', 'd_arme_tuit', 'd_arme_plante', 'd_pivot180', 'd_tuit_lent', 'd_elan_pointe', 'd_elan_saut',
+  'd_saut180', 'd_saut360', 'd_changement', 'd_tour_genou', 'd_saut180_arme'];
