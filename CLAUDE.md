@@ -24,6 +24,8 @@ Feuille de route : `PROJET.md` (lots 1 à 11, réorganisés le 15/12/2026 autour
 | `dev/data/body.py` | Cartes du corps homme/femme (face/dos) en SVG. |
 | `dev/3d/demo3d.js` | Moteur 3D (three.js, MIT) : corps MakeHuman (CC0) skinnés, moteur de poses en angles articulaires, verrous mains/pieds, sol, matériel, caméra, miniatures. |
 | `dev/3d/ex3d.js` | Les 60 mouvements 3D (56 exercices + étirements) en angles articulaires. Conventions en tête de fichier. |
+| `dev/3d/kick/` | **Visualiseur des coups de pied** (21/12/2026) : `kicks.js` (positions clés en angles, phases, consignes, sources = `dev/recherche/cinematique-coups.md`), moteur avec pied d'appui verrouillé, phase aérienne, skinning qui garde le volume, outils (ralenti, phases, trace, fantômes, vues, gauche/droite). Bundlé par `dev/build.py`. Test : `python3 dev/tests/kicktest.py` (planches `dev/out/shots/k3d_*`). |
+| `dev/3d/legacy_d3.js` | Moteur 3D des autres exercices, **bundle minifié récupéré** (sources finales perdues le 21/12). |
 | `dev/3d/body.bin.b64` | Corps 3D compressés (produits par `dev/3d/mhexport.py` depuis les assets MakeHuman). |
 | `dev/build.py` | Construit `dev/out/simulation.html` (artifact) et `app/src/main/assets/index.html` (APK). |
 | `dev/tests/` | `lot1test.py` (les 11 critères du lot 1, captures `dev/out/shots/l1_*`), `sheet.py` (planche 3D). `sportxp_empreinte.sha256` = empreinte de `sport-xp/dev` avant le lot 1 (critère « sport-xp inchangé »). |

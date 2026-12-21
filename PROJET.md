@@ -355,3 +355,6 @@ Prof d'accord pour valider les étapes ; sols tapis + moquette ; buts au choix ;
 ### Réponses de Jonas (21/12/2026)
 - Le prof **ne sera pas filmé** : on s'inspire de **vidéos en ligne** comme exemples.
 - Priorité : **démos 3D correctes** pour apprendre les coups (lot « 3D coups de pied », remonté avant les autres).
+
+### Lot 3D-1 « Visualiseur des coups de pied » (21/12/2026) — fait
+Garde, Tuit tchagui, Tolyo tchagui, calés sur `cinematique-coups.md`. Bouton « Voir le coup en 3D » dans les fiches d'étape. Reste : Momdolyo, Furyeu, 360 tolyo, Tuyo tuit, Tuyo tolyo, 360 crescent ; dobok à la place du short ; questions au prof (regard du Tuit, 360 crescent an/bakat, réception du Tuyo tuit).
