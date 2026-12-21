@@ -347,7 +347,7 @@ L'atelier du 15-16/12 a été effacé (rien n'était sur GitHub). Le projet est 
 - Moteur 3D des exercices : seulement le **bundle minifié** `dev/3d/legacy_d3.js` (sources `demo3d.js`/`ex3d.js` finales perdues ; versions anciennes gardées en `*_v1_reference.js`).
 - Perdus : historique git, tests (`lot1test`, `lot2test`, `lot2btest`, `termtest`, `mascotsheet`), fiches `taekwondo.md`, `coups-de-pied-complexes.md`, `ceintures-noires.md` (leurs conclusions sont dans le parcours de l'appli et dans ce fichier). `terminologie-fftda.md` réécrite.
 - Coque Android reprise du dépôt public `jonas971/sport-xp` (à renommer au lot 11).
-- **À faire par Jonas : créer le dépôt GitHub `coachy-taekwondo` et y déposer le zip**, pour ne plus rien perdre.
+- **Sauvegarde GitHub : `jonas971/coachy-taekwondo` (créé par Jonas le 21/12/2026), poussé directement depuis l'atelier** (`git push origin main`). Pousser après chaque lot.
 
 ### Réponses de Jonas (16/12) rappel
 Prof d'accord pour valider les étapes ; sols tapis + moquette ; buts au choix ; bilan de départ + vérification à trois niveaux (lot 2b fait).
