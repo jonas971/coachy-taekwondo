@@ -19,6 +19,7 @@
 //   w      : part du poids sur le pied gauche quand les deux pieds sont au sol
 //   air    : true = phase aérienne (centre de masse en parabole, h = g·t²/8 entre décollage et réception)
 //   phases : { from, to (indices de clés), name, cue, focus: ['tete','appui','genou','hanche','pied'] }
+//   ko     : nom en hangeul (dev/recherche/sources-coree.md §1), affiché en petit après le nom FFTDA
 //   ghosts : indices des clés montrées en silhouettes ; strike : surface qui frappe ('talon', 'coudepied', 'plante')
 //   impact : indice de la clé d'impact (raquette) ; trace : [clé de début, clé de fin] de la trace du pied qui frappe
 //
@@ -61,7 +62,7 @@ export const KICKS = {
 
   tuit: {
     // §2 de la fiche : 1,4 s ; levée du pied 0,45 → impact 0,62 (0,24 s, [KKI11] 0,27 s) ; retour par le demi-tour inverse [KURZ-dwit]
-    id: 'tuit', name: 'Tuit tchagui', fr: 'coup de pied arrière', dur: 1.4, strike: 'talon',
+    id: 'tuit', name: 'Tuit tchagui', ko: '뒤차기', fr: 'coup de pied arrière', dur: 1.4, strike: 'talon',
     keys: [
       G({ t: 0, e: 'l' }),
       // 1. Regard + début du tour (0,12) : la tête tourne la première, cou −60 à −90 [KURZ-dwit] ; pied d'appui −90 ; bassin −80
@@ -97,7 +98,7 @@ export const KICKS = {
       G({ t: 1, e: 'io' }),
     ],
     phases: [
-      { from: 0, to: 1, name: 'Le regard part en premier', cue: 'Tourne la tête vers ton épaule arrière (côté de la jambe qui frappe) avant le reste du corps.', focus: ['tete'] },
+      { from: 0, to: 1, name: 'Le regard part en premier', cue: 'Les yeux d\'abord, le pied ensuite : tourne la tête vers ton épaule arrière (côté de la jambe qui frappe) avant le reste du corps, et garde la cible par-dessus l\'épaule.', focus: ['tete'] },
       { from: 1, to: 3, name: 'Pivot, dos à la cible', cue: 'Pivote sur la plante du pied avant jusqu\'à mettre le talon vers la cible.', focus: ['appui', 'tete'] },
       { from: 3, to: 4, name: 'L\'armé', cue: 'Genou devant, près de la jambe d\'appui, talon vers la fesse.', focus: ['genou', 'appui'] },
       { from: 4, to: 6, name: 'La frappe', cue: 'Pousse le talon en ligne droite vers la cible, orteils vers le sol.', focus: ['pied', 'tete'] },
@@ -109,7 +110,7 @@ export const KICKS = {
 
   tolyo: {
     // §4 de la fiche : 1,1 s ; levée 0,19 → impact 0,38 (0,21 s [JP18]) ; armé et pivot ensemble [HIC]
-    id: 'tolyo', name: 'Tolyo tchagui', fr: 'coup de pied circulaire', dur: 1.1, strike: 'coudepied',
+    id: 'tolyo', name: 'Tolyo tchagui', ko: '돌려차기', fr: 'coup de pied circulaire', dur: 1.1, strike: 'coudepied',
     keys: [
       G({ t: 0, e: 'l' }),
       // 1. Transfert sur l'appui, levée du pied (0,19) : hanche 0-10, genou 50 [EJ12] ; appui −20, genou 20 ; bassin −45

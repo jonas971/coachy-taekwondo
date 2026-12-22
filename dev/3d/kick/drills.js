@@ -3,7 +3,7 @@
 // rotation vers la droite (lacet qui diminue). L'autre côté (et l'autre sens de rotation) = miroir du visualiseur.
 // Sources : dev/recherche/cinematique-coups.md (fiche du chercheur) et le parcours de dev/app.html
 // (Lozo, Berlow, Enkamp, Chou & Link, van Roon). « est. » = estimation, justifiée en commentaire.
-import { GUARD } from './kicks.js';
+import { GUARD, KICKS as BASE } from './kicks.js';
 
 const G = (o = {}) => ({ ...GUARD, ...o });
 const FRONT = [0.04, 0.30], BACK = [-0.08, -0.32];
@@ -59,7 +59,7 @@ export const DRILLS = {
     ],
     phases: [
       { from: 0, to: 1, name: 'Le regard part en premier', cue: 'Tourne la tête vers ton épaule arrière, du côté où tu tournes, avant le reste du corps.', focus: ['tete'] },
-      { from: 1, to: 2, name: 'Demi-tour sur les plantes', cue: 'Les deux talons décollés, tu tournes sur l\'avant des pieds jusqu\'à mettre le dos vers la cible.', focus: ['appui', 'tete'] },
+      { from: 1, to: 2, name: 'Demi-tour sur les plantes', cue: 'Le tronc fait tourner, talons décollés : tu tournes sur l\'avant des pieds jusqu\'à mettre le dos vers la cible.', focus: ['appui', 'tete'] },
       { from: 2, to: 3, name: 'Arrêt stable', cue: 'Arrête-toi net, genoux fléchis, regard sur la cible par-dessus l\'épaule. Tiens 2 s.', focus: ['appui', 'tete'] },
       { from: 3, to: 6, name: 'Retour en garde', cue: 'Refais le demi-tour dans l\'autre sens, la tête toujours en premier.', focus: ['tete'] },
     ],
@@ -144,14 +144,17 @@ export const DRILLS = {
 
   /* ---------- Momdolyo tchagui (fiche §3) ---------- */
   momdolyo: mk({
-    // 1,4 s ; jambe droite ; le pied d'appui (gauche) pivote sur la plante pendant tout le tour ; retour par le tour complet.
-    // Écart à la fiche : bassin −282 à l'impact (fiche −180 à −200). Jambe tendue sur le côté (abd 52, hanche 30),
-    // le talon n'arrive sur la ligne de la cible que lorsque le côté droit lui fait face, soit 180° après la position
-    // de profil (−90) : c'est le « 180° de rotation » de [KURZ-hook]. Pied d'appui −236 (la hanche d'appui ne tourne
-    // pas de plus de ~50° : même écart que le Tolyo tchagui, talon d'appui en direction de la cible mais pas pile).
-    // Bassin basculé (side +26) comme au Tolyo tchagui pour monter la jambe sur le côté. Hauteur : talon ≈ 0,86 m (ventre),
-    // pas la tête (étape 1 : « jambe basse ») ; le talon sort à droite, monte, traverse la ligne de la cible puis repart à gauche.
-    id: 'momdolyo', name: 'Momdolyo tchagui', fr: 'coup de pied retourné circulaire', dur: 1.5, strike: 'talon', side: 'frappe',
+    // 1,5 s ; jambe droite ; le pied d'appui (gauche) pivote sur la plante pendant tout le tour ; retour par le tour complet.
+    // Lot Corée (23/12/2026), correction de sources-coree.md §4.4 : impact à −232 de lacet du bassin (avant : −282).
+    // À −282, la jambe passait devant le plan du corps (hanche trop fléchie). Essai de la proposition de la fiche
+    // (hanche 0 à 20 de flexion, abduction 50-60, tronc incliné 30-50, lacet −225/−240) : avec une flexion de 0 à 20,
+    // le talon passe 30 à 60 cm à droite de la ligne de la cible à −232 (mesuré). Pour qu'il croise la ligne à −232,
+    // la jambe doit partir vers l'ARRIÈRE et le côté : hanche en extension (−40), abduction 42, bassin basculé en avant
+    // (+28) et sur le côté (+20), tronc +10 : inclinaison totale du tronc ≈ 35°, loin de la cible (« inclinaison
+    // profonde » [KURZ-hook], « le tronc fait tourner » [HWANG15]). Talon sur la ligne de la cible à l'impact (écart
+    // < 5 cm), à ≈ 1 m (ventre). Pied d'appui −198 : talon d'appui à 18° de la cible (avant : 56°).
+    // Hauteur : ventre, pas la tête (étape 1 : « jambe basse ») ; le talon sort à droite, monte, traverse la ligne puis repart à gauche.
+    id: 'momdolyo', name: 'Momdolyo tchagui', ko: '뒤후려차기', fr: 'coup de pied retourné circulaire', dur: 1.5, strike: 'talon', side: 'frappe',
     keys: [
       { ts: 0, e: 'l', ...G() },
       // pivot du pied avant, la tête tourne la première (0,19 ; cou −70 à −90 [KURZ-hook, W89])
@@ -159,23 +162,24 @@ export const DRILLS = {
       // fin de la poussée : le pied droit décolle (0,25 ; hanche 20, genou 40)
       { ts: 0.4, e: 'l', pel: [-128, 12, 0], sp: [4, 0, -12], hd: [8, 0, -70], w: 1, fL: [FRONT[0], FRONT[1], -150, 16], kneeL: 27,
         hipR: [20, 14, 0], kneeR: 44, ankR: 0, ...TIGHT },
-      // montée de la jambe vers le côté (0,38 ; hanche 40-60, abd 40-55, genou 30-60 ; inclinaison du tronc loin de la cible)
-      { ts: 0.56, e: 'l', pel: [-200, 4, 18], sp: [2, 8, -10], hd: [6, -8, -62], w: 1, fL: [FRONT[0], FRONT[1], -175, 16], kneeL: 27,
-        hipR: [44, 46, 0], kneeR: 46, ankR: 4, ...TIGHT },
-      // impact (0,49) : genou ≈ 5 (3-35 [W89]), abd 52 ; tronc penché loin de la cible (bassin +26, tronc +10) ; bras droit vers l'arrière
-      { ts: 0.7, e: 'i', pel: [-282, -2, 26], sp: [0, 10, -6], hd: [8, -16, -52], w: 1, fL: [FRONT[0], FRONT[1], -236, 14], kneeL: 25,
-        hipR: [30, 52, 0], kneeR: 6, ankR: 4, shL: [60, 18, 35], elL: 116, shR: [-10, 30, 0], elR: 40 },
-      // crochet : le genou se replie près de la cible (0,58 ; genou 90-110)
-      { ts: 0.84, e: 'o', pel: [-322, 2, 16], sp: [2, 6, -4], hd: [8, -10, -40], w: 1, fL: [FRONT[0], FRONT[1], -280, 14], kneeL: 26,
-        hipR: [44, 40, 0], kneeR: 100, ankR: 6, ...TIGHT },
+      // montée de la jambe vers le côté et l'arrière (0,38 ; abd 40-55, genou 30-60 ; le tronc commence à se pencher loin de la cible)
+      { ts: 0.56, e: 'l', pel: [-178, 10, 14], sp: [2, 8, -10], hd: [6, -8, -62], w: 1, fL: [FRONT[0], FRONT[1], -165, 16], kneeL: 27,
+        hipR: [10, 42, 0], kneeR: 46, ankR: 4, ...TIGHT },
+      // impact (0,49) : bassin −232 (sources-coree.md §4.4) ; genou ≈ 5 (3-35 [W89]) ; hanche −40 (extension), abd 42 ;
+      // tronc penché loin de la cible (bassin +28 en avant, +20 sur le côté, tronc +10) ; tête par-dessus l'épaule ; bras droit vers l'arrière
+      { ts: 0.7, e: 'i', pel: [-232, 28, 20], sp: [0, 10, -14], hd: [6, -16, -80], w: 1, fL: [FRONT[0], FRONT[1], -198, 14], kneeL: 25,
+        hipR: [-40, 42, 0], kneeR: 6, ankR: 4, shL: [60, 18, 35], elL: 116, shR: [-10, 30, 0], elR: 40 },
+      // crochet : le genou se replie près de la cible (0,58 ; genou 90-110), le tronc se redresse
+      { ts: 0.84, e: 'o', pel: [-292, 10, 10], sp: [2, 6, -6], hd: [8, -10, -50], w: 1, fL: [FRONT[0], FRONT[1], -252, 14], kneeL: 26,
+        hipR: [-6, 32, 0], kneeR: 100, ankR: 6, ...TIGHT },
       // pied posé derrière après le tour complet (0,80)
       { ts: 1.15, e: 'io', ...G({ pel: [-408, 4, 0], hd: [8, 0, 46], w: 0.62, fL: [FRONT[0], FRONT[1], -386, 6], fR: [BACK[0], BACK[1], -424, 12, 'new'], kneeR: 22 }) },
       { ts: 1.5, e: 'io', ...G({ pel: [-420, 4, 0], fL: [FRONT[0], FRONT[1], -390, 4], fR: [BACK[0], BACK[1], -430, 12] }) },
     ],
     phases: [
       { from: 0, to: 1, name: 'Le regard part en premier', cue: 'Repère la cible et tourne la tête vers ton épaule arrière avant les épaules et les hanches.', focus: ['tete'] },
-      { from: 1, to: 3, name: 'Pivot et montée de la jambe', cue: 'Pivote sur la plante du pied avant ; la jambe qui frappe monte sur le côté, le tronc se penche loin de la cible.', focus: ['appui', 'genou', 'tete'] },
-      { from: 3, to: 4, name: 'La frappe', cue: 'Le talon traverse la cible à hauteur de ventre, jambe presque tendue, quand le côté de ta jambe qui frappe lui fait face.', focus: ['pied', 'hanche'] },
+      { from: 1, to: 3, name: 'Pivot et montée de la jambe', cue: 'Pivote sur la plante, pied d\'appui relâché : c\'est le tronc qui fait tourner. La jambe monte sur le côté et vers l\'arrière, le tronc se penche loin de la cible.', focus: ['appui', 'genou', 'tete'] },
+      { from: 3, to: 4, name: 'La frappe', cue: 'Le talon traverse la cible à hauteur de ventre, jambe presque tendue, talon d\'appui tourné vers la cible.', focus: ['pied', 'hanche'] },
       { from: 4, to: 5, name: 'Le crochet', cue: 'Replie le genou juste après la cible : le talon va vers la fesse.', focus: ['genou'] },
       { from: 5, to: 7, name: 'Retour en garde', cue: 'Finis le tour et repose le pied derrière, garde haute.', focus: ['appui'] },
     ],
@@ -231,7 +235,7 @@ export const DRILLS = {
       { ts: 2.6, e: 'l', ...G() },
     ],
     phases: [
-      { from: 0, to: 1, name: 'Flexion', cue: 'Plie la jambe d\'appui, bras vers l\'arrière.', focus: ['genou'] },
+      { from: 0, to: 1, name: 'Flexion', cue: 'Descends avant de sauter : plie bien la jambe d\'appui, bras vers l\'arrière.', focus: ['genou'] },
       { from: 1, to: 3, name: 'Genou d\'élan et décollage', cue: 'Le genou d\'élan monte haut et devant, les bras partent vers le haut : tu décolles de quelques centimètres.', focus: ['genou', 'tete'] },
       { from: 3, to: 5, name: 'Réception', cue: 'Plante puis talon, genou fléchi dans l\'axe du pied, sans bruit. Bras serrés.', focus: ['appui'] },
       { from: 5, to: 8, name: 'Tiens, puis repose', cue: 'Tiens 1 s sur une jambe, puis repose le pied derrière en garde.', focus: ['appui'] },
@@ -277,7 +281,7 @@ function spinJump(id, deg, name, extra) {
     id, name, fr: 'éducatif, saut sur place sans frappe', dur: t1 + 1.4, strike: null, side: 'tour', air: [2, 5], land: 5, turn: deg, pre,
     keys,
     phases: [
-      { from: 0, to: 1, name: 'Flexion et regard', cue: 'Genoux fléchis, bras vers l\'arrière ; la tête tourne déjà vers l\'épaule du côté où tu tournes.', focus: ['tete', 'genou'] },
+      { from: 0, to: 1, name: 'Flexion et regard', cue: 'Descends avant de sauter : genoux bien fléchis, bras vers l\'arrière ; la tête tourne déjà vers l\'épaule du côté où tu tournes.', focus: ['tete', 'genou'] },
       { from: 1, to: 2, name: 'Décollage', cue: 'Pousse le sol avec les deux pieds, bras lancés vers le haut.', focus: ['appui'] },
       { from: 2, to: 5, name: deg >= 360 ? 'Le tour en l\'air' : 'Le demi-tour en l\'air', cue: 'Serre les bras contre toi pour tourner ; la tête arrive la première.', focus: ['tete'] },
       { from: 5, to: 7, name: 'Réception', cue: 'Plantes puis talons, sur les deux pieds, genoux fléchis dans l\'axe des pieds, sans bruit.', focus: ['appui', 'genou'] },
@@ -346,7 +350,7 @@ DRILLS.d_changement = mk({
     { ts: 3.4, e: 'l', ...G() },
   ],
   phases: [
-    { from: 0, to: 1, name: 'Flexion', cue: 'Plie la jambe avant, bras vers l\'arrière.', focus: ['genou'] },
+    { from: 0, to: 1, name: 'Flexion', cue: 'Descends avant de sauter : plie bien la jambe avant, bras vers l\'arrière.', focus: ['genou'] },
     { from: 1, to: 2, name: 'Genou d\'élan', cue: 'Le genou d\'élan (jambe arrière) monte haut et devant, tu décolles sur le pied avant.', focus: ['genou'] },
     { from: 2, to: 4, name: 'Changement en l\'air', cue: 'La jambe d\'élan descend, l\'autre jambe monte en armé : genou haut, tibia à plat.', focus: ['genou'], knee: 1 },
     { from: 4, to: 6, name: 'Réception sur la jambe d\'élan', cue: 'Tu retombes sur le pied de la jambe d\'élan, plante puis talon, genou fléchi dans l\'axe du pied. Garde l\'armé.', focus: ['appui', 'genou'], knee: 1 },
@@ -378,12 +382,36 @@ DRILLS.d_tour_genou = mk({
   phases: [
     { from: 0, to: 1, name: 'Le regard part en premier', cue: 'La tête tourne vers ton épaule arrière, le pied avant pivote sur la plante.', focus: ['tete', 'appui'] },
     { from: 1, to: 2, name: 'Genou d\'élan serré', cue: 'Le genou d\'élan (jambe arrière) monte haut et près du corps, bras serrés.', focus: ['genou', 'appui'] },
-    { from: 2, to: 4, name: 'Le tour sur la plante', cue: 'Tourne sur l\'avant du pied d\'appui, talon décollé ; la jambe d\'élan reste au centre, pas en grand cercle.', focus: ['appui', 'genou'] },
+    { from: 2, to: 4, name: 'Le tour sur la plante', cue: 'Le tronc fait tourner, pas les jambes : tu tournes sur l\'avant du pied d\'appui, talon décollé, la jambe d\'élan reste au centre.', focus: ['appui', 'genou'] },
     { from: 4, to: 5, name: 'Retrouve la cible', cue: 'La tête retrouve la cible avant la fin du tour.', focus: ['tete'] },
     { from: 5, to: 7, name: 'Retour en garde', cue: 'Repose le pied derrière, garde haute.', focus: ['appui'] },
   ],
   ghosts: [0, 2, 3, 4], kneeLabel: 'Genou d\'élan',
 });
 
+/* ---------- lot Corée : sautillé sur place (제자리 딛기) puis Tolyo tchagui de la jambe arrière ---------- */
+// [LEE-SONG19] (sources-coree.md §2.3) : avec la jambe arrière, le coup est plus fort après un sautillé sur place.
+// Deux petits rebonds de garde, talons qui décollent à peine, sans quitter le sol (même geste que la variante « talons
+// levés » proposée par les auteurs) ; puis le Tolyo tchagui de kicks.js, tel quel, enchaîné sans pause.
+DRILLS.d_sautille_tolyo = (() => {
+  const T = BASE.tolyo, T0 = 0.9, N = 6;
+  const up = { kneeL: 16, kneeR: 16, fL: [FRONT[0], FRONT[1], -30, 14], fR: [BACK[0], BACK[1], -70, 24] };
+  const down = { kneeL: 28, kneeR: 28, fL: [FRONT[0], FRONT[1], -30, 3], fR: [BACK[0], BACK[1], -70, 9] };
+  const keys = [
+    { ts: 0, e: 'l', ...G() }, { ts: 0.15, e: 'l', ...G(down) }, { ts: 0.3, e: 'l', ...G(up) },
+    { ts: 0.45, e: 'l', ...G(down) }, { ts: 0.6, e: 'l', ...G(up) }, { ts: 0.75, e: 'l', ...G(down) },
+    ...T.keys.map(({ t, ...k }) => ({ ...k, ts: +(T0 + t * T.dur).toFixed(4) })),
+  ];
+  return mk({
+    id: 'd_sautille_tolyo', name: 'Rebonds sur place puis Tolyo tchagui', ko: '제자리 딛기, 돌려차기', fr: 'éducatif, sautillé sur place puis coup de pied circulaire', dur: +(T0 + T.dur).toFixed(4),
+    strike: T.strike, side: 'frappe', keys,
+    phases: [
+      { from: 0, to: N, name: 'Les rebonds sur place', cue: 'Deux petits rebonds en garde, talons qui décollent à peine : tu restes léger, sans avancer.', focus: ['appui'] },
+      ...T.phases.map(ph => ({ ...ph, from: ph.from + N, to: ph.to + N })),
+    ],
+    ghosts: [0, ...T.ghosts.slice(1).map(i => i + N)], impact: T.impact + N, trace: T.trace.map(i => i + N),
+  });
+})();
+
 export const DRILL_ORDER = ['momdolyo', 'd_arme_tuit', 'd_arme_plante', 'd_pivot180', 'd_tuit_lent', 'd_elan_pointe', 'd_elan_saut',
-  'd_saut180', 'd_saut360', 'd_changement', 'd_tour_genou', 'd_saut180_arme'];
+  'd_saut180', 'd_saut360', 'd_changement', 'd_tour_genou', 'd_saut180_arme', 'd_sautille_tolyo'];

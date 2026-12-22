@@ -342,6 +342,7 @@ const CSS = `
 .k3d-hd::after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:linear-gradient(90deg,${C.hong} 0 50%,${C.chung} 50% 100%)}
 .k3d-ttl{flex:1;min-width:0}
 .k3d-ttl b{display:block;font-family:var(--display,"Barlow Condensed",system-ui,sans-serif);font-weight:800;font-size:30px;line-height:1;letter-spacing:.2px}
+.k3d-nm b{display:inline}.k3d-nm small{font-size:15px;font-weight:600;color:#B9BDC7;margin-left:8px;white-space:nowrap}
 .k3d-ttl span{display:block;font-size:13px;color:#B9BDC7;margin-top:3px}
 .k3d-x{width:40px;height:40px;border-radius:12px;border:0;background:#2B2E36;color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .k3d-x svg{width:20px;height:20px}
@@ -428,7 +429,7 @@ export class KickUI {
   build() {
     const st = this.st, el = this.el;
     el.innerHTML = `
-      <div class="k3d-hd"><div class="k3d-ttl"><b data-k="name"></b><span data-k="sub"></span></div><button class="k3d-x" data-a="close" aria-label="Fermer">${ICO.close}</button></div>
+      <div class="k3d-hd"><div class="k3d-ttl"><div class="k3d-nm"><b data-k="name"></b><small data-k="ko" lang="ko"></small></div><span data-k="sub"></span></div><button class="k3d-x" data-a="close" aria-label="Fermer">${ICO.close}</button></div>
       ${st.list.length > 1 ? `<div class="k3d-tabs" role="tablist">${st.list.map(k => `<button data-kick="${k}" role="tab">${KICKS[k].name}</button>`).join('')}</div>` : ''}
       <div class="k3d-stage" data-k="stage"><div class="k3d-views">${[['face', 'Face'], ['cote', 'Côté'], ['dessus', 'Dessus'], ['derriere', 'Derrière']].map(([k, l]) => `<button data-view="${k}" title="${k === 'derriere' ? 'Vue du pratiquant' : ''}">${l}</button>`).join('')}</div><div data-k="labels"></div><button class="k3d-next" data-a="nextphase" hidden>Phase suivante</button></div>
       <div class="k3d-ph"><div class="k3d-rib"><div class="k3d-segs" data-k="segs"></div><div class="k3d-head" data-k="head"></div><input type="range" min="0" max="1000" step="1" data-k="range" aria-label="Avancer dans le mouvement"></div>
@@ -454,6 +455,7 @@ export class KickUI {
     E.setKick(st.id, st.sex, st.leg);
     st.t = Math.min(st.t, E.tl.dur);
     this.q('name').textContent = kick.name;
+    this.q('ko').textContent = kick.ko || '';
     this.q('sub').textContent = `${kick.fr[0].toUpperCase() + kick.fr.slice(1)}, ${subSide(kick, st.leg)}`;
     const T = E.tl.T, dur = E.tl.dur;
     this.q('segs').innerHTML = kick.phases.map(p => `<i style="flex:${T[p.to] - T[p.from]}" class="${/frappe/i.test(p.name) ? 'hit' : ''}" title="${p.name}"></i>`).join('');
