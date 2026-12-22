@@ -61,7 +61,7 @@ Captures dans `dev/out/shots/`. Chrome : `/usr/bin/google-chrome` avec `--use-gl
 - Accès de test : `window.__tkd` (état, `Game`, `planFor`, `buildSchedule`, `applyProgress`…).
 
 ## Équipe d'agents
-Définis dans `.claude/agents/` : **chef-de-projet**, **chercheur**, **codeur**, **verificateur**.
+Définis dans `.claude/agents/` : **chef-de-projet**, **chercheur**, **chercheur-coree** (sources coréennes : Kukkiwon, World Taekwondo, KCI, maîtres coréens ; recherche aussi en coréen ; demandé par Jonas le 22/12/2026), **codeur**, **verificateur**.
 Cycle d'une fonctionnalité : chef de projet (cadre, critères d'acceptation dans `PROJET.md`) → chercheur (sources dans `dev/recherche/`) → codeur (modifie `dev/`, construit) → vérificateur (tests, captures, relecture, verdict) → publication de la simulation → retour de Jonas.
 
 ## Historique des décisions importantes
