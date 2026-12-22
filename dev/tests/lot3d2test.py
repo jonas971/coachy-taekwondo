@@ -10,7 +10,10 @@ Profil de test = celui de Jonas : ceinture bleue, sols tapis + moquette, moins d
       pivots : consigne « sur le tapis » avec la moquette ; aucun éducatif avec élan ;
   (e) contrôles 3D de toutes les animations (plante d'appui fixe, rien sous le sol, réception stable du saut 360°) —
       les planches viennent de dev/tests/kicktest.py ;
-  (f) noms FFTDA, français sans emojis, console sans erreur.
+  (f) noms FFTDA, français sans emojis, console sans erreur ;
+  (g) retour du vérificateur : variantes sans impact sans mot de saut ni de réception (fiches, lecteur, 3D) ; jambe gauche
+      et droite : aucune consigne affichée ne contredit le côté montré (étiquette, lecteur, 3D, visualiseur) ; 1re consigne
+      affichée ; éducatifs sur place (< 15 cm) ; genou dans l'axe du pied à l'amorti sur une jambe (< 3 cm).
 Usage : python3 dev/build.py && python3 dev/tests/lot3d2test.py"""
 import asyncio, os, re, sys
 from playwright.async_api import async_playwright
@@ -182,6 +185,90 @@ async def main():
         r = await pg.evaluate("Kick3D._debug.checks('d_saut360')"); A = r["airInfo"]
         ok(A["footMin"] > 0.05 and A["kneeLand"] >= 25 and r["comOut2"] < 0.02 and abs(A["yaw1"] - A["yaw0"]) + 22 >= 355,
            f"(e) saut 360° : décollage (pieds à {A['footMin']*100:.0f} cm en plein vol), tour complet, réception sur deux pieds genoux à {A['kneeLand']:.0f}°, centre de masse entre les pieds")
+
+        # ---------- (g) variantes sans impact et côté affiché (retour du vérificateur) ----------
+        JUMPW = re.compile(r"saut|retomb|récept|réception|décolle de|atterri", re.I)
+        SIDEW = re.compile(r"\b(droit|droite|gauche)s?\b", re.I)
+        NEUTRAL = re.compile(r"ligne droite|buste droit|tronc droit|tête droite|dos droit|à gauche et à droite", re.I)
+        async def tech_screens(step, floor, leg):
+            """Joue le bloc technique de la séance du jour : pour chaque pas, le texte du lecteur et toutes les consignes
+            de phase de la 3D (petite vue, une image par phase)."""
+            await pg.evaluate(SETUP, {"step": step, "floor": list(floor), "age": 25})
+            await pg.evaluate(f"__tkd.P.tkd.leg = '{leg}'; __tkd.save(); __tkd.render()")
+            await pg.click('[data-tab="0"]'); await pg.click('[data-act="start"]')
+            idx = await pg.evaluate("__tkd.S.player.steps.map((s, i) => s.part === 'tech' ? i : -1).filter(i => i >= 0)")
+            res = []
+            for i in idx:
+                await pg.evaluate(f"(() => {{ const pl = __tkd.S.player; pl.k = {i}; pl.left = null; __tkd.render(); }})()")
+                await pg.wait_for_timeout(120); await pg.evaluate("Kick3D._debug.stop()")
+                info = await pg.evaluate("""(() => { const s = __tkd.S.player.steps[__tkd.S.player.k], m = Kick3D._debug.mini(), q = x => document.querySelector(x);
+                  const cues = [];
+                  if (q('.player .pk3d') && m && m.o) for (const ph of Kick3D._debug.phases(m.o.id)) { m.setT((ph.t0 + ph.t1) / 2); cues.push(q('.k3m-cue').textContent); }
+                  return { name: s.x.name, swap: s.x.swap, leg: s.leg, side: s.x.side, lbl: s.sideLbl, mleg: q('.player .pk3d') && m && m.o ? m.o.leg : null,
+                    pcue: q('.player .pcue').textContent, body: q('.player .body').innerText, cues }; })()""")
+                res.append(info)
+            await pg.evaluate("__tkd.S.player = null; __tkd.render()")
+            return res
+        # g1 : sol dur -> les variantes sans impact n'ont aucun mot de saut ni de réception (fiches et lecteur)
+        badj = []
+        for k in range(6):
+            await setup(pg, k, ("tile",))
+            await pg.click('[data-tab="1"]'); await pg.click(f'[data-step="{k}"]'); await pg.wait_for_timeout(250)
+            for t in await pg.eval_on_selector_all('.stsheet .pl.edu.noimp', "l => l.map(e => e.innerText)"):
+                if JUMPW.search(t): badj.append(f"fiche {k} : {t[:90]}")
+            await pg.click('[data-act="closeStep"]')
+            for r in await tech_screens(k, ("tile",), "R"):
+                if r["swap"] and JUMPW.search(r["body"] + " ".join(r["cues"])): badj.append(f"lecteur {k} : {r['name']} : {(r['body'] + ' '.join(r['cues']))[:120]}")
+        ok(not badj, f"(g) variantes sans impact : aucun mot de saut ni de réception affiché {badj[:3]}")
+        # g2 : jambe gauche (et droite) -> aucune consigne affichée ne contredit le côté montré par la 3D
+        badS, nS, puis = [], 0, []
+        for leg in ("L", "R"):
+            for k in range(6):
+                for floor in (("mat", "carpet"), ("tile",)):
+                    for r in await tech_screens(k, floor, leg):
+                        if not r["side"]: continue
+                        nS += 1
+                        want = "gauche" if r["leg"] == "L" else "droite"
+                        if r["mleg"] and r["mleg"] != r["leg"]: badS.append(f"3D {r['mleg']} / pas {r['leg']} ({r['name']}, {r['lbl']}, étape {k}, {leg})")
+                        if want not in r["lbl"]: badS.append(f"étiquette « {r['lbl']} » pour la 3D {r['leg']}")
+                        txt = NEUTRAL.sub("", r["pcue"] + " " + " ".join(r["cues"]))
+                        for m in SIDEW.finditer(txt):
+                            if not m.group(1).lower().startswith(want[:4]): badS.append(f"{r['name']} ({r['lbl']}) : « …{txt[max(0, m.start() - 40):m.end() + 10]}… »")
+                        if r["pcue"].lower().startswith("puis"): puis.append(r["name"])
+        ok(nS > 20 and not badS, f"(g) {nS} pas latéralisés joués (jambe gauche et droite) : aucune consigne ne contredit le côté de la 3D {badS[:3]}")
+        ok(not puis, f"(g) le lecteur affiche la 1re consigne de l'éducatif (aucune ne commence par « Puis ») {puis[:2]}")
+        # g3 : visualiseur ouvert jambe forte gauche : sous-titre du côté montré, et quelle jambe arme pour le saut 180° + armé
+        await setup(pg, 5); await pg.evaluate("__tkd.P.tkd.leg = 'L'; __tkd.save(); __tkd.render()")
+        await pg.click('[data-tab="0"]'); await pg.click("#content .k3dcard"); await pg.wait_for_selector(".k3d"); await pg.evaluate("Kick3D._debug.stop()")
+        subs = {}
+        for kid in ["d_saut180_arme", "d_changement", "d_pivot180", "d_arme_tuit", "momdolyo", "tuit"]:
+            await pg.evaluate(f"Kick3D._debug.set({{id: '{kid}', leg: 'L'}})")
+            subs[kid] = (await pg.text_content(".k3d-ttl span")).strip()
+            cues = []
+            for ph in await pg.evaluate(f"Kick3D._debug.phases('{kid}')"):
+                await pg.evaluate(f"Kick3D._debug.set({{t: {(ph['t0'] + ph['t1']) / 2}}})"); cues.append(await pg.text_content('[data-k="pcue"]'))
+            bad = [c for c in cues if any(not m.group(1).lower().startswith("gauc") for m in SIDEW.finditer(NEUTRAL.sub("", c)))]
+            if bad: badS.append(f"visualiseur {kid} : {bad[:1]}")
+        ok("jambe gauche qui arme" in subs["d_saut180_arme"] and all("gauche" in v for v in subs.values()) and not any(b.startswith("visualiseur") for b in badS),
+           f"(g) visualiseur jambe gauche : {subs['d_saut180_arme']} ; {subs['d_changement']} ; consignes de phase cohérentes")
+        await phone.screenshot(path=f"{OUT}/l3d2_visualiseur_gauche.png")
+        await pg.click(".k3d-x"); await pg.evaluate("__tkd.P.tkd.leg = 'R'; __tkd.save(); __tkd.render()")
+        # g4 : éducatifs « sur place » : le bassin finit à moins de 15 cm de son point de départ
+        dep = await pg.evaluate("""(() => { const E = Kick3D._debug.engine(), o = {};
+          for (const id of ['d_changement', 'd_saut180', 'd_saut360', 'd_saut180_arme', 'd_elan_saut', 'd_pivot180', 'd_tour_genou']) {
+            E.setKick(id, 'm', 'R'); const a = E.pose(0).out.J.pelvisC.clone(), b = E.pose(E.tl.dur).out.J.pelvisC.clone();
+            o[id] = Math.round(Math.hypot(b.x - a.x, b.z - a.z) * 1000) / 10; } return o; })()""")
+        ok(all(v < 15 for v in dep.values()), f"(g) éducatifs sur place : déplacement du bassin < 15 cm {dep}")
+        # g5 : amorti sur une jambe : genou dans l'axe talon-orteils (écart < 3 cm, pied au sol, genou fléchi ≥ 20°)
+        knee = await pg.evaluate("""(() => { const E = Kick3D._debug.engine(), o = {};
+          for (const [id, t0, t1, s] of [['d_elan_saut', 0.97, 1.9, 1], ['d_changement', 0.94, 2.0, -1]]) {
+            E.setKick(id, 'm', 'R'); const S = s == 1 ? '1' : '-1'; let mx = 0;
+            for (let t = t0; t <= t1; t += 1 / 120) { const J = E.pose(t).out.J; if (J['ball' + S].y > 0.012) continue;
+              const h = J['heel' + S], tt = J['toe' + S], k = J['knee' + S], fl = 180 - J['hip' + S].clone().sub(k).angleTo(J['ankle' + S].clone().sub(k)) * 180 / Math.PI;
+              if (fl < 20) continue; const fx = tt.x - h.x, fz = tt.z - h.z, l = Math.hypot(fx, fz);
+              mx = Math.max(mx, Math.abs((k.x - h.x) * -fz / l + (k.z - h.z) * fx / l)); }
+            o[id] = Math.round(mx * 1000) / 10; } return o; })()""")
+        ok(all(v < 3 for v in knee.values()), f"(g) amorti sur une jambe : genou dans l'axe du pied (écart max en cm) {knee}")
 
         # ---------- (f) noms FFTDA, français sans emojis, console ----------
         texts = await pg.evaluate("""() => JSON.stringify([__tkd.EDU.map(e => [e.name, e.cues, e.err, e.success, e.land, e.noimpact]), Kick3D.kicks.map(k => [k.name, k.fr])])""")

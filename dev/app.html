@@ -666,29 +666,39 @@ const EDU = [
 
   { id: "e2_elan", step: 2, name: "Genou d'élan sauté, bras lancés puis serrés", k3d: "d_elan_saut", sets: 2, reps: 5, repSec: 5, side: "jambe", jump: true,
     land: "Réception sur la plante puis le talon, genou fléchi dans l'axe du pied, sans bruit.",
-    noimpact: { name: "Genou d'élan sur la pointe, sans décoller", k3d: "d_elan_pointe", note: "Même geste de bras ; le pied d'appui monte seulement sur la pointe." },
+    noimpact: { name: "Genou d'élan sur la pointe, sans décoller", k3d: "d_elan_pointe", note: "Même geste de bras ; le pied d'appui monte seulement sur la pointe.",
+      cues: ["Le genou d'élan monte haut et devant pendant que tu montes sur la pointe du pied d'appui, bras lancés vers le haut.", "Serre ensuite les bras contre toi et tiens 1 s sur la pointe, puis repose le pied sans bruit."],
+      err: "Lancer la jambe tendue au lieu de monter le genou, ou laisser le talon d'appui se poser.", success: "Genou à hauteur de hanche, 1 s sur la pointe sans vaciller.", prep: "le genou d'élan et le geste des bras, sans impact" },
     cues: ["Le genou monte haut et devant ; les bras partent vers le haut au décollage.", "Puis serre les bras contre toi : c'est ce qui fera tourner."],
     err: "Lancer la jambe tendue au lieu de monter le genou.", success: "Genou à hauteur de hanche, réception silencieuse.", crit: "s2_tuck", src: "Enkamp (genou d'élan, réception)" },
   { id: "e2_saut180", step: 2, name: "Saut sur place 180°, sans frappe", k3d: "d_saut180", sets: 2, reps: 3, repSec: 7, side: "sens", jump: true,
     land: "Réception sur les deux pieds, plantes puis talons, genoux fléchis, tenue 2 s.",
-    noimpact: { name: "Pivot 180° sur la plante, tenu 2 s", k3d: "d_pivot180", pivot: true, note: "Dans les deux sens : arrêt net, position tenue 2 s." },
+    noimpact: { name: "Pivot 180° sur la plante, tenu 2 s", k3d: "d_pivot180", pivot: true, note: "Dans les deux sens : arrêt net, position tenue 2 s.",
+      cues: ["Tourne d'abord la tête vers l'épaule du côté où tu tournes, puis pivote sur les deux plantes, talons décollés.", "Arrête-toi net, genoux fléchis, dos à ton point de départ : tiens 2 s, puis repars dans l'autre sens."],
+      err: "Tourner la tête en dernier, ou faire un petit pas pour t'arrêter.", success: "Arrêt net sans pas, tenu 2 s, dans chaque sens.", prep: "la rotation tête d'abord, sans impact" },
     cues: ["Regard d'abord, bras lancés au décollage puis serrés pour tourner.", "Retombe dos à ton point de départ, genoux fléchis, et tiens 2 s."],
     err: "Retomber jambes tendues, ou faire un pas pour te rattraper.", success: "3 sur 3 dans chaque sens, réception tenue 2 s sans pas.", crit: "s2_360", src: "Chou & Link (sauts tournés), Enkamp (réception), van Roon (bras serrés)" },
   { id: "e2_saut360", step: 2, name: "Saut sur place 360°, sans frappe", k3d: "d_saut360", sets: 2, reps: 3, repSec: 7, side: "sens", jump: true,
     land: "Réception sur les deux pieds, plantes puis talons, genoux fléchis, tenue 2 s.",
-    noimpact: { name: "Tour sur la plante, genou d'élan serré", k3d: "d_tour_genou", pivot: true, note: "Le tour complet sans décoller, lentement, dans les deux sens ; arrêt stable en garde." },
+    noimpact: { name: "Tour sur la plante, genou d'élan serré", k3d: "d_tour_genou", pivot: true, note: "Le tour complet sans décoller, lentement, dans les deux sens ; arrêt stable en garde.",
+      cues: ["La tête part, le pied avant pivote sur la plante, le genou d'élan monte serré.", "Tour complet lent, bras serrés, puis arrêt stable en garde, face au même point."],
+      err: "Ouvrir le genou ou les bras en grand cercle : tu tournes moins vite et tu perds l'équilibre.", success: "Tour complet sans poser le pied, arrêt stable en garde.", prep: "la rotation serrée, tête d'abord, sans impact" },
     cues: ["Passe au 360° quand le 180° puis le 270° sont propres.", "Tu retombes face au même point, genoux fléchis, sans pas de rattrapage."],
     err: "Ouvrir les bras pendant le tour : tu ralentis et tu retombes de travers.", success: "3 sur 3 dans chaque sens, face au même point, tenu 2 s.", crit: "s2_360", src: "Chou & Link (sauts tournés), Enkamp (réception), van Roon (bras serrés)" },
   { id: "e2_groupes", step: 2, name: "Sauts groupés bas", k3d: null, sets: 2, reps: 5, repSec: 3, side: "", jump: true,
     land: "Réception sur l'avant du pied puis le talon, genoux fléchis dans l'axe des pieds, sans bruit.",
-    noimpact: { name: "Montées de genou rapides sans décoller", k3d: null, note: "Sur la pointe des pieds, genoux à hauteur de hanche." },
+    noimpact: { name: "Montées de genou rapides sans décoller", k3d: null, note: "Sur la pointe des pieds, genoux à hauteur de hanche.",
+      cues: ["Sur la pointe des pieds, monte un genou puis l'autre, vite, à hauteur de hanche.", "Buste droit, garde haute, un pied toujours au sol."],
+      err: "Se pencher en arrière, ou laisser les genoux rentrer vers l'intérieur.", success: "Genoux à hauteur de hanche, buste droit, rythme régulier.", prep: "la montée des genoux et le gainage, sans impact" },
     cues: ["Genoux vers la poitrine, sans chercher la hauteur.", "Tu retombes au même endroit, sans bruit."],
     err: "Genoux qui rentrent vers l'intérieur à la réception.", success: "Réception silencieuse, genoux dans l'axe des pieds.", crit: "s2_tuck", src: "Enkamp (réception), grille des sauts groupés" },
 
-  { id: "e3_changement", step: 3, name: "Genou d'élan et changement de jambe", k3d: "d_changement", sets: 2, reps: 4, repSec: 7, side: "jambe", jump: true,
+  { id: "e3_changement", step: 3, name: "Genou d'élan et changement de jambe", k3d: "d_changement", sets: 2, reps: 4, repSec: 7, side: "jambe", sideNoun: "d'élan", jump: true,
     land: "Réception sur la jambe d'élan, plante puis talon, genou fléchi ; puis pose l'autre pied, garde remise.",
-    noimpact: { name: "Genou d'élan sur la pointe, puis changement de jambe sans décoller", k3d: "d_elan_pointe", note: "Monte le genou droit sur la pointe, repose, puis arme la jambe gauche, sans quitter le sol." },
-    cues: ["Le genou droit monte, tu décolles bas ; en l'air, la droite descend et la gauche s'arme.", "Retombe sur la jambe d'élan et garde l'armé 1 s."],
+    noimpact: { name: "Genou d'élan sur la pointe, puis changement de jambe sans décoller", k3d: "d_elan_pointe", note: "Monte le genou d'élan sur la pointe, repose, puis arme l'autre jambe, sans quitter le sol.",
+      cues: ["Sur la pointe du pied avant, monte le genou d'élan haut et devant, puis repose-le.", "Arme aussitôt l'autre jambe, genou haut, tibia à plat : tiens 1 s, sans quitter le sol."],
+      err: "Reposer le pied d'appui à plat, ou te pencher en arrière.", success: "Les deux armés propres, tenus 1 s, sans vaciller.", prep: "le changement de jambe du Tuyo tolyo tchagui, sans impact" },
+    cues: ["Le genou d'élan monte, tu décolles bas sur le pied avant ; en l'air, la jambe d'élan descend et l'autre s'arme.", "Retombe sur la jambe d'élan, genou dans l'axe du pied, et garde l'armé 1 s."],
     err: "Sauter sans monter le genou d'élan d'abord.", success: "Réception stable sur la jambe d'élan, armé gardé, garde remise.", crit: "s3_low", src: "Berlow (genou monté avant le saut) ; fiche cinématique §8" },
   { id: "e3_tolyo", step: 3, name: "Tolyo tchagui lent et bas", k3d: "tolyo", speed: 0.25, sets: 2, reps: 5, repSec: 5, side: "jambe", pivot: true,
     cues: ["Armé haut, pivot du pied d'appui, extension à hauteur de hanche.", "Un coup solide au sol avant de le sauter."],
@@ -709,12 +719,16 @@ const EDU = [
 
   { id: "e5_saut_arme", step: 5, name: "Saut 180° puis armé de Tuit tchagui", k3d: "d_saut180_arme", sets: 2, reps: 3, repSec: 9, side: "jambe", jump: true,
     land: "Réception sur deux pieds, genoux fléchis, regard sur la cible.",
-    noimpact: { name: "Pivot 180° puis armé de Tuit tchagui tenu 2 s", k3d: "d_arme_tuit", pivot: true, note: "Pivot sur la plante, puis armé tenu 2 s." },
+    noimpact: { name: "Pivot 180° puis armé de Tuit tchagui tenu 2 s", k3d: "d_arme_tuit", pivot: true, note: "Pivot sur la plante, puis armé tenu 2 s.",
+      cues: ["Le regard part en premier, puis demi-tour sur la plante jusqu'à tourner le dos à ta cible.", "Armé de Tuit tchagui : genou près de la jambe d'appui, talon vers la cible, tibia à plat : tiens 2 s."],
+      err: "Armer avant d'avoir fini le demi-tour, ou pencher le tronc.", success: "Demi-tour sans pas, armé tenu 2 s, tronc vertical.", prep: "le demi-tour et l'armé du Tuit tchagui, sans impact" },
     cues: ["Demi-tour sauté, réception sur deux pieds, regard sur la cible par-dessus l'épaule.", "Puis armé de Tuit tchagui : genou près de la jambe d'appui, talon vers la cible, tenu 2 s."],
     err: "Armer avant d'être stable sur les deux pieds.", success: "Réception sur deux pieds sans pas, armé tenu 2 s.", crit: "s5_prof", src: "Berlow (réception sur deux pieds), Lozo (tibia parallèle au sol)" },
   { id: "e5_saut360", step: 5, name: "Rotation 360° seule, jambes basses", k3d: "d_saut360", sets: 2, reps: 3, repSec: 7, side: "sens", jump: true,
     land: "Réception tenue 2 s, genoux fléchis.",
-    noimpact: { name: "Tour sur la plante, genou d'élan serré", k3d: "d_tour_genou", pivot: true, note: "Le tour complet sans décoller, lentement, dans les deux sens ; arrêt stable en garde." },
+    noimpact: { name: "Tour sur la plante, genou d'élan serré", k3d: "d_tour_genou", pivot: true, note: "Le tour complet sans décoller, lentement, dans les deux sens ; arrêt stable en garde.",
+      cues: ["La tête part, le pied avant pivote sur la plante, le genou d'élan monte serré.", "Tour complet lent, bras serrés, puis arrêt stable en garde, face au même point."],
+      err: "Ouvrir le genou ou les bras en grand cercle : tu tournes moins vite et tu perds l'équilibre.", success: "Tour complet sans poser le pied, arrêt stable en garde.", prep: "la rotation serrée, tête d'abord, sans impact" },
     cues: ["La marche vers le tuyo momdolyo tchagui : le tour complet d'abord, sans frappe.", "Bras serrés, tête en premier, réception face au même point."],
     err: "Lever une jambe en l'air avant d'avoir un tour propre.", success: "Tour complet, réception tenue 2 s sans pas.", crit: "s5_prof", src: "Berlow (rotation 360° seule)" },
   { id: "e5_tuit", step: 5, name: "Tuit tchagui lent et bas, décomposé", k3d: "d_tuit_lent", sets: 2, reps: 4, repSec: 9, side: "jambe", pivot: true, space: true,
@@ -2296,12 +2310,14 @@ const eduOf = k => EDU.filter(e => e.step === k);
 // version faisable chez toi : un saut devient sa variante sans impact si le sol n'amortit pas, ou à partir de 50 ans (jumpsOk)
 function eduRes(e) {
   const swap = !!e.jump && !jumpsOk(), n = swap ? e.noimpact : null;
-  return { ...e, name: n ? n.name : e.name, k3d: n ? n.k3d : e.k3d, note: n ? n.note : "", swap, jump: !!e.jump && !swap, pivot: n ? !!n.pivot : !!e.pivot, orig: e.name };
+  // la variante sans impact a ses propres consignes, son erreur et son critère : rien sur le saut ni la réception
+  return { ...e, name: n ? n.name : e.name, k3d: n ? n.k3d : e.k3d, note: n ? n.note : "", swap, jump: !!e.jump && !swap, pivot: n ? !!n.pivot : !!e.pivot, orig: e.name,
+    cues: n ? n.cues : e.cues, err: n ? n.err : e.err, success: n ? n.success : e.success, prep: n ? n.prep : null, land: n ? "" : e.land };
 }
 const eduReps = e => personal().young ? Math.max(3, e.reps - (e.unit === "s" ? 10 : 1)) : e.reps;   // moins de 18 ans : un peu moins
 const eduSides = e => e.side ? sideOrder() : [null];                                                // côté faible d'abord
-const eduSideTxt = e => !e.side ? "" : e.side === "sens" ? `vers la ${sideOrder()[0]} d'abord` : `jambe ${sideOrder()[0]} d'abord`;
-const eduSideLbl = (e, s) => e.side === "sens" ? `Tour vers la ${s}` : `Jambe ${s}`;
+const eduSideTxt = e => !e.side ? "" : e.side === "sens" ? `vers la ${sideOrder()[0]} d'abord` : `jambe ${sideOrder()[0]}${e.sideNoun ? " " + e.sideNoun : ""} d'abord`;
+const eduSideLbl = (e, s) => e.side === "sens" ? `Tour vers la ${s}` : `Jambe ${s}${e.sideNoun ? " " + e.sideNoun : ""}`;
 const eduAmount = (e, sets = e.sets) => `${sets} × ${eduReps(e)}${e.unit === "s" ? " s" : ""}${e.hold ? `, tenu ${e.hold} s` : ""}${e.side === "sens" ? " dans chaque sens" : e.side ? " par jambe" : ""}`;
 // durée estimée : répétitions + 20 s entre deux séries, pour chaque côté, + 15 s de mise en place
 const eduSec = (e, sets) => eduSides(e).length * (sets * eduReps(e) * (e.unit === "s" ? 1 : e.repSec) + (sets - 1) * 20) + 15;
@@ -2333,7 +2349,7 @@ function eduRow(x) {
     <div class="pt"><b>${esc(eduAmount(x))}</b>${x.side ? ` · ${esc(eduSideTxt(x))}` : ""}</div>
     <div class="pt">${esc(x.swap ? x.note : x.cues[0])}</div>
     ${x.jump ? `<div class="land">${esc(x.land)}</div>` : ""}${x.pivot && hasFloor("carpet") ? `<div class="pt ecarp">${esc(carpetEdu())}</div>` : ""}${x.space && !P.tkd.space ? `<div class="pt ecarp">Espace réduit : jambe pas complètement tendue, vérifie la place autour de toi.</div>` : ""}
-    <div class="eok">${ico("check")}<span>Réussi quand : ${esc(x.success)}${r ? `<i>Prépare : ${esc(r.c.text)}</i>` : ""}</span></div></div>`;
+    <div class="eok">${ico("check")}<span>Réussi quand : ${esc(x.success)}${x.swap && x.prep ? `<i>Prépare : ${esc(x.prep)}</i>` : r ? `<i>Prépare : ${esc(r.c.text)}</i>` : ""}</span></div></div>`;
 }
 // « Coups en 3D » : tous les coups qui ont leur démo + les éducatifs 3D de l'étape en cours ; ouvert sur le coup de l'étape
 function open3dList() {
@@ -2362,7 +2378,7 @@ function techStepView(pl, s, prog) {
       ${fig}
       <h2>${esc(x.name)}</h2>
       ${s.sideLbl ? `<div class="sidetag">${esc(s.sideLbl)}${s.first ? " d'abord" : ""}</div>` : ""}
-      <div class="pcue">${esc(d3 ? x.cues[1] || x.cues[0] : x.success)}</div>
+      <div class="pcue">${esc(d3 ? x.cues[0] : x.success)}</div>
       ${warn}
       <div class="amt">${x.sets} × ${eduReps(x)}<small>${x.unit === "s" ? " s" : ""}${x.hold ? `, tenu ${x.hold} s` : ""}</small></div>
       <div class="row" style="gap:18px;margin-top:10px;justify-content:center">${d3 ? `<button class="lnk" data-act="edu3d" data-id="${x.k3d}" data-k3leg="${s.leg}">Voir en grand, au ralenti</button>` : ""}</div>
@@ -2395,7 +2411,7 @@ function stepView() {
     jn += `<div class="small" style="margin:2px 0 4px">Mon sol (plusieurs choix possibles)</div><div class="chips">${FLOORS.map(([f, l]) => `<button class="chip ${hasFloor(f) ? "on" : ""}" data-floor="${f}" aria-pressed="${hasFloor(f)}">${l}</button>`).join("")}</div>`;
     if (per.noJump) jn += `<div class="safety" style="margin-top:0">À partir de 50 ans, on garde les versions sans impact, quel que soit le sol, pour ménager tes articulations.</div>`;
     else if (!ok) jn += `<div class="safety" style="margin-top:0">Les sauts sur place demandent un sol qui amortit (tapis, tatami, herbe). Sur ton sol, on garde les versions sans impact.</div>`;
-    else jn += `<div class="safety" style="margin-top:0">${JUMP_WHERE()} Sur place seulement, sol sec et plafond assez haut : jamais de bond en longueur ni de saut en contrebas à la maison. Pour l'instant, ces exercices ne sont pas dans tes séances.</div>`;
+    else jn += `<div class="safety" style="margin-top:0">${JUMP_WHERE()} Sur place seulement, sol sec et plafond assez haut : jamais de bond en longueur ni de saut en contrebas à la maison. ${eduOf(k).some(e => e.jump) ? "Les éducatifs sautés de l'étape sont dans le bloc « Technique » de tes séances quand l'étape est en cours ; les autres sauts ci-dessous ne sont pas encore dans tes séances." : "Ces sauts ne sont pas encore dans tes séances."}</div>`;
     if (per.young) jn += `<div class="tonemsg">Volumes adaptés à ton âge : peu de répétitions, toujours en début de séance, frais.</div>`;
   }
   if (st.home.length && hasFloor("carpet")) jn += `<div class="safety carpet" style="margin-top:6px">${esc(CARPET_PIVOT())}</div>`;
