@@ -3,7 +3,7 @@
 Appli Android gratuite de **préparation physique taekwondo à la maison**, tirée de Coachy (XP, série, niveaux, mascotte, rappels, démos 3D).
 Propriétaire : Jonas (GitHub `jonas971`, dépôt `jonas971/coachy-taekwondo`). Il parle français, n'est pas développeur.
 Atelier : `/home/claude/coachy-tkd/` (dépôt git local). **Coachy (v3.1) reste dans `/home/claude/sport-xp/` et n'est plus modifié** sauf demande de Jonas.
-Feuille de route : `PROJET.md` (lots 1 à 11, réorganisés le 15/12/2026 autour du **parcours en 7 étapes vers les coups sautés** : tornado, twio dwit, 360 crescent, 540 au club). Lot 1 réalisé (préparation physique sans sauts) ; suivant : lot 2 (« Mon parcours »).
+Feuille de route : `PROJET.md` (lots 1 à 11, réorganisés le 15/12/2026 autour du **parcours en 7 étapes vers les coups sautés** : tornado, twio dwit, 360 crescent, 540 au club). Faits : lots 1, 2, 2b, 3D-1 (visualiseur des coups) et 3D-2 (éducatifs des figures en 3D, vérifié et corrigé le 22/12/2026).
 
 ## Règles qui ne changent pas
 - **Tout gratuit** : pas de service payant, pas de bibliothèque à licence restrictive (GPL interdite ; MIT, CC0, OFL OK).
@@ -28,7 +28,7 @@ Feuille de route : `PROJET.md` (lots 1 à 11, réorganisés le 15/12/2026 autour
 | `dev/3d/legacy_d3.js` | Moteur 3D des autres exercices, **bundle minifié récupéré** (sources finales perdues le 21/12). |
 | `dev/3d/body.bin.b64` | Corps 3D compressés (produits par `dev/3d/mhexport.py` depuis les assets MakeHuman). |
 | `dev/build.py` | Construit `dev/out/simulation.html` (artifact) et `app/src/main/assets/index.html` (APK). |
-| `dev/tests/` | `lot3d2test.py` (critères (a)-(f) du lot 3D-2, captures `l3d2_*`), `lot1test.py` (les 11 critères du lot 1, captures `dev/out/shots/l1_*`), `sheet.py` (planche 3D). `sportxp_empreinte.sha256` = empreinte de `sport-xp/dev` avant le lot 1 (critère « sport-xp inchangé »). |
+| `dev/tests/` | `lot3d2test.py` (critères (a)-(g) du lot 3D-2, captures `l3d2_*`), `lot1test.py` (les 11 critères du lot 1, captures `dev/out/shots/l1_*`), `sheet.py` (planche 3D). `sportxp_empreinte.sha256` = empreinte de `sport-xp/dev` avant le lot 1 (critère « sport-xp inchangé »). |
 | `app/` | Appli Android : WebView qui charge `assets/index.html` + pont natif (`MainActivity.kt` : notifications, vibration, icône, partage ; `Reminders.kt` : alarmes). |
 | `.github/workflows/` | GitHub Actions construit l'APK et publie une release `build-N` avec `SportXP.apk`. |
 
