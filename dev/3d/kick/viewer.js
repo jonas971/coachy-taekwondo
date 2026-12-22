@@ -317,6 +317,8 @@ function distSeg2(p, a, b) {
 function subSide(kick, leg) {
   const g = leg === 'L';
   if (kick.side === 'tour') return 'tour vers la ' + (g ? 'gauche' : 'droite');
+  if (kick.side === 'tourarme') return 'tour vers la ' + (g ? 'gauche' : 'droite') + ', jambe ' + (g ? 'gauche' : 'droite') + ' qui arme';
+  if (kick.side === 'elan') return 'jambe ' + (g ? 'gauche' : 'droite') + ' d\'élan, ' + (g ? 'droite' : 'gauche') + ' qui arme';
   if (kick.side === 'travaille') return 'jambe ' + (g ? 'gauche' : 'droite') + ' qui travaille';
   if (kick.strike) return 'jambe ' + (g ? 'gauche' : 'droite') + ' qui frappe';
   return 'pied ' + (g ? 'droit' : 'gauche') + ' devant';

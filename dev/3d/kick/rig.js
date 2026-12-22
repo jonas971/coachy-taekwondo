@@ -152,7 +152,9 @@ export function solve(R, F, out) {
     const fkTh = qp.clone().multiply(F.hip[s]);
     const fkSh = fkTh.clone().multiply(qAx('x', F.knee[s]));
     let ik = null;
-    if (F.plant[s]) ik = plantIK(R, s, H, F.plant[s], qp);
+    // alignement du genou sur le pied : seulement en appui sur une jambe (fondu quand l'autre pied se pose ou décolle)
+    const solo = F.plant[-s] ? 1 - (F.ikBlend ? F.ikBlend[-s] ?? 1 : 1) : 1;
+    if (F.plant[s]) ik = plantIK(R, s, H, F.plant[s], qp, solo);
     const w = ik ? (F.ikBlend ? F.ikBlend[s] : 1) : 0;
     if (w > 0) {
       Wth = fkTh.clone().slerp(ik.Wth, w); Wsh = fkSh.clone().slerp(ik.Wsh, w);
@@ -230,7 +232,7 @@ export function plantAnkle(R, s, pl) {
   return pl.ball.clone().add(L.ankle.clone().sub(L.ballF).applyQuaternion(qAx('y', pl.yaw).multiply(qAx('x', pl.heel))));
 }
 // pied en appui : la plante (ball) reste fixe, le pied tourne autour (lacet) et le talon se lève (heel)
-function plantIK(R, s, H, pl, qp) {
+function plantIK(R, s, H, pl, qp, solo = 1) {
   const L = R.side[s];
   const max = (L.L1 + L.L2) * 0.9995, min = Math.abs(L.L1 - L.L2) + 0.02;
   let heel = pl.heel, ball = pl.ball;
@@ -253,7 +255,21 @@ function plantIK(R, s, H, pl, qp) {
   if (pole.lengthSq() < 1e-8) pole = V(0, 0, 1).applyQuaternion(qp);
   pole.normalize();
   const a = (L.L1 * L.L1 - L.L2 * L.L2 + dc * dc) / (2 * dc), hgt = Math.sqrt(Math.max(0, L.L1 * L.L1 - a * a));
-  const K = H.clone().addScaledVector(d, a).addScaledVector(pole, hgt);
+  // genou au-dessus de l'axe talon-orteils (ni en dedans ni en dehors, fiche §4.1 « genou dans l'axe du pied ») :
+  // en appui sur une jambe, on tourne le genou autour de l'axe hanche-cheville jusqu'au plan vertical du pied (au plus 35°)
+  const C = H.clone().addScaledVector(d, a);
+  if (hgt > 0.03 && solo > 0) {
+    const f = V(0, 0, 1).applyQuaternion(qAx('y', pl.yaw)), n = V(-f.z, 0, f.x).normalize();
+    const e2 = V().crossVectors(d, pole).normalize(), p1 = n.dot(pole), p2 = n.dot(e2), Rr = Math.hypot(p1, p2);
+    if (Rr > 1e-4) {
+      const c = Math.max(-1, Math.min(1, (n.dot(A) - n.dot(C)) / (hgt * Rr))), phi = Math.atan2(p2, p1);
+      const cand = [phi + Math.acos(c), phi - Math.acos(c)].map(t => Math.atan2(Math.sin(t), Math.cos(t)));
+      let th = Math.abs(cand[0]) < Math.abs(cand[1]) ? cand[0] : cand[1];
+      th = Math.max(-35 * DEG, Math.min(35 * DEG, th)) * solo;
+      pole = pole.clone().multiplyScalar(Math.cos(th)).addScaledVector(e2, Math.sin(th)).normalize();
+    }
+  }
+  const K = C.clone().addScaledVector(pole, hgt);
   const Ac = H.clone().addScaledVector(d, dc);
   const tdown = K.clone().sub(H).normalize(), sdir = Ac.clone().sub(K).normalize();
   let back = sdir.clone().sub(tdown.clone().multiplyScalar(sdir.dot(tdown)));

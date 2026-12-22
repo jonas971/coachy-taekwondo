@@ -97,7 +97,7 @@ export const KICKS = {
       G({ t: 1, e: 'io' }),
     ],
     phases: [
-      { from: 0, to: 1, name: 'Le regard part en premier', cue: 'Tourne la tête vers ton épaule droite avant le reste du corps.', focus: ['tete'] },
+      { from: 0, to: 1, name: 'Le regard part en premier', cue: 'Tourne la tête vers ton épaule arrière (côté de la jambe qui frappe) avant le reste du corps.', focus: ['tete'] },
       { from: 1, to: 3, name: 'Pivot, dos à la cible', cue: 'Pivote sur la plante du pied avant jusqu\'à mettre le talon vers la cible.', focus: ['appui', 'tete'] },
       { from: 3, to: 4, name: 'L\'armé', cue: 'Genou devant, près de la jambe d\'appui, talon vers la fesse.', focus: ['genou', 'appui'] },
       { from: 4, to: 6, name: 'La frappe', cue: 'Pousse le talon en ligne droite vers la cible, orteils vers le sol.', focus: ['pied', 'tete'] },
