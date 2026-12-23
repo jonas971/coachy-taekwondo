@@ -4,7 +4,8 @@
 // L'autre jambe est obtenue par miroir (dans le visualiseur).
 //   t      : temps normalisé 0..1 (multiplié par `dur`, en secondes)
 //   e      : courbe pour arriver à cette clé : 'l' fluide, 'io' arrêt marqué, 'i' accélère (frappe), 'o' freine (retour)
-//   pel    : bassin [yaw, pitch, side] — yaw 0 = face à la cible, + vers la gauche, sans repli (−420 = −60 après un tour) ;
+//   pel    : bassin [yaw, pitch, side, spin] (spin : vrille autour de l'axe du corps, appliquée en dernier ; lot 3D-3)
+//            yaw 0 = face à la cible, + vers la gauche, sans repli (−420 = −60 après un tour) ;
 //            pitch + = vers l'avant ; side + = inclinaison à gauche
 //   sp     : tronc par rapport au bassin [pitch, side, twist] (twist + vers la gauche)
 //   hd     : tête par rapport au tronc [neck (+ menton rentré), side, yaw (+ vers la gauche)]
@@ -154,4 +155,6 @@ export const KICKS = {
 
 export const KICK_ORDER = ['garde', 'tuit', 'tolyo'];
 // noms affichés dans le parcours -> démo 3D disponible
-export const KICK_BY_NAME = { 'Kyeurogui junbi': 'garde', 'Tuit tchagui': 'tuit', 'Tolyo tchagui': 'tolyo', 'Momdolyo tchagui': 'momdolyo' }; // Momdolyo : drills.js
+export const KICK_BY_NAME = { 'Kyeurogui junbi': 'garde', 'Tuit tchagui': 'tuit', 'Tolyo tchagui': 'tolyo', 'Momdolyo tchagui': 'momdolyo', // Momdolyo : drills.js
+  // figures avancées (figures.js, lot 3D-3, au club seulement)
+  '360 tolyo tchagui': 'f_360tolyo', '540': 'f_540', '540 momdolyo tchagui': 'f_540momdolyo', 'Cheat 720': 'f_720', 'Butterfly twist': 'f_btwist' };

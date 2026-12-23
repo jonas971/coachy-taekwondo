@@ -5,7 +5,7 @@ import { createEngine, KickUI, MiniView, KICKS, KICK_ORDER } from './viewer.js';
 import { KICK_BY_NAME } from './kicks.js';
 import { cpuSkin as cpuSkinRef } from './body.js';
 
-const K = { ok: null, kicks: KICK_ORDER.map(id => ({ id, name: KICKS[id].name, fr: KICKS[id].fr, strike: KICKS[id].strike })) };
+const K = { ok: null, kicks: KICK_ORDER.map(id => ({ id, name: KICKS[id].name, fr: KICKS[id].fr, strike: KICKS[id].strike, club: KICKS[id].club || null, ko: KICKS[id].ko || '', src: KICKS[id].src || '', est: KICKS[id].est || '' })) };
 let engine = null, ui = null, mini = null;
 function webglOk() { try { const c = document.createElement('canvas'); return !!c.getContext('webgl2'); } catch (e) { return false; } }
 K.idOf = x => (KICKS[x] ? x : KICK_BY_NAME[x] || null);
@@ -34,7 +34,7 @@ K._debug = {
   look: (dir, dist, target) => { const c = engine.camera, tg = target ? engine.world.localToWorld(new (c.position.constructor)(...target)) : engine.controls.target; c.position.copy(tg).add(new (c.position.constructor)(...dir).normalize().multiplyScalar(dist)); engine.controls.target.copy(tg); c.lookAt(tg); ui.draw(true); },
   checks: (id, sex = 'm') => engine.checks(id, sex),
   keyTimes: id => engine.timeline(id, ui ? ui.st.sex : 'm').T,
-  info: id => { const k = KICKS[id], T = engine.timeline(id, 'm').T; return { turn: k.turn || 0, pre: k.pre || 0, air: k.air ? [T[k.air[0]], T[k.air[1]]] : null, dur: T[T.length - 1] }; },
+  info: id => { const k = KICKS[id], T = engine.timeline(id, 'm').T; return { turn: k.turn || 0, pre: k.pre || 0, land: k.land != null ? T[k.land] : null, impact: k.impact != null ? T[k.impact] : null, rot: k.rot || null, air: k.air ? [T[k.air[0]], T[k.air[1]]] : null, dur: T[T.length - 1] }; },
   phases: id => KICKS[id].phases.map(p => ({ name: p.name, t0: engine.timeline(id, 'm').T[p.from], t1: engine.timeline(id, 'm').T[p.to] })),
   low: (id, t) => {
     const E = engine, tl = E.timeline(id, 'm'), mesh = E.meshes.m;

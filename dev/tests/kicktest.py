@@ -13,6 +13,15 @@ Boucle de rendu arrêtée : chaque image est rendue à la demande.
 Lot 3D-2 : les éducatifs (drills.js) et Momdolyo tchagui passent les mêmes contrôles, plus, en deux appuis, le centre de masse
 dans le polygone des pieds, et pour les sauts : vol cohérent avec h = g·t²/8, pieds décollés, rotation de 180° ou 360°,
 réception genoux fléchis (≥ 25°). Planche du saut avec des images supplémentaires en l'air (k3d_d_saut360.png).
+Lot 3D-3 (figures avancées, ids f_*, au club seulement), contrôles en plus, par figure :
+  - rotation totale juste (champ rot : 360, 540, 720 ; butterfly twist : vrille de 360 autour de l'axe du corps), ± 10° ;
+  - temps de vol cohérent avec la hauteur : sommet du centre de masse au-dessus de la moyenne décollage/réception = g·t²/8 (± 2 cm) ;
+  - pied d'impact sur la ligne de la cible (|x| < 10 cm, devant le pratiquant, en l'air) ; butterfly twist : corps à moins de
+    45° de l'horizontale pendant le milieu du vol ;
+  - réception sans glissement, aucun sommet sous le sol, angles dans les limites (contrôles communs ci-dessus) ;
+  - intégration : boutons 3D des étapes 4 et 6 avec l'étiquette « au club seulement », carte « Coups en 3D », aucune figure
+    dans les séances maison (bloc Technique).
+  Planches k3d_f_*.png : côté, face et dessus.
 Usage : python3 dev/tests/kicktest.py [id ...]   (après python3 dev/build.py ; avec des id : seulement ces animations)"""
 import asyncio, json, os, sys
 from playwright.async_api import async_playwright
@@ -79,12 +88,26 @@ async def main():
             A = r.get("airInfo")
             if A:
                 h = 9.81 * A["flight"] ** 2 / 8
-                ok(abs(A["rise"] - h) < 0.05 and A["rise"] > 0.05, f"{k} : vol {A['flight']:.2f} s, montée du centre de masse {A['rise']*100:.0f} cm (g·t²/8 = {h*100:.0f} cm)")
+                if not k.startswith("f_"): ok(abs(A["rise"] - h) < 0.05 and A["rise"] > 0.05, f"{k} : vol {A['flight']:.2f} s, montée du centre de masse {A['rise']*100:.0f} cm (g·t²/8 = {h*100:.0f} cm)")
                 ok(A["footMin"] > 0.03, f"{k} : en plein vol, les deux pieds sont décollés (point le plus bas {A['footMin']*100:.1f} cm)")
                 turn = (await pg.evaluate(f"Kick3D._debug.info('{k}')")).get("turn")
                 if turn: ok(abs(abs(A["yaw1"] - A["yaw0"]) + abs((await pg.evaluate(f"Kick3D._debug.info('{k}')"))["pre"]) - turn) < 8, f"{k} : rotation {turn}° (bassin {A['yaw0']:.0f} -> {A['yaw1']:.0f} en l'air, plus l'élan au sol)")
+                if k.startswith("f_") or "c1" in A:
+                    mid = (A["c0"] + A["c1"]) / 2
+                    ok(abs(A["apex"] - mid - h) < 0.02, f"{k} : sommet du centre de masse {(A['apex'] - mid)*100:.1f} cm au-dessus de la moyenne décollage/réception, pour g·t²/8 = {h*100:.1f} cm (vol {A['flight']:.2f} s)")
                 ok(A["kneeLand"] >= 25, f"{k} : réception genoux fléchis (genou le moins plié à l'amorti : {A['kneeLand']:.0f}°)")
-        # ---------- planches par phase : côté et face ----------
+        # ---------- lot 3D-3 : figures avancées ----------
+        for k in [k for k in KICKS if k.startswith("f_")]:
+            r = await pg.evaluate(f"Kick3D._debug.checks('{k}')")
+            R = r["rot"]; ok(abs(R["got"] - R["deg"]) < 10, f"{k} : rotation totale {R['got']:.0f}° pour {R['deg']}° ({R['what']})")
+            if r.get("impactPt"):
+                x, y, z = r["impactPt"]
+                ok(abs(x) < 0.10 and z > r["impactCom"][2] + 0.3 and r["impactAir"], f"{k} : pied d'impact sur la ligne de la cible (écart {x*100:.1f} cm, hauteur {y:.2f} m, {z - r['impactCom'][2]:.2f} m devant le centre de masse, en l'air)")
+            else:
+                A = r["airInfo"]; ok(A["elevMax"] < 45, f"{k} : corps proche de l'horizontale en plein vol (axe du corps entre {A['elevMin']:.0f}° et {A['elevMax']:.0f}° de l'horizontale, limite 45°)")
+            info = await pg.evaluate(f"Kick3D.kicks.find(x => x.id === '{k}')")
+            ok(bool(info["club"]) and bool(info["src"]) and bool(info["est"]), f"{k} : « au club seulement », sources et estimations ({info['ko'] or 'pas de hangeul'})")
+        # ---------- planches par phase : côté et face (et dessus pour les figures) ----------
         await pg.evaluate("Kick3D._debug.set({speed:0.5,keys:true,trace:true,ghosts:false})")
         for k in KICKS:
             ph = await pg.evaluate(f"Kick3D._debug.phases('{k}')")
@@ -101,7 +124,7 @@ async def main():
                 times += [(ta + (tb - ta) * f, f"vol {int(f*100)} %") for f in (0.25, 0.5, 0.85)]
                 times.sort()
             cols = len(times)
-            for view, vname in [("cote", "côté"), ("face", "face")]:
+            for view, vname in [("cote", "côté"), ("face", "face")] + ([("dessus", "dessus")] if k.startswith("f_") else []):
                 for t, lb in times:
                     await pg.evaluate(f"Kick3D._debug.set({{t:{t},view:'{view}'}})")
                     path = f"{OUT}/_k{len(paths)}.png"
@@ -150,6 +173,42 @@ async def main():
         await (await pg.query_selector(".phone")).screenshot(path=f"{OUT}/_u2.png")
         sheet([f"{OUT}/_u0.png", f"{OUT}/_u1.png", f"{OUT}/_u2.png"],
               ["Tolyo, jambe gauche, mode phases", "Fiche de l'étape 1", "Tuit tchagui depuis la fiche"], f"{OUT}/k3d_ui.png", 3)
+        # ---------- lot 3D-3 : figures avancées dans l'appli ----------
+        FIG = [k for k in KICKS if k.startswith("f_")]
+        await pg.click(".k3d-x")
+        await pg.click('[data-act="closeStep"]')
+        await pg.evaluate("""() => { const T = window.__tkd; T.P.path.step = 4; T.P.tkd.floor = ['mat', 'carpet']; T.P.tkd.leg = 'R'; T.save(); T.render(); }""")
+        shots = []
+        for st, want in [(4, ["360 tolyo tchagui"]), (6, ["540", "540 momdolyo tchagui", "Cheat 720", "Butterfly twist"])]:
+            await pg.click('[data-tab="1"]'); await pg.click(f'[data-step="{st}"]'); await pg.wait_for_timeout(500)
+            b = await pg.eval_on_selector_all('.stsheet .k3dbtn', "b => b.map(x => [x.dataset.kick, !!x.querySelector('.k3club')])")
+            club = [n for n, c in b if c]
+            ok(club == want, f"fiche de l'étape {st} : boutons 3D « au club seulement » {club}")
+            src = await pg.eval_on_selector_all('.stsheet .k3dsrc p', "p => p.length")
+            ok(src == len(want), f"fiche de l'étape {st} : sources et estimations des démos ({src})")
+            await pg.evaluate("document.querySelector('.stsheet .k3dsrc').open = true")
+            await (await pg.query_selector(".phone")).screenshot(path=f"{OUT}/_f{st}.png"); shots.append(f"{OUT}/_f{st}.png")
+            await pg.click(f'.stsheet .k3dbtn[data-kick="{want[-1]}"]'); await pg.wait_for_selector(".k3d"); await pg.evaluate("Kick3D._debug.stop()")
+            badge = await pg.evaluate("!document.querySelector('.k3d [data-k=club]').hidden && document.querySelector('.k3d [data-k=club]').textContent")
+            ok(badge == "Au club seulement", f"étape {st} -> {want[-1]} : étiquette dans le visualiseur « {badge} »")
+            await pg.evaluate("Kick3D._debug.set({t: Kick3D._debug.info(Kick3D._debug.ui().st.id).impact || 1.3, src: true, view: 'cote'})")
+            await (await pg.query_selector(".phone")).screenshot(path=f"{OUT}/_f{st}v.png"); shots.append(f"{OUT}/_f{st}v.png")
+            await pg.click(".k3d-x"); await pg.click('[data-act="closeStep"]')
+        await pg.click('[data-tab="0"]'); await pg.click(".k3dcard"); await pg.wait_for_selector(".k3d"); await pg.evaluate("Kick3D._debug.stop()")
+        tabs = await pg.evaluate("Kick3D._debug.ui().st.list")
+        ok(all(f in tabs for f in FIG), f"carte « Coups en 3D » : les {len(FIG)} figures dans les onglets, étiquette club ({await pg.eval_on_selector_all('.k3d-tabs button i', 'b => b.length')} onglets marqués)")
+        await (await pg.query_selector(".phone")).screenshot(path=f"{OUT}/_fc.png"); shots.append(f"{OUT}/_fc.png")
+        await pg.click(".k3d-x")
+        sheet(shots, ["Fiche étape 4", "360 tolyo (club), sources", "Fiche étape 6", "Butterfly twist (club), sources", "Coups en 3D (étape 4)"], f"{OUT}/k3d_figures_ui.png", 5)
+        # aucune figure dans une séance maison (bloc Technique), à toutes les étapes, tous sols
+        bad = await pg.evaluate("""(() => { const T = __tkd, out = []; for (const fl of [['mat'], ['mat', 'carpet'], ['tile']]) for (let k = 0; k <= 6; k++) {
+            T.P.path.step = k; T.P.tkd.floor = fl; const w = T.Game.workoutFor(new Date(T.S.now), false);
+            for (const x of w.tech || []) if (/^f_/.test(x.k3d || '')) out.push(k + ':' + x.k3d);
+            for (const s of T.buildSteps(w)) if (s.x && /^f_/.test(s.x.k3d || '')) out.push('lecteur ' + k); }
+          T.P.path.step = 4; T.render(); return out; })()""")
+        ok(not bad, f"aucune figure avancée dans les séances maison (seul le 360 « marché » d_360_marche, étape 4) {bad}")
+        marche = await pg.evaluate("__tkd.EDU.find(e => e.id === 'e4_marche').k3d")
+        ok(marche == "d_360_marche", f"éducatif maison e4_marche : 3D {marche} (sans saut)")
         ok(not errors, f"console sans erreur {errors[:3]}")
         await br.close()
 

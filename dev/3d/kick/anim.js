@@ -86,7 +86,7 @@ export function prepare(R, kick) {
 function toRaw(k, dur) {
   const r = { t: k.t * dur, e: k.e || 'l', air: !!k.air };
   const p = k.pel || [0, 0, 0];
-  r.yaw = p[0] * DEG; r.tilt = p[1] * DEG; r.roll = -p[2] * DEG;
+  r.yaw = p[0] * DEG; r.tilt = p[1] * DEG; r.roll = -p[2] * DEG; r.spin = (p[3] || 0) * DEG; // spin : vrille autour de l'axe du corps (lot 3D-3)
   const sp = k.sp || [0, 0, 0];
   r.spine = trunkQuat(sp[0] * DEG, sp[1] * DEG, sp[2] * DEG);
   const hd = k.hd || [0, 0, 0];
@@ -113,7 +113,7 @@ function toRaw(k, dur) {
 }
 
 function frameFromKey(k) {
-  const pelvis = qAx('y', k.yaw).multiply(qAx('x', k.tilt)).multiply(qAx('z', k.roll));
+  const pelvis = qAx('y', k.yaw).multiply(qAx('x', k.tilt)).multiply(qAx('z', k.roll)).multiply(qAx('y', k.spin));
   return {
     root: V(0, 0.9, 0), pelvis, spine: k.spine.clone(), neck: k.neck.clone(),
     hip: { 1: k.hip[1].clone(), '-1': k.hip[-1].clone() }, knee: { ...k.knee }, ankle: { 1: k.ankle[1].clone(), '-1': k.ankle[-1].clone() },
@@ -214,14 +214,14 @@ export function frameAt(tl, t) {
     return q0.clone().multiply(expQ(V(comp('x'), comp('y'), comp('z'))));
   };
   const A = K[i], B = K[i + 1];
-  const yaw = sc(k => k.yaw), tilt = sc(k => k.tilt), roll = sc(k => k.roll);
+  const yaw = sc(k => k.yaw), tilt = sc(k => k.tilt), roll = sc(k => k.roll), spin = sc(k => k.spin);
   const F = {
     t, seg: i, u,
-    pelvis: qAx('y', yaw).multiply(qAx('x', tilt)).multiply(qAx('z', roll)),
+    pelvis: qAx('y', yaw).multiply(qAx('x', tilt)).multiply(qAx('z', roll)).multiply(qAx('y', spin)),
     spine: qs(k => k.spine), neck: qs(k => k.neck),
     hip: {}, knee: {}, ankle: {}, toe: {}, sh: {}, elbow: {}, pron: {}, plant: {}, ikBlend: {}, kneeTarget: {},
     w: sc(k => k.w), comOff: V(sc(k => k.comOff.x), 0, sc(k => k.comOff.z)), fist: sc(k => k.fist),
-    yaw,
+    yaw, tilt, spin,
   };
   for (const s of [1, -1]) {
     F.hip[s] = qs(k => k.hip[s]); F.knee[s] = sc(k => k.knee[s]); F.kneeTarget[s] = F.knee[s];

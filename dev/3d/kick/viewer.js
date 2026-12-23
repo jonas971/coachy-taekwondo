@@ -7,9 +7,10 @@ import { makeRig, applyToSkeleton, V } from './rig.js';
 import { prepare, frameAt, jointReport, LIMITS } from './anim.js';
 import { KICKS, KICK_ORDER } from './kicks.js';
 import { DRILLS, DRILL_ORDER } from './drills.js';
-// éducatifs et Momdolyo tchagui (lot 3D-2) : même format, même moteur
-Object.assign(KICKS, DRILLS);
-for (const id of DRILL_ORDER) if (!KICK_ORDER.includes(id)) KICK_ORDER.push(id);
+import { FIGURES, FIGURE_ORDER } from './figures.js';
+// éducatifs et Momdolyo tchagui (lot 3D-2), figures avancées (lot 3D-3, au club seulement) : même format, même moteur
+Object.assign(KICKS, DRILLS, FIGURES);
+for (const id of [...DRILL_ORDER, ...FIGURE_ORDER]) if (!KICK_ORDER.includes(id)) KICK_ORDER.push(id);
 
 const C = { ink: '#16181D', chalk: '#EDEEF1', hong: '#C8102E', chung: '#0B4DA2', volt: '#E0B13A', mute: '#5F6472' };
 const KICK_SIDE = -1, SUPPORT = 1; // données : jambe droite qui frappe, appui gauche
@@ -197,7 +198,7 @@ class Engine {
       labels.push(['tete', J.headTop.clone().add(V(0, 0.08, 0)), 'Tête']);
     }
     if (focus.includes('appui')) {
-      sup.filter(s => F.plant[s]).forEach((s, i, on) => {
+      sup.filter(s => F.plant[s] && (F.ikBlend?.[s] ?? 1) > 0.5).forEach((s, i, on) => {
         const m = i === 0 ? M.support : (M.support2 || (M.support2 = (() => { const c = M.support.clone(); c.material = M.support.material; this.markGrp.add(c); return c; })()));
         m.visible = true; m.position.copy(F.plant[s].ball).setY(0.004);
         if (i === 0) labels.push(['appui', F.plant[s].ball.clone(), on.length > 1 ? 'Appuis' : 'Pied d\'appui']);
@@ -275,10 +276,26 @@ class Engine {
         const ta = tl.T[kick.air[0]], tb = tl.T[kick.air[1]];
         const A = res.airInfo || (res.airInfo = { flight: tb - ta, rise: 0, footMin: 1, yaw0: 0, yaw1: 0, kneeLand: 0, c0: null });
         if (Math.abs(t - ta) < 0.5 / 60) { A.yaw0 = F.yaw / (Math.PI / 180); A.c0 = out.com.y; }
-        if (Math.abs(t - tb) < 0.5 / 60) A.yaw1 = F.yaw / (Math.PI / 180);
-        if (A.c0 != null && t > ta && t < tb) A.rise = Math.max(A.rise, out.com.y - A.c0);
+        if (Math.abs(t - tb) < 0.5 / 60) { A.yaw1 = F.yaw / (Math.PI / 180); A.c1 = out.com.y; }
+        if (A.c0 != null && t > ta && t < tb) { A.rise = Math.max(A.rise, out.com.y - A.c0); A.apex = Math.max(A.apex ?? 0, out.com.y); }
         if (t > ta + 0.3 * (tb - ta) && t < tb - 0.3 * (tb - ta)) for (const s of [1, -1]) for (const k of ['ball', 'heel', 'toe']) A.footMin = Math.min(A.footMin, out.J[k + s].y);
         if (t >= tb && t < tb + 0.4) { const r = jointReport(R, out); A.kneeLand = Math.max(A.kneeLand, Math.min(r.knee1, r['knee-1'])); }
+      }
+      // lot 3D-3 : vrille et inclinaison du corps en plein vol, point de frappe à l'impact
+      if (kick.air) {
+        const A = res.airInfo, ta = tl.T[kick.air[0]], tb = tl.T[kick.air[1]];
+        if (Math.abs(t - ta) < 0.5 / 60) A.spin0 = F.spin / (Math.PI / 180);
+        if (Math.abs(t - tb) < 0.5 / 60) A.spin1 = F.spin / (Math.PI / 180);
+        if (t > ta + 0.2 * (tb - ta) && t < tb - 0.2 * (tb - ta)) {
+          // angle entre l'axe du corps (bassin -> tête) et l'horizontale
+          const ax = out.J.head.clone().sub(out.J.pelvisC).normalize(), el = Math.asin(Math.abs(ax.y)) / (Math.PI / 180);
+          A.elevMax = Math.max(A.elevMax ?? 0, el); A.elevMin = Math.min(A.elevMin ?? 90, el);
+        }
+      }
+      if (kick.impact != null && Math.abs(t - tl.T[kick.impact]) < 0.5 / 60 && kick.strike) {
+        const k = kick.strike, J = out.J, s = KICK_SIDE;
+        const p = k === 'talon' ? J['heel' + s] : k === 'coudepied' ? J['instep' + s] : J['ball' + s];
+        res.impactPt = p.toArray(); res.impactCom = out.com.toArray(); res.impactAir = !!air;
       }
       // aucun sommet sous le sol (skinning calculé comme dans le shader)
       if (i % 2 === 0) {
@@ -287,6 +304,13 @@ class Engine {
         let mn = Infinity; for (let j = 1; j < buf.length; j += 3) if (buf[j] < mn) mn = buf[j];
         if (mn < res.minY) { res.minY = mn; res.minYT = t; }
       }
+    }
+    // rotation totale (champ rot des figures) : lacet du bassin, ou vrille autour de l'axe du corps (spin)
+    if (kick.rot) {
+      const idx = v => v === 'land' ? kick.land : v === 'impact' ? kick.impact : v === 'takeoff' ? kick.air[0] : v;
+      const fa = frameAt(tl, tl.T[idx(kick.rot.from)]).F, fb = frameAt(tl, tl.T[idx(kick.rot.to)]).F;
+      const g = kick.rot.spin ? 'spin' : 'yaw';
+      res.rot = { deg: kick.rot.deg, got: Math.abs(fb[g] - fa[g]) / (Math.PI / 180), what: kick.rot.what, yaw: Math.abs(fb.yaw - fa.yaw) / (Math.PI / 180) };
     }
     return res;
   }
@@ -319,6 +343,7 @@ function subSide(kick, leg) {
   if (kick.side === 'tour') return 'tour vers la ' + (g ? 'gauche' : 'droite');
   if (kick.side === 'tourarme') return 'tour vers la ' + (g ? 'gauche' : 'droite') + ', jambe ' + (g ? 'gauche' : 'droite') + ' qui arme';
   if (kick.side === 'elan') return 'jambe ' + (g ? 'gauche' : 'droite') + ' d\'élan, ' + (g ? 'droite' : 'gauche') + ' qui arme';
+  if (kick.side === 'bt') return 'jambe ' + (g ? 'gauche' : 'droite') + ' lancée, appel et réception sur le pied ' + (g ? 'droit' : 'gauche');
   if (kick.side === 'travaille') return 'jambe ' + (g ? 'gauche' : 'droite') + ' qui travaille';
   if (kick.strike) return 'jambe ' + (g ? 'gauche' : 'droite') + ' qui frappe';
   return 'pied ' + (g ? 'droit' : 'gauche') + ' devant';
@@ -381,6 +406,11 @@ const CSS = `
 .k3d-opts .k3d-seg{margin-left:auto}
 .k3d-next{position:absolute;right:10px;bottom:10px;z-index:3;border:0;background:${C.ink};color:#fff;border-radius:12px;padding:9px 14px;font-weight:800;font-size:14px;box-shadow:0 4px 12px rgba(22,24,29,.3)}
 .k3d-msg{padding:30px 20px;font-weight:700;line-height:1.45}
+.k3d-club{display:inline-block;margin-top:5px;background:${C.volt};color:${C.ink};font-size:11.5px;font-weight:800;border-radius:7px;padding:2px 7px}
+.k3d-club[hidden]{display:none}
+.k3d-tabs button i{font-style:normal;font-size:10.5px;background:${C.volt};color:${C.ink};border-radius:5px;padding:0 4px;margin-left:4px}
+.k3d-src{position:absolute;left:8px;right:8px;bottom:8px;z-index:4;background:rgba(255,255,255,.96);border-radius:12px;padding:9px 11px;font-size:12px;line-height:1.38;color:#3A3E48;box-shadow:0 2px 8px rgba(22,24,29,.25);max-height:70%;overflow:auto}
+.k3d-src b{color:${C.ink}}
 @media (prefers-reduced-motion: reduce){.k3d *{transition:none!important}}
 .k3m{position:relative;width:100%;height:100%;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;background:${C.ink}}
 .k3m-st{position:relative;flex:1;min-height:0;background:linear-gradient(180deg,#F7F8FA 0%,#E4E7EC 100%)}
@@ -429,14 +459,14 @@ export class KickUI {
   build() {
     const st = this.st, el = this.el;
     el.innerHTML = `
-      <div class="k3d-hd"><div class="k3d-ttl"><div class="k3d-nm"><b data-k="name"></b><small data-k="ko" lang="ko"></small></div><span data-k="sub"></span></div><button class="k3d-x" data-a="close" aria-label="Fermer">${ICO.close}</button></div>
-      ${st.list.length > 1 ? `<div class="k3d-tabs" role="tablist">${st.list.map(k => `<button data-kick="${k}" role="tab">${KICKS[k].name}</button>`).join('')}</div>` : ''}
-      <div class="k3d-stage" data-k="stage"><div class="k3d-views">${[['face', 'Face'], ['cote', 'Côté'], ['dessus', 'Dessus'], ['derriere', 'Derrière']].map(([k, l]) => `<button data-view="${k}" title="${k === 'derriere' ? 'Vue du pratiquant' : ''}">${l}</button>`).join('')}</div><div data-k="labels"></div><button class="k3d-next" data-a="nextphase" hidden>Phase suivante</button></div>
+      <div class="k3d-hd"><div class="k3d-ttl"><div class="k3d-nm"><b data-k="name"></b><small data-k="ko" lang="ko"></small></div><span data-k="sub"></span><em class="k3d-club" data-k="club" hidden></em></div><button class="k3d-x" data-a="close" aria-label="Fermer">${ICO.close}</button></div>
+      ${st.list.length > 1 ? `<div class="k3d-tabs" role="tablist">${st.list.map(k => `<button data-kick="${k}" role="tab">${KICKS[k].name}${KICKS[k].club ? '<i>club</i>' : ''}</button>`).join('')}</div>` : ''}
+      <div class="k3d-stage" data-k="stage"><div class="k3d-views">${[['face', 'Face'], ['cote', 'Côté'], ['dessus', 'Dessus'], ['derriere', 'Derrière']].map(([k, l]) => `<button data-view="${k}" title="${k === 'derriere' ? 'Vue du pratiquant' : ''}">${l}</button>`).join('')}</div><div data-k="labels"></div><button class="k3d-next" data-a="nextphase" hidden>Phase suivante</button><div class="k3d-src" data-k="src" hidden></div></div>
       <div class="k3d-ph"><div class="k3d-rib"><div class="k3d-segs" data-k="segs"></div><div class="k3d-head" data-k="head"></div><input type="range" min="0" max="1000" step="1" data-k="range" aria-label="Avancer dans le mouvement"></div>
         <div class="k3d-card"><div class="k3d-num" data-k="num"></div><div class="k3d-cue"><b data-k="pname"></b><span data-k="pcue"></span></div></div></div>
       <div class="k3d-ctl"><button class="k3d-step" data-a="back" aria-label="Image précédente">${ICO.prev}</button><button class="k3d-play" data-a="play" aria-label="Lecture"></button><button class="k3d-step" data-a="fwd" aria-label="Image suivante">${ICO.next}</button>
         <div class="k3d-seg" role="group" aria-label="Vitesse">${[[0.25, '0,25×'], [0.5, '0,5×'], [1, '1×']].map(([v, l]) => `<button data-speed="${v}">${l}</button>`).join('')}</div></div>
-      <div class="k3d-opts"><button data-opt="phases">Mode phases</button><button data-opt="trace">Trace</button><button data-opt="ghosts">Fantômes</button><button data-opt="keys">Points clés</button>
+      <div class="k3d-opts"><button data-opt="phases">Mode phases</button><button data-opt="trace">Trace</button><button data-opt="ghosts">Fantômes</button><button data-opt="keys">Points clés</button><button data-opt="src" data-k="srcbtn">Sources</button>
         <div class="k3d-seg" role="group" aria-label="Jambe qui frappe"><button data-leg="L">Gauche</button><button data-leg="R">Droite</button></div></div>`;
     el.querySelector('[data-k="stage"]').prepend(this.E.renderer.domElement);
     el.addEventListener('click', e => { e.stopPropagation(); this.click(e); });
@@ -456,6 +486,9 @@ export class KickUI {
     st.t = Math.min(st.t, E.tl.dur);
     this.q('name').textContent = kick.name;
     this.q('ko').textContent = kick.ko || '';
+    const cl = this.q('club'); cl.hidden = !kick.club; cl.textContent = kick.club ? 'Au club seulement' : ''; cl.title = kick.club || '';
+    this.q('srcbtn').hidden = !kick.src; if (!kick.src) st.src = false;
+    this.q('src').innerHTML = kick.src ? `<b>D'après :</b> ${kick.src}${kick.est ? `<br><b>${kick.est.replace(/^Estimé :/, 'Estimé :</b>')}` : ''}${kick.club ? `<br><b>Au club seulement.</b> ${kick.club.replace(/^Étape 6 : au club seulement\.?\s*/, '').replace(/^Version sautée complète : au club seulement\.\s*/, '')}` : ''}` : '';
     this.q('sub').textContent = `${kick.fr[0].toUpperCase() + kick.fr.slice(1)}, ${subSide(kick, st.leg)}`;
     const T = E.tl.T, dur = E.tl.dur;
     this.q('segs').innerHTML = kick.phases.map(p => `<i style="flex:${T[p.to] - T[p.from]}" class="${/frappe/i.test(p.name) ? 'hit' : ''}" title="${p.name}"></i>`).join('');
@@ -528,7 +561,8 @@ export class KickUI {
     el.querySelectorAll('[data-leg]').forEach(b => b.classList.toggle('on', b.dataset.leg === st.leg));
     el.querySelectorAll('[data-kick]').forEach(b => b.classList.toggle('on', b.dataset.kick === st.id));
     el.querySelectorAll('[data-opt]').forEach(b => { b.classList.toggle('on', !!st[b.dataset.opt]); b.setAttribute('aria-pressed', !!st[b.dataset.opt]); });
-    const nx = el.querySelector('[data-a="nextphase"]'); nx.hidden = !st.wait;
+    this.q('src').hidden = !st.src;
+    const nx = el.querySelector('[data-a="nextphase"]'); nx.hidden = !st.wait || st.src;
     nx.textContent = pi + 1 < kick.phases.length ? 'Phase suivante' : 'Recommencer';
   }
 }

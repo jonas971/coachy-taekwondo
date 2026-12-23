@@ -564,6 +564,10 @@
   .k3dbtn i{width:26px;height:26px;border-radius:8px;background:var(--flame);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
   .k3dbtn i svg{width:16px;height:16px;fill:#fff}
   .k3dbtn small{display:block;font-weight:700;font-size:11.5px;color:#B9BDC7}
+  .k3dbtn .k3club{display:inline-block;font-style:normal;margin-top:3px;background:var(--volt);color:var(--ink);font-size:11px;font-weight:800;border-radius:6px;padding:1px 6px}
+  .k3dsrc{margin:6px 0 2px;font-size:12.5px;line-height:1.42;color:var(--mute,#5F6472)}
+  .k3dsrc summary{cursor:pointer;font-weight:800;color:var(--ink)}
+  .k3dsrc p{margin:6px 0 0}
   /* lot 3D-2 : entrée « Coups en 3D », éducatifs, bloc technique du lecteur */
   .k3dcard{display:flex;align-items:center;gap:12px;width:calc(100% - 32px);margin:10px 16px 0;background:var(--ink);color:#fff;border:0;border-radius:18px;padding:12px 14px;text-align:left;font:inherit;cursor:pointer;position:relative;overflow:hidden;box-shadow:0 2px 0 var(--line)}
   .k3dcard::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:linear-gradient(90deg,var(--flame) 0 50%,var(--chung) 50% 100%)}
@@ -738,7 +742,7 @@ const EDU = [
   { id: "e4_tolyo", step: 4, name: "Tolyo tchagui lent : la hanche passe", k3d: "tolyo", speed: 0.25, sets: 2, reps: 5, repSec: 5, side: "jambe", pivot: true,
     cues: ["Talon d'appui vers la cible à l'impact : la hanche passe par-dessus.", "C'est ce passage de hanche qui fait un vrai 360 tolyo tchagui, pas un croissant."],
     err: "Garder la hanche de face : le coup devient un croissant.", success: "Talon d'appui vers la cible à chaque coup.", crit: "s4_tornado", src: "ATC (hanche qui tourne), van Roon ; Taekwondobase 2026, d'après Kukkiwon et KTA (le bassin part d'abord)" },
-  { id: "e4_marche", step: 4, name: "360 tolyo tchagui « marché », sans saut", k3d: null, sets: 2, reps: 3, repSec: 8, side: "jambe", pivot: true,
+  { id: "e4_marche", step: 4, name: "360 tolyo tchagui « marché », sans saut", k3d: "d_360_marche", speed: 0.5, sets: 2, reps: 3, repSec: 8, side: "jambe", pivot: true,
     cues: ["Pas, tour, genou, changement, tolyo tchagui lent : tout au sol.", "Répète lentement jusqu'à sentir la force venir de la torsion du tronc."],
     err: "Pousser avec les bras au lieu de tourner le tronc.", success: "Enchaînement fluide, sortie stable en garde.", crit: "s4_tornado", src: "JP3, MartialTalk" },
 
@@ -1432,7 +1436,7 @@ const TERM_TR = Object.fromEntries(TERMS.map(([t, f]) => [t.toLowerCase(), f]));
 // Noms coréens (hangeul) des coups, affichés en petit après le nom FFTDA (dev/recherche/sources-coree.md §1, lot Corée).
 // « 360 crescent » n'a pas de nom coréen vérifié : pas de hangeul. Le « 540 » de l'appli est le 540도 돌개차기.
 const KO = { "Tuit tchagui": "뒤차기", "Momdolyo tchagui": "뒤후려차기", "Tolyo tchagui": "돌려차기", "Tuyo tolyo tchagui": "뛰어 돌려차기",
-  "Tuyo tuit tchagui": "뛰어 뒤차기", "Tuyo momdolyo tchagui": "뛰어 뒤후려차기", "360 tolyo tchagui": "돌개차기", "540": "540도 돌개차기",
+  "Tuyo tuit tchagui": "뛰어 뒤차기", "Tuyo momdolyo tchagui": "뛰어 뒤후려차기", "360 tolyo tchagui": "돌개차기", "540": "540도 돌개차기", "540 momdolyo tchagui": "540도 뒤후려차기",
   "An tchagui": "안차기", "Bakat tchagui": "바깥차기" };
 const koTag = n => KO[n] ? ` <small class="ko" lang="ko">${KO[n]}</small>` : "";
 const kickNames = list => list.map(n => esc(n) + koTag(n)).join(", ");
@@ -2329,8 +2333,15 @@ function kick3dButtons(names) {
   if (!K3D || K3D.ok === false) return "";
   const list = names.filter(n => K3D.has(n));
   if (!list.length) return "";
-  return `<div class="k3dbtns">${list.map(n => `<button class="k3dbtn" data-act="kick3d" data-kick="${esc(n)}"><i><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></i><span>Voir le coup en 3D<small>${esc(n)}${koTag(n)}</small></span></button>`).join("")}</div>`;
+  // lot 3D-3 : figures avancées (360 tolyo sauté, 540, 540 momdolyo, cheat 720, butterfly twist) = démos pour comprendre, au club seulement
+  const club = list.map(n => kick3dInfo(n)).filter(k => k && k.club);
+  return `<div class="k3dbtns">${list.map(n => { const k = kick3dInfo(n); return `<button class="k3dbtn${k && k.club ? " club" : ""}" data-act="kick3d" data-kick="${esc(n)}"><i><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></i><span>Voir le coup en 3D<small>${esc(n)}${koTag(n)}</small>${k && k.club ? `<em class="k3club">au club seulement</em>` : ""}</span></button>`; }).join("")}</div>`
+    + (club.length ? `<details class="k3dsrc"><summary>Démos 3D pour comprendre le geste, au club seulement : sources</summary>${club.map(k => `<p><b>${esc(k.name)}</b>${k.ko ? ` <span lang="ko">${esc(k.ko)}</span>` : ""} : ${esc(k.club)} D'après : ${esc(k.src)} ${esc(k.est)}</p>`).join("")}</details>` : "");
 }
+const kick3dInfo = n => { const id = K3D && K3D.idOf(n); return id ? K3D.kicks.find(k => k.id === id) : null; };
+// coups qui ont une démo 3D sans être dans la liste de l'étape (étape 6 : le « 540 » coréen à côté du 540 de l'appli)
+const K3D_EXTRA = { 6: [["540", "540 momdolyo tchagui"]] };
+const stepKicks3d = k => { const l = PATH[k].kicks.slice(); for (const [after, n] of K3D_EXTRA[k] || []) l.splice(l.indexOf(after) + 1, 0, n); return l; };
 function openKick3d(kick, list, leg) {
   if (!K3D) return;
   K3D.open({ kick, list: list || [kick], leg: leg || kickLeg(), sex: P.sex === "f" ? "f" : "m", onClose: () => { if (S.player) render(); } });
@@ -2390,7 +2401,7 @@ function eduRow(x) {
 // « Coups en 3D » : tous les coups qui ont leur démo + les éducatifs 3D de l'étape en cours ; ouvert sur le coup de l'étape
 function open3dList() {
   const st = PATH[P.path.step];
-  const kicks = (K3D ? K3D.kicks : []).filter(k => k.strike && !k.id.startsWith("d_")).map(k => k.id);
+  const kicks = (K3D ? K3D.kicks : []).filter(k => (k.strike || k.club) && !k.id.startsWith("d_")).map(k => k.id);
   const edus = [...new Set(eduOf(st.id).map(eduRes).map(x => x.k3d).filter(id => K3D && K3D.has(id)))];
   const first = st.kicks.map(n => K3D && K3D.idOf(n)).find(Boolean) || edus[0] || "tuit";
   return { first, list: [...new Set([first, ...edus, ...kicks.filter(k => k !== first)])] };
@@ -2400,7 +2411,7 @@ function k3dCard(where) {
   const st = PATH[P.path.step], o = open3dList(), nE = o.list.filter(id => id.startsWith("d_")).length;
   const own = st.kicks.filter(n => K3D.has(n)), pl = (n, w) => `${n} ${w}${n > 1 ? "s" : ""}`;
   return `<button class="k3dcard ${where}" data-act="open3d"><span class="k3i"><svg viewBox="0 0 24 24"><path d="M12 2.5 3.5 7v10L12 21.5 20.5 17V7z M3.5 7 12 11.5 20.5 7 M12 11.5v10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span>
-    <span class="grow"><b>Coups en 3D</b><small>Étape ${st.id} : ${own.length ? pl(own.length, "coup") + (nE ? " et " : "") : ""}${nE ? pl(nE, "éducatif") : ""}, au ralenti et sous tous les angles</small></span>${ico("play", "fill")}</button>`;
+    <span class="grow"><b>Coups en 3D</b><small>Étape ${st.id} : ${own.length ? pl(own.length, "coup") + (nE ? " et " : "") : ""}${nE ? pl(nE, "éducatif") : ""}, au ralenti et sous tous les angles${own.some(n => (kick3dInfo(n) || {}).club) ? ". Coups sautés : au club seulement" : ""}</small></span>${ico("play", "fill")}</button>`;
 }
 // lecteur : un éducatif du bloc technique, avec la 3D en boucle (côté du pas en cours)
 function techStepView(pl, s, prog) {
@@ -2456,7 +2467,7 @@ function stepView() {
   return `<div class="overlay" data-bg="1"><div class="sheet stsheet" id="stepsc"${S.stepAnim === k ? ' style="animation:none"' : ""}><div class="grab"></div>
     <div class="sth">${stepBadge(k, s)}<h3 class="grow">Étape ${k} · ${esc(st.name)}</h3></div>
     <div class="small">${kickNames(st.kicks)} <span class="ststate ${s}">${STATE_LBL[s]}</span>${onWay(k) ? ` <span class="waytag">sur ton chemin</span>` : ""}</div>
-    ${kick3dButtons(st.kicks)}
+    ${kick3dButtons(stepKicks3d(k))}
     ${gl.length ? `<div class="goalat">${ico("target")}<span>Ton but : ${gl.map(g => esc(g.name)).join(", ")}</span></div>` : ""}
     <p class="goaltxt">${esc(st.goal)}</p>
     ${k >= 3 ? `<div class="safety">${esc(NO_RUNUP)}</div>` : ""}
