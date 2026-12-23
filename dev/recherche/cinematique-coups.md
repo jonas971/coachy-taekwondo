@@ -191,6 +191,13 @@ Une étude de 2011 (deux athlètes seulement) trouve que le tolyo tchagui part p
 
 **Minutage** : 1,2 s (0,71 s jusqu'à l'extension [W11] ; les confirmés vont plus vite, 0,37 s [H26]).
 **Estimations** : l'inclinaison du tronc se déduit de l'alignement oreille-cheville [NBT] : plus le pied est haut, plus le tronc penche.
+**Complément du 23/12/2026 : orientation du tibia et du talon à l'armé** (retour de Jonas : « le pied pend »). Textes lus (résumés de page), aucune vidéo.
+- *Instructeurs* : genou près de la poitrine, pied haut, **bas de la jambe parallèle au sol** [HIC] ; pour le « side thrust kick », tibia parallèle au sol et bord du talon vers la cible, alors que le « side snap kick » s'arme tibia presque vertical [TKDT] ; talon pointé vers la cible avant l'extension, ligne droite, retour à l'armé serré [TAEM] ; genou le plus haut possible, talon près de la fesse, tranchant ou talon vers la cible, retour par le même trajet [XIWEN] ; jambe armée en travers du corps, trajet linéaire [TPS-side].
+- *Études* : **aucune ne mesure l'orientation du tibia ou du talon, ni l'écart à la ligne droite** ([H26], [SO16], [W11], [KIM10]). Elles ne confirment donc pas la consigne et ne la contredisent pas.
+- *Nuance de Kurz* : le pied est au-dessus du genou d'appui, un peu devant, et la plante ne doit pas se tourner vers la cible **bien avant** que le genou dépasse la ceinture [KURZ-yop]. D'où l'ordre de la démo : genou d'abord, talon ensuite. La rotation « −20 à −40 » du tableau (externe) laissait pendre le pied : la 3D utilise **+33 (interne, est.)**.
+- *Chiffres à prendre avec prudence* : [H26] ne définit pas ses angles (« flexion plus grande » chez les confirmés : 118-121 lu comme une flexion) ; [SO16] trouve moins de flexion à l'armé (79 à 86), mais sur un double coup de poomsae.
+- **Erreur relevée dans cette fiche** : relu deux fois, le tableau 4 de [SO16] donne 169° au genou qui **frappe** et **148,7° ± 4,6 au genou d'appui** à l'impact, soit une flexion d'environ **31**, pas 11. La 3D garde 12 pour l'instant : à trancher.
+
 **Erreurs à ne pas montrer** : armé bas ; genou qui descend sous le pied ; pied qui quitte la ligne droite ; plante tournée trop tôt vers la cible [KURZ-yop] ; armé au genou d'appui ou à hauteur de genou [HIC] ; pied d'appui qui ne pivote pas ; tronc droit.
 
 ---
@@ -357,6 +364,8 @@ Pour les vitesses « lente » et « très lente », il suffit d'étirer le temps
 **Instructeurs et manuels**
 - [KURZ-dwit], [KURZ-dol], [KURZ-hook], [KURZ-yop], [KURZ-ap] : Thomas Kurz (auteur de *Science of Sports Training*), série « Common Errors in Basic Kicks », Stadion Publishing.
   https://stadionbooks.com/errors-in-basic-kicks-back-kick/ · https://stadionbooks.com/errors-in-basic-kicks-roundhouse-kick/ · https://stadionbooks.com/?p=1905 (hook, spinning hook) · https://stadionbooks.com/errors-in-basic-kicks-side-thrust-kick/ · https://stadionbooks.com/errors-in-basic-kicks-front-knee-kick-and-front-thrust-kick/
+- [TKDT] TKD Tutor, « Side kicks » (auteur non nommé dans la partie lue). https://tkdtutor.blogspot.com/p/martial-arts-taekwondo-side-kicks.html · [TAEM] TaeMaster, « Biomechanics of the side kick », 21/02/2026, sans auteur. https://taemaster-ovr.web.app/articles/biomechanics-of-the-side-kick-yop-chagi · [XIWEN] blog de Xiwen Yuan, 06/2025, sans diplôme d'enseignement indiqué. https://xiwenyuan.blogspot.com/2025/06/side-kick-yeop-chagi-introduction-from.html · [TPS-side] https://mail.taekwondopreschool.com/sidekick.html
+- [KIM10] Kim et Kim 2010, *Korean J Sport Biomech* 20(2) (12 athlètes ; vitesse du Yop 8,8-9,1 m/s). https://koreascience.kr/article/JAKO201020163390992.pdf
 - [HIC] Hee Il Cho (grand maître de taekwondo), « Kick Fix », *Black Belt Magazine*. https://www.blackbeltmag.com/post/kick-fix-taekwondo-legend-hee-il-cho-corrects-the-most-common-kicking-problems
 - [NS] Nate Smith (@natesmithtkd), tutoriel du tornado (grade non indiqué). https://www.lemon8-app.com/@natesmithtkd/7486236126064656942?region=us
 - [GM] David Younglove (maître de karaté, USA Karate) pour Greatmats : jumping crescent et tornado. https://greatmats.com/martial-arts-mats/how-to-wheel-kick-crescent-kick-tornado-kick.php

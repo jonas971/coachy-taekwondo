@@ -92,36 +92,39 @@ export const KICKS2 = {
   yop: mk({
     // §6 de la fiche : levée → extension 0,39 s [W11] ; armé genou 100-121 [H26, SO16], genou près de la poitrine [HIC] ; impact genou 11,
     // appui 11 [SO16] ; appui ±180 [NBT] ; oreille-épaule-hanche-genou-cheville alignés [NBT].
-    // Armé : genou ouvert sur le côté (abduction 38, bassin penché 26) pour que le talon parte à 0,76 m et file presque droit (avec 20 / 14, il
-    // partait de 0,69 m et montait en arc).
+    // Armé (lot Yop, 23/12/2026) : genou en travers du corps, plus haut que la hanche, tibia proche de l'horizontale et talon déjà tourné vers la
+    // cible [HIC, TKDT, TAEM] : c'est la rotation INTERNE de hanche (33) et le bassin penché (37) qui amènent le talon à 0,96 m, presque la hauteur
+    // de l'impact (1,00 m). Avant (rotation 20, abduction 38), le pied pendait à 0,76 m, orteils vers la cible, et le talon montait en arc.
+    // Genou d'abord, pied ensuite (clé 3) : la plante ne se tourne pas vers la cible avant que le genou soit haut [KURZ-yop].
     id: 'yop', name: 'Yop tchagui', fr: 'coup de pied latéral', dur: 1.55, strike: 'talon', side: 'frappe',
     keys: [
       ...start(0.13, 0.3),
-      { ts: 0.45, e: 'l', pel: [0, 4, 6], sp: [5, 0, 6], hd: [-2, 0, -6], w: 1, fL: sup(30, 9), kneeL: 23, hipR: [46, 12, 12], kneeR: 86, ankR: 2, ...TIGHT },
-      { ts: 0.585, e: 'l', pel: [66, 4, 26], sp: [8, 0, -10], hd: [-4, -4, -50], w: 1, fL: sup(115, 8), kneeL: 24, hipR: [100, 38, 20], kneeR: 118, ankR: 12, ...TIGHT },
+      { ts: 0.49, e: 'l', pel: [12, 4, 11], sp: [6, 0, 1], hd: [-3, -4, -14], w: 1, fL: sup(48, 9), kneeL: 23, hipR: [64, 5, 8], kneeR: 98, ankR: 8, ...TIGHT },
+      { ts: 0.585, e: 'l', pel: [55, 2, 37], sp: [8, 0, -14], hd: [-4, -14, -46], w: 1, fL: sup(115, 8), kneeL: 24, hipR: [110, 0, 33], kneeR: 118, ankR: 18, ...TIGHT },
       { ts: 0.73, e: 'l', pel: [100, 6, 32], sp: [2, -4, -14], hd: [14, -26, -75], w: 1, fL: sup(174, 6), kneeL: 12, hipR: [8, 54, 10], kneeR: 10, ankR: 12,
         shL: [60, 16, 30], elL: 118, shR: [12, 26, 6], elR: 62 },
-      { ts: 0.88, e: 'l', pel: [72, 4, 26], sp: [8, 0, -10], hd: [-2, -4, -56], w: 1, fL: sup(136, 8), kneeL: 24, hipR: [98, 38, 20], kneeR: 114, ankR: 10, ...TIGHT },
+      { ts: 0.88, e: 'l', pel: [56, 2, 37], sp: [8, 0, -14], hd: [-2, -14, -47], w: 1, fL: sup(136, 8), kneeL: 24, hipR: [108, 0, 33], kneeR: 114, ankR: 18, ...TIGHT },
       ...finish(1.07, 1.3, 1.55, { pel: [14, 4, 6], hd: [-3, 0, -16], fL: sup(52, 7), hipR: [54, 14, 12], kneeR: 84 }),
     ],
     phases: [...PH0,
-      { from: 2, to: 4, name: 'L\'armé', cue: 'Genou près de la poitrine, pied plus haut que le genou d\'appui, tranchant vers la cible. Le pied d\'appui pivote en même temps.', focus: ['genou', 'appui'] },
+      { from: 2, to: 4, name: 'L\'armé', cue: 'Genou haut près de la poitrine, puis talon tourné vers la cible, tibia presque à plat. Le pied d\'appui pivote en même temps.', focus: ['genou', 'appui'] },
       { from: 4, to: 5, name: 'La poussée latérale', cue: 'Pousse le talon en ligne droite, talon d\'appui vers la cible : épaule, hanche, genou et cheville s\'alignent.', focus: ['pied', 'hanche', 'appui'] },
       { from: 5, to: 6, name: 'Le ré-armé', cue: 'Ramène le genou vers la poitrine par le même chemin.', focus: ['genou'] },
       back(6, 9)],
     ghosts: [0, 4, 5, 6], impact: 5, aim: 0.1, trace: [4, 6],
-    src: 'Fiche cinématique §6 : Wąsik 2011 (0,39 s de la levée à l\'extension), Hidayat et al. 2026 et So et al. 2016 (genou 118 à l\'armé, 10 à l\'impact, genou d\'appui presque tendu), Kurz (trajet en ligne droite), Park 2003 (préparation 60 %, armé 26 %, frappe 14 %).',
-    est: `Estimé : ${EST0} ; abduction et inclinaison du tronc (déduites de l'alignement épaule-hanche-cheville).`,
+    src: 'Fiche cinématique §6 : Wąsik 2011 (0,39 s de la levée à l\'extension), Hidayat et al. 2026 et So et al. 2016 (genou 118 à l\'armé, 10 à l\'impact, genou d\'appui presque tendu), Kurz (trajet en ligne droite, retour par le même chemin), Hee Il Cho et TKD Tutor (tibia parallèle au sol à l\'armé, talon vers la cible), Park 2003 (préparation 60 %, armé 26 %, frappe 14 %).',
+    est: `Estimé : ${EST0} ; orientation du tibia et du talon à l'armé (consigne d'instructeurs, aucune mesure trouvée), rotation de hanche et inclinaison du tronc (déduites de l'alignement épaule-hanche-cheville).`,
   }),
 
   mireu: mk({
     // Genou monté puis poussée avec la plante [TPS-mireu] : le contact DURE (0,2 s), le genou ne fouette pas. Aucun angle publié trouvé.
+    // Armé (lot Yop) : genou plus haut et cheville fléchie pour que la plante commence à regarder la cible (est.) ; coup de face, tibia en biais.
     id: 'mireu', name: 'Mireu tchagui', fr: 'coup de pied poussé de face', dur: 1.66, strike: 'plante', side: 'frappe',
     keys: [
       ...start(0.14, 0.32),
       { ts: 0.46, e: 'l', pel: [-18, 2, 0], sp: [8, 0, 2], hd: [-5, 0, 12], w: 1, fL: sup(6, 6), kneeL: 23, hipR: [50, 4, 0], kneeR: 90, ankR: -4, toeR: 12, ...TIGHT },
-      { ts: 0.58, e: 'l', pel: [2, -6, 0], sp: [14, 0, -6], hd: [-6, 0, 4], w: 1, fL: sup(20, 4), kneeL: 24, hipR: [122, 4, 0], kneeR: 122, ankR: 8, toeR: 20, ...TIGHT },
-      { ts: 0.72, e: 'l', pel: [3, -12, 0], sp: [14, 0, -7], hd: [-2, 0, 4], w: 1, fL: sup(22, 4), kneeL: 20, hipR: [122, 3, 0], kneeR: 96, ankR: 5, toeR: 20,
+      { ts: 0.58, e: 'l', pel: [2, -10, 0], sp: [14, 0, -6], hd: [-4, 0, 4], w: 1, fL: sup(20, 4), kneeL: 24, hipR: [128, 4, 0], kneeR: 114, ankR: 16, toeR: 20, ...TIGHT },
+      { ts: 0.72, e: 'l', pel: [3, -14, 0], sp: [14, 0, -7], hd: [-1, 0, 4], w: 1, fL: sup(22, 4), kneeL: 20, hipR: [120, 3, 0], kneeR: 88, ankR: 10, toeR: 20,
         shL: [54, 14, 32], elL: 112, shR: [46, 12, 32], elR: 116 },
       { ts: 0.92, e: 'l', pel: [4, -22, 0], sp: [14, 0, -8], hd: [4, 0, 4], w: 1, fL: sup(25, 6), kneeL: 12, hipR: [70, 2, 0], kneeR: 12, ankR: 4, toeR: 20,
         shL: [58, 16, 30], elL: 104, shR: [48, 14, 30], elR: 108 },
@@ -216,13 +219,13 @@ export const KICKS2 = {
   }),
 
   furyeu: mk({
-    // Part de l'armé du Yop, moins replié [KURZ-hook] ; pied tendu à côté de la cible, du côté des orteils, puis ramené [TPS-hook2],
+    // Part de l'armé du Yop, moins replié [KURZ-hook] (même correction du tibia et du talon, lot Yop) ; pied tendu à côté de la cible, du côté des orteils, puis ramené [TPS-hook2],
     // environ 40° à côté [NBT] ; genou à l'impact repris du Momdolyo (3-35 [W89]).
     id: 'furyeu', name: 'Furyeu tchagui', fr: 'coup de pied circulaire revers', dur: 1.66, strike: 'talon', side: 'frappe',
     keys: [
       ...start(0.13, 0.3),
-      { ts: 0.45, e: 'l', pel: [0, 4, 6], sp: [5, 0, 6], hd: [-2, 0, -6], w: 1, fL: sup(30, 9), kneeL: 23, hipR: [46, 14, 12], kneeR: 82, ankR: 0, ...TIGHT },
-      { ts: 0.59, e: 'l', pel: [62, 4, 14], sp: [8, 0, -10], hd: [-4, -4, -50], w: 1, fL: sup(115, 8), kneeL: 24, hipR: [100, 24, 20], kneeR: 95, ankR: 5, ...TIGHT },
+      { ts: 0.49, e: 'l', pel: [12, 4, 11], sp: [6, 0, 1], hd: [-3, -4, -14], w: 1, fL: sup(48, 9), kneeL: 23, hipR: [64, 6, 8], kneeR: 90, ankR: 6, ...TIGHT },
+      { ts: 0.59, e: 'l', pel: [62, 4, 36], sp: [8, 0, -12], hd: [-4, -14, -50], w: 1, fL: sup(115, 8), kneeL: 24, hipR: [104, 18, 31], kneeR: 95, ankR: 14, ...TIGHT },
       { ts: 0.71, e: 'l', pel: [84, 0, 34], sp: [3, -2, -13], hd: [8, -20, -73], w: 1, fL: sup(155, 8), kneeL: 16, hipR: [64, 56, 10], kneeR: 10, ankR: 0,
         shL: [54, 14, 34], elL: 118, shR: [30, 18, 20], elR: 104 },
       { ts: 0.78, e: 'l', pel: [92, 4, 36], sp: [2, -4, -14], hd: [14, -26, -73], w: 1, fL: sup(167, 6), kneeL: 16, hipR: [25, 60, 10], kneeR: 28, ankR: 4,
