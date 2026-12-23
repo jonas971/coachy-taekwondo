@@ -509,3 +509,17 @@ Jonas : « en format application », « que les mises à jour soient proposées 
 Fait : appli séparée `com.coachy.taekwondo` (Coachy reste installé à côté), icône par coach, partage natif, carte « Nouvelle version disponible » sur Aujourd'hui et « Mises à jour » dans Profil, page d'installation à un bouton, construction et publication automatiques.
 À faire par Jonas, une seule fois : deux secrets (clé de signature) et GitHub Pages en source « GitHub Actions ».
 Limites d'Android : première installation = autorisation du navigateur + « Installer » ; première mise à jour = autorisation de Coachy + accord. Ensuite Android 12 ou plus récent peut s'en passer, selon le fabricant.
+
+### Lot « Le tapis et la ceinture » : style des écrans (23/12/2026, branche `style`)
+Direction de `dev/critiques/visuel.md`, validée par Jonas sur planche. Interface seulement (`dev/app.html`) ; aucune modification de `dev/3d/`.
+1. **Couleurs** : fond `--chalk` #E9EDF2, tapis `--mat` #3F6288 / `--mat-d` #2C4966 / `--mat-l` #E1E9F1. Hong = action et étape en cours ; or = récompense (et club) ; chung = choix (jours, réglages, favoris).
+2. **Trois formes** : carte forte (une par écran au plus : séance, étape en cours, journée d'aujourd'hui, coach du profil), liste groupée (`glist()`, `.glist`), ligne simple. Plus de capitales, rien sous 12 px.
+3. **Parcours** : ceinture `PATH_BELT` (blanc, jaune, vert, bleu, rouge, noir : repère, pas un grade). Bande large = chemin fait, fil mince = à venir ; la bande de l'étape en cours avance avec les critères (`--p`). États écrits, avec coche ou cadenas. « Sur ton chemin » reste dans la fiche ; dans la liste, seules les étapes au-delà des buts sont marquées « après tes buts ».
+4. **Fin de séance, niveau, coffre** : bas de l'écran en tapis (`.ftop` / `.floor`), mascotte debout dessus, ceinture du profil qui se noue sous le niveau (0,5 s).
+5. **Lecteur** : mise en page inchangée, couleurs seulement.
+6. **Polices intégrées** : `dev/fonts/` (Barlow Condensed 800, Nunito 600/700/800, sous-ensemble latin, paquets npm `@fontsource` 5.3.1), insérées par `build.py` à la place de `/*FONTS*/` avec le texte de la licence SIL OFL 1.1 ; mention dans Profil, « Licences ». Hangeul : police du système. Autres graisses de Barlow non intégrées : l'appli n'utilise que la 800.
+7. **Animations réduites** : règle globale en fin de CSS ; compteur d'XP affiché d'un coup. La lecture de la 3D n'est pas concernée (`dev/3d/`).
+8. **Défauts d'ergonomie** : 11 (changer un jour prévient et s'annule, `undoDays`) ; 12 (« Club aujourd'hui à la place » pour un jour non prévu, `P.clubOnce` ; « Annuler la validation » le jour même, `P.clubUndo`) ; 14 (aperçu de l'avatar collé en haut pendant les réglages).
+Corrigé en passant : « Ta semaine » (bilan) coupait le titre et écrasait son bouton quand le contenu dépassait l'écran.
+Tests : nouveau `dev/tests/styletest.py`. `ergotest.py` : seul le chemin de `MainActivity.kt` est corrigé (ancien nom de paquet).
+Reste : icône cube de « Coups en 3D » (vignette de l'avatar proposée, D4) ; progression du lecteur en une trentaine de points (D3) ; coach au repos (M9) ; styles du visualiseur 3D (`dev/3d/kick/viewer.js`) encore sur l'ancien gris et sous 12 px par endroits. Rendu à vérifier sur un vrai téléphone.

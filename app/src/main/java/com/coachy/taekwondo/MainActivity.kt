@@ -56,7 +56,7 @@ class MainActivity : ComponentActivity() {
         WindowCompat.setDecorFitsSystemWindows(window, false)
 
         web = WebView(this)
-        web.setBackgroundColor(Color.parseColor("#EDEEF1"))
+        web.setBackgroundColor(Color.parseColor("#E9EDF2"))
         web.settings.javaScriptEnabled = true
         web.settings.domStorageEnabled = true
         web.settings.mediaPlaybackRequiresUserGesture = false

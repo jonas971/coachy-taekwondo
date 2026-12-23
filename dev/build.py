@@ -4,8 +4,9 @@ Reconstruit le 21/12/2026 depuis la simulation publiée (version 1797425753-4b32
 - /*BODY3D*/ : corps 3D MakeHuman compressés (dev/3d/body.bin.b64)
 - /*D3*/     : moteur 3D des exercices (dev/3d/legacy_d3.js, bundle minifié récupéré)
               + démos des coups de pied (dev/3d/kick/, bundlé ici s'il existe)
+- /*FONTS*/  : polices intégrées (dev/fonts/, licence SIL OFL 1.1, textes de licence recopiés dans la page)
 - <!--PANEL--> … <!--/PANEL--> : panneau de test, retiré dans l'appli."""
-import os, re, subprocess, sys
+import base64, os, re, subprocess, sys
 D = os.path.dirname(os.path.abspath(__file__)); R = os.path.dirname(D)
 os.makedirs(f"{D}/out", exist_ok=True)
 src = open(f"{D}/app.html", encoding="utf-8").read()
@@ -18,7 +19,11 @@ if os.path.exists(f"{D}/3d/kick/entry.js"):
                         f"--outfile={D}/out/kick3d.js"], cwd=f"{D}/3d", capture_output=True, text=True)
     if r.returncode: print(r.stderr); sys.exit(1)
     d3 += "\n" + open(f"{D}/out/kick3d.js", encoding="utf-8").read()
-out = src.replace("/*BODY3D*/", body, 1)
+FONTS = [("Barlow Condensed", 800, "barlow-condensed-latin-800-normal"), *[("Nunito", w, f"nunito-latin-{w}-normal") for w in (600, 700, 800)]]
+b64 = lambda f: base64.b64encode(open(f"{D}/fonts/{f}.woff2", "rb").read()).decode()
+fonts = "".join("/*\n" + open(f"{D}/fonts/OFL-{n}.txt", encoding="utf-8").read().replace("*/", "* /").strip() + "\n*/\n" for n in ("BarlowCondensed", "Nunito"))
+fonts += "\n".join(f'@font-face{{font-family:"{n}";font-style:normal;font-weight:{w};font-display:block;src:url(data:font/woff2;base64,{b64(f)}) format("woff2")}}' for n, w, f in FONTS)
+out = src.replace("/*FONTS*/", fonts, 1).replace("/*BODY3D*/", body, 1)
 i = out.find("/*D3*/"); out = out[:i] + d3 + out[i + 6:]
 sim = out.replace("<!--PANEL-->\n", "", 1).replace("\n<!--/PANEL-->\n\n", "\n\n", 1)
 app = re.sub(r"<!--PANEL-->.*?<!--/PANEL-->\n", "", out, flags=re.S)

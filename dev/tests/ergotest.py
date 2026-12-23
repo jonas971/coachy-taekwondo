@@ -166,7 +166,7 @@ async def main():
         ok(a == [True] and await pg.evaluate("__awake") == [True, False] and "release" in await pg.evaluate("__wl"), "(4) rendu au système après 10 min de pause")
         await pg.click(".foot [data-act=unpause]"); await sec(pg, 1); await act(pg, "quit")
         ok(await pg.evaluate("__awake") == [True, False, True, False], "(4) rallumé à la reprise, rendu à la sortie")
-        kt = open(f"{D}/../app/src/main/java/com/sportxp/app/MainActivity.kt", encoding="utf-8").read()
+        kt = open(f"{D}/../app/src/main/java/com/coachy/taekwondo/MainActivity.kt", encoding="utf-8").read()
         ok("fun keepScreen(on: Boolean)" in kt and "import android.view.WindowManager" in kt and "clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)" in kt, "(4) MainActivity.kt : pont keepScreen présent (non compilé ici)")
 
         # ================= (5)
