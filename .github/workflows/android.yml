@@ -44,11 +44,12 @@ jobs:
           # un copier-coller peut ajouter des espaces ou des retours a la ligne
           KEYSTORE_PASSWORD="$(printf '%s' "$KEYSTORE_PASSWORD" | tr -d '[:space:]')"
           echo "::add-mask::$KEYSTORE_PASSWORD"
-          printf '%s' "$KEYSTORE_B64" | tr -d '[:space:]' | base64 -d > "$RUNNER_TEMP/coachy.keystore" 2>/dev/null \
+          # si un autre texte a ete colle avec la cle, on garde le plus long bloc
+          printf '%s' "$KEYSTORE_B64" | tr -s '[:space:]' '\n' | awk 'length > n { n = length; b = $0 } END { printf "%s", b }' | base64 -d > "$RUNNER_TEMP/coachy.keystore" 2>/dev/null \
             || stop "Le secret COACHY_KEYSTORE_B64 n'est pas lisible : contenu incomplet ou mauvais fichier (${#KEYSTORE_B64} caracteres, 5664 attendus)."
           export KEYSTORE_PASSWORD
           keytool -list -keystore "$RUNNER_TEMP/coachy.keystore" -storepass:env KEYSTORE_PASSWORD -alias coachy > /dev/null 2>&1 \
-            || stop "La cle ne s'ouvre pas avec ce mot de passe (cle : ${#KEYSTORE_B64} caracteres, 5664 attendus ; mot de passe : ${#KEYSTORE_PASSWORD}, 28 attendus)."
+            || stop "La cle ne s'ouvre pas avec ce mot de passe (mot de passe : ${#KEYSTORE_PASSWORD}, 28 attendus)."
           export COACHY_KEYSTORE="$RUNNER_TEMP/coachy.keystore" COACHY_KEYSTORE_PASSWORD="$KEYSTORE_PASSWORD"
           gradle :app:assembleRelease --no-daemon --stacktrace 2>&1 | tee "$RUNNER_TEMP/build.log" || { grep -E 'What went wrong|^> |^e: |error:' -A2 "$RUNNER_TEMP/build.log" | head -12 | while read -r l; do echo "::error::$l"; done; exit 1; }
           rm -f "$RUNNER_TEMP/coachy.keystore"
