@@ -488,3 +488,18 @@ D'après `dev/critiques/visuel.md` (F2, F3, F4, F5, F8, M3, M4, M6, une partie d
 Corrigé en passant : au premier affichage lent, le temps d'une image pouvait être négatif et la lecture partait en arrière.
 Tests : `kicktest.py` relit la couleur de la ceinture sur le nœud à l'écran pour 5 ceintures, dans les 3 vues, et contrôle le plein écran ; `inclusiftest.py` lit la teinte de peau dans l'uniforme du shader (plus de couleurs de sommets).
 Limites : pas de simulation de tissu (ni plis, ni inertie ; tête en bas, les pans restent plaqués) ; genou très haut (armé du Tuit), l'ourlet s'écarte de la cuisse et un bout de pan peut dépasser ; ligne de cheveux encore un peu ondulée ; teinte la plus foncée peu lisible dans l'ombre ; les exercices de `legacy_d3.js` gardent l'ancien mannequin ; fluidité à vérifier sur un vrai téléphone.
+
+### Lot « Ergonomie » (23/12/2026, rapport `dev/critiques/ergonomie.md`)
+Interface et logique seulement (`dev/app.html`, `MainActivity.kt`) ; pas de changement de la 3D ni du style des écrans.
+1. **« Je n'aime pas »** : seul l'exercice écarté change (`swapOut`, `swapSteps`), à partir du tour en cours ; étape, échauffement, technique, étirements et ce qui est fait restent. « Annuler » le remet.
+   **Séance incomplète** : une étape passée n'est pas « faite » (`pl.did`). À la fin, « Faire ce qui manque » ou « Terminer : séance partielle » (XP au prorata, `P.partial`). Sous la moitié des étapes de technique et d'exercices : rien n'est validé, la séance reste à reprendre. Une séance partielle compte pour la série et la semaine, comme une séance courte. L'auto-test « À vérifier » est facultatif et ne compte pas.
+2. **Reprise** : `P.resume` écrit à chaque étape, à la pause et à la sortie. Règles : le jour même seulement ; plus de 30 min d'arrêt = échauffement refait, puis retour à l'étape gardée ; sol, place, jambe forte ou tranche d'âge changés = la séance repart du début avec un message. Le seuil de 30 min et celui de la moitié sont des choix de l'appli, sans source.
+3. **Retour Android** : 3D, puis fiche ou fenêtre, puis séance (gardée).
+4. **Écran allumé** : `keepAwake()` → pont `Android.keepScreen` (`FLAG_KEEP_SCREEN_ON`) et Wake Lock si la page y a droit ; rendu à la fin, à la sortie et après 10 min de pause ou d'attente. **Kotlin non compilé ici** : à vérifier au lot Android.
+5. **Commandes de 48 px** : quitter, précédent, pause, passer (tout l'exercice, sans repos ni série ni ressenti). Fiche ou 3D ouverte, appli quittée : pause du chrono.
+6. **Lecture à 2 m** : écran d'effort (chrono 140 px, côté 38, nom 36, consigne 26, réduits par `fitPlayer()` si l'écran déborde). Compte à rebours de 5 s, 10 s pour un nouvel exercice. `P.settings.auto` (Profil, « Pendant la séance ») enchaîne les étapes chronométrées ; les répétitions attendent toujours un toucher ; la première étape aussi, pour lire la consigne de sécurité. Ressenti d'un exercice chronométré : « Juste bien » par défaut, modifiable pendant le repos.
+7. **Recherche commune** : coups (nom FFTDA, français, hangeul, anciennes écritures), éducatifs, exercices ; un coup sans démo est annoncé « démo 3D à venir ».
+8. **Texte agrandi** (`body.big`, mesuré par `textScale()`) : séance avant « Mon but » ; zones de 44 px ; contrastes AA.
+9. **Première ouverture** en 6 écrans (coach ; âge et profil ; jambe et ceinture ; sol et place ; jours ; but), visite en 3 bulles, bilan proposé après la première séance (`P.bilanAsk`). `INTRO` supprimé. Âge et sol restent obligatoires.
+Test : `dev/tests/ergotest.py` (9 points, vrais clics, environ 8 min). `inclusiftest.py` adapté aux 6 écrans.
+Non fait : défauts 11, 12, 14 et 16 (animations réduites pour la 3D) du rapport, et le rangement de la 3D (§ 5).

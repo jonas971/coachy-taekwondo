@@ -10207,7 +10207,7 @@ const TERM_RE = new RegExp(`(^|[^\\p{L}0-9])(${TERMS.map(t => t[0]).join("|")})(
 const TERM_TR = Object.fromEntries(TERMS.map(([t, f]) => [t.toLowerCase(), f]));
 // Noms coréens (hangeul) des coups, affichés en petit après le nom FFTDA (dev/recherche/sources-coree.md §1, lot Corée).
 // « 360 crescent » n'a pas de nom coréen vérifié : pas de hangeul. Le « 540 » de l'appli est le 540도 돌개차기.
-const KO = { "Tuit tchagui": "뒤차기", "Momdolyo tchagui": "뒤후려차기", "Tolyo tchagui": "돌려차기", "Tuyo tolyo tchagui": "뛰어 돌려차기",
+const KO = { "Ap tchagui": "앞차기", "Tuit tchagui": "뒤차기", "Momdolyo tchagui": "뒤후려차기", "Tolyo tchagui": "돌려차기", "Tuyo tolyo tchagui": "뛰어 돌려차기",
   "Tuyo tuit tchagui": "뛰어 뒤차기", "Tuyo momdolyo tchagui": "뛰어 뒤후려차기", "360 tolyo tchagui": "돌개차기", "540": "540도 돌개차기", "540 momdolyo tchagui": "540도 뒤후려차기",
   "An tchagui": "안차기", "Bakat tchagui": "바깥차기" };
 const koTag = n => KO[n] ? ` <small class="ko" lang="ko">${KO[n]}</small>` : "";
