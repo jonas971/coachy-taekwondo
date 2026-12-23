@@ -3,7 +3,8 @@
 import './pre.js';
 import { createEngine, KickUI, MiniView, KICKS, KICK_ORDER } from './viewer.js';
 import { KICK_BY_NAME } from './kicks.js';
-import { cpuSkin as cpuSkinRef, paintBody, setLook } from './body.js';
+import { cpuSkin as cpuSkinRef, setBelt, setLook } from './body.js';
+import { LOOK } from './dobok.js';
 import { jointReport } from './anim.js';
 
 const K = { ok: null, kicks: KICK_ORDER.map(id => ({ id, name: KICKS[id].name, fr: KICKS[id].fr, strike: KICKS[id].strike, club: KICKS[id].club || null, ko: KICKS[id].ko || '', src: KICKS[id].src || '', est: KICKS[id].est || '' })) };
@@ -15,24 +16,20 @@ K.ready = (async () => {
   if (!webglOk() || typeof DecompressionStream === 'undefined' || !document.getElementById('body3d')) { K.ok = false; return false; }
   engine = await createEngine(); ui = new KickUI(engine); mini = new MiniView(engine, ui); K.ok = true; return true;
 })().catch(e => { K.ok = false; console.warn('Démos 3D des coups indisponibles', e); return false; });
-// ceinture du dobok = ceinture du profil (beltOf de dev/app.html, s'il est là), noire sinon ; o.belt (couleur) la remplace
-let beltKey = null, lookKey = '';
+// ceinture du dobok = ceinture du profil (beltOf de dev/app.html, exposé dans window.__tkd), noire sans profil ;
+// o.belt (couleur) la remplace. Couleurs = uniformes : rien à recalculer, on relit donc le profil à chaque ouverture.
 function applyBelt(o = {}) {
-  let hex = '#16181D', dan = true;
-  try {
-    const k = globalThis.__tkd && globalThis.__tkd.P && globalThis.__tkd.P.tkd && globalThis.__tkd.P.tkd.belt;
-    // eslint-disable-next-line no-undef
-    if (k && typeof beltOf === 'function') { hex = beltOf(k)[3]; dan = k === 'dan'; }
-  } catch (e) { /* pas de profil : ceinture noire */ }
-  if (o.belt) { hex = o.belt; dan = !!o.dan; }
+  let b = { hex: '#16181D', dan: true };
+  const T = globalThis.__tkd, k = T && T.P && T.P.tkd && T.P.tkd.belt;
+  if (k && T.beltOf) { const r = T.beltOf(k); b = { hex: r[3], dan: k === 'dan', bar: r[4] || null, bars: r[5] || 0 }; }
+  if (o.belt) b = { hex: o.belt, dan: !!o.dan, bar: o.bar || null, bars: o.bars || 0 };
   if (o.look) setLook(o.look);   // apparence de l'avatar (teinte de peau, cheveux) : { skin, hair } en hex
-  const L = o.look ? o.look.skin + o.look.hair : lookKey;
-  const key = hex + dan + L; if (key === beltKey || !engine) return; beltKey = key; lookKey = L;
-  for (const sx in engine.meshes) paintBody(engine.meshes[sx].geometry, hex, dan);
+  setBelt(b); K.beltNow = b;
 }
 // apparence de l'avatar : K.look({ skin: '#RRGGBB', hair: '#RRGGBB' }) ; redessine le visualiseur ouvert et la petite vue
-K.look = look => { applyBelt({ look }); if (ui && ui.el) ui.draw(); if (mini && mini.el && mini.el.isConnected) mini.draw(); };
-K.belt = (hex, dan) => { applyBelt({ belt: hex, dan }); if (ui && ui.el) ui.draw(); };
+const redraw = () => { if (ui && ui.el) ui.draw(true); else if (mini && mini.el && mini.el.isConnected) mini.draw(); };
+K.look = look => { applyBelt({ look }); redraw(); };
+K.belt = (hex, dan, bar, bars) => { applyBelt({ belt: hex, dan, bar, bars }); redraw(); };
 K.open = async (o = {}) => {
   if (!(await K.ready)) return false;
   applyBelt(o);
@@ -50,6 +47,8 @@ K._debug = {
   engine: () => engine, ui: () => ui,
   stop: () => { if (ui) ui.stop(); if (mini) mini.stop(); },
   mini: () => mini,
+  skin: m => cpuSkinRef(m),
+  colors: () => Object.fromEntries(Object.entries(LOOK).map(([k, u]) => [k, u.value.isColor ? '#' + u.value.getHexString() : u.value])),
   set: o => { const st = ui.st; Object.assign(st, o); if (o.id || o.leg || o.sex) ui.load(); if (o.view) engine.view(o.view, ui.aspect()); ui.draw(); return st.t; },
   look: (dir, dist, target) => { const c = engine.camera, tg = target ? engine.world.localToWorld(new (c.position.constructor)(...target)) : engine.controls.target; c.position.copy(tg).add(new (c.position.constructor)(...dir).normalize().multiplyScalar(dist)); engine.controls.target.copy(tg); c.lookAt(tg); ui.draw(true); },
   checks: (id, sex = 'm') => engine.checks(id, sex),

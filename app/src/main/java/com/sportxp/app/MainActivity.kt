@@ -18,6 +18,7 @@ import android.os.Vibrator
 import android.provider.Settings
 import android.view.Gravity
 import android.view.ViewGroup
+import android.view.WindowManager
 import android.webkit.JavascriptInterface
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
@@ -192,6 +193,15 @@ class Bridge(private val a: MainActivity) {
     fun setLightStatus(light: Boolean) {
         a.runOnUiThread {
             WindowInsetsControllerCompat(a.window, a.window.decorView).isAppearanceLightStatusBars = light
+        }
+    }
+
+    /** Écran allumé pendant la séance (appelé par keepAwake dans la page) ; rendu au système à la fin, à la sortie et après 10 min de pause. */
+    @JavascriptInterface
+    fun keepScreen(on: Boolean) {
+        a.runOnUiThread {
+            if (on) a.window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            else a.window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         }
     }
 

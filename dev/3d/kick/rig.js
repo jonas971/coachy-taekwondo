@@ -93,7 +93,7 @@ export function makeRig(meta, sex) {
 }
 
 // chaque os MakeHuman -> nom de segment piloté (les os non listés suivent leur parent)
-function boneSegments(bones, meta) {
+export function boneSegments(bones, meta) {
   const seg = {};
   const fix = { root: 'pelvis', spine05: 'spine05', spine04: 'spine04', spine03: 'spine03', spine02: 'spine02', spine01: 'spine01', 'breast.L': 'spine02', 'breast.R': 'spine02', neck01: 'neck01', neck02: 'neck02', neck03: 'neck03', head: 'head' };
   Object.assign(seg, fix);

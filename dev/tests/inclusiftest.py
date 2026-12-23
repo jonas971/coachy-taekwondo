@@ -127,7 +127,7 @@ async def main():
         ok(per["f"]["repF"] == 1.1 and per["m"]["repF"] == 1.0 and per["x"]["repF"] == 1.05, "(a) répétitions ×1,1 / ×1 / ×1,05 (valeurs intermédiaires sans réponse)")
 
         # ---------- (a) présentation ----------
-        await pg.evaluate("() => { const P = __tkd.P; P.onboarded = false; P.obStep = 2; P.sex = 'm'; P.avatar.body = 'f'; __tkd.render(); }")
+        await pg.evaluate("() => { const P = __tkd.P; P.onboarded = false; P.obStep = 1; P.sex = 'm'; P.avatar.body = 'f'; __tkd.render(); }")
         await pg.wait_for_timeout(200)
         btns = await pg.eval_on_selector_all("[data-sex]", "l => l.map(b => b.dataset.sex + ':' + b.innerText.trim())")
         ok(sorted(b.split(":")[0] for b in btns) == ["f", "m", "x"] and any("ne pas répondre" in b for b in btns), f"(a) présentation : 3 choix {btns}")
@@ -138,12 +138,9 @@ async def main():
         ok(st == ["x", "f"], f"(a) « je préfère ne pas répondre » enregistré, l'avatar ne change pas ({st})")
         await pg.screenshot(path=f"{OUT}/incl_presentation.png")
         # tous les écrans de la présentation
-        for k in range(0, 11):
-            await pg.evaluate("(k) => { const P = __tkd.P; P.onboarded = false; P.obStep = k; P.obIntro = 0; __tkd.render(); }", k)
+        for k in range(0, 6):   # 6 écrans depuis le lot Ergonomie
+            await pg.evaluate("(k) => { const P = __tkd.P; P.onboarded = false; P.obStep = k; __tkd.render(); }", k)
             await pg.wait_for_timeout(80); await grab(f"présentation {k}")
-            if k == 1:
-                for i in range(1, await pg.evaluate("__tkd.INTRO.length")):
-                    await pg.evaluate("(i) => { __tkd.P.obIntro = i; __tkd.render(); }", i); await pg.wait_for_timeout(50); await grab(f"présentation 1.{i}")
         await pg.evaluate(SETUP); await pg.wait_for_timeout(200)
 
         # ---------- écrans de l'appli ----------
@@ -162,7 +159,7 @@ async def main():
         await pg.evaluate("() => { __tkd.S.sheet = null; __tkd.render(); }")
         await tab(2); await grab("Planning")
         await tab(3)
-        for key in ["pbelt", "pleg", "pfloor", "pspace", "pclub", "phome", "pme", "pav", "pcoach", "prem", "psound", "pmore"]:
+        for key in ["pbelt", "pleg", "pfloor", "pspace", "pclub", "phome", "pme", "pav", "pcoach", "prem", "pauto", "psound", "pmore"]:
             el = await pg.query_selector(f'[data-fold="{key}"]')
             if el and (await el.get_attribute("aria-expanded")) != "true": await el.click(); await pg.wait_for_timeout(60)
         await grab("Profil déplié")
@@ -189,7 +186,7 @@ async def main():
         data = await pg.evaluate("""() => { const T = __tkd, w = { name: 'Force & gainage', minutes: 15 }, msgs = [];
           for (let c = 0; c < 4; c++) msgs.push(T.message(c, w));
           return { EXERCISES: T.EXERCISES, WARMUP: T.WARMUP, STRETCHES: T.STRETCHES, EDU: T.EDU, PATH: T.PATH, GOALS: T.GOALS, TIPS: T.TIPS,
-            TOUR: T.TOUR, INTRO: T.INTRO, CUES: T.CUES, PATH_PROF: T.PATH_PROF, ITEMS: T.ITEMS, msgs,
+            TOUR: T.TOUR, CUES: T.CUES, PATH_PROF: T.PATH_PROF, ITEMS: T.ITEMS, msgs,
             levels: Array.from({ length: 30 }, (_, l) => T.Game.levelTitle(l + 1)), kicks: Kick3D.kicks }; }""")
         dhits = [h for s in strings(data) for h in hits(s)]
         ok(not dhits, f"(b) données affichées (exercices, éducatifs, parcours, conseils, visite, notifications, niveaux) : aucun accord imposé {dhits[:6]}")
@@ -259,8 +256,8 @@ async def main():
         await pg.wait_for_timeout(100)
         await tab(0); await pg.click('[data-act="open3d"]'); await pg.wait_for_selector(".k3d"); await pg.evaluate("Kick3D._debug.stop()")
         vs = await pg.evaluate("() => Kick3D._debug.ui().st.sex")
-        col = await pg.evaluate("""() => { const E = Kick3D._debug.engine(), m = E.meshes.f, g = m.geometry, sk = g.userData.paint.skin, c = g.attributes.color.array;
-          let best = 0, bi = 0; for (let i = 0; i < sk.length; i++) if (sk[i] > best && g.userData.paint.hair[i] < 0.01 && g.userData.paint.eye[i] < 0.01) { best = sk[i]; bi = i; } return [c[bi * 3], c[bi * 3 + 1], c[bi * 3 + 2]]; }""")
+        # teinte = uniforme du shader depuis le lot « Apparence 3D » (plus de couleurs de sommets), relue sur le programme réellement dessiné
+        col = await pg.evaluate("""() => { const E = Kick3D._debug.engine(); Kick3D._debug.ui().draw(); const u = E.renderer.properties.get(E.meshes.f.material).uniforms; return u.uSkin.value.toArray(); }""")
         want = await pg.evaluate("""() => { const c = new (Kick3D._debug.engine().camera.position.constructor)(); const h = __tkd.skinHex(0.82); const lin = v => (v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; return [1, 3, 5].map(i => lin(parseInt(h.slice(i, i + 2), 16))); }""")
         ok(vs == "f" and all(abs(a - b) < 0.01 for a, b in zip(col, want)), f"(c) visualiseur des coups : silhouette {vs}, peau {[round(x, 3) for x in col]} = teinte choisie {[round(x, 3) for x in want]}")
         await pg.click(".k3d-x"); await pg.wait_for_timeout(200)
