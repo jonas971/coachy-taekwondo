@@ -261,8 +261,8 @@ async def main():
         ok(all(v < 15 for v in dep.values()), f"(g) éducatifs sur place : déplacement du bassin < 15 cm {dep}")
         # g5 : amorti sur une jambe : genou dans l'axe talon-orteils (écart < 3 cm, pied au sol, genou fléchi ≥ 20°)
         knee = await pg.evaluate("""(() => { const E = Kick3D._debug.engine(), o = {};
-          for (const [id, s] of [['d_elan_saut', 1], ['d_changement', -1]]) {
-            const land = Kick3D._debug.info(id).land, t0 = land - 0.02, t1 = land + 0.9;   // de la réception à la fin de la position tenue
+          for (const [id, d0, d1, s] of [['d_elan_saut', 0.03, 0.9, 1], ['d_changement', 0.02, 1.04, -1]]) {
+            const land = Kick3D._debug.info(id).land, t0 = land - d0, t1 = land + d1;   // même fenêtre qu'avant, comptée depuis la réception (les durées ont changé)
             E.setKick(id, 'm', 'R'); const S = s == 1 ? '1' : '-1'; let mx = 0;
             for (let t = t0; t <= t1; t += 1 / 120) { const J = E.pose(t).out.J; if (J['ball' + S].y > 0.012) continue;
               const h = J['heel' + S], tt = J['toe' + S], k = J['knee' + S], fl = 180 - J['hip' + S].clone().sub(k).angleTo(J['ankle' + S].clone().sub(k)) * 180 / Math.PI;

@@ -369,7 +369,7 @@ const F_BT = mk({
     // réception sur la jambe gauche (vol 1,14 -> 1,68 = 0,54 s), vrille terminée (360), le corps se redresse
     { ts: 1.68, e: 'l', pel: [165, 26, 0, 360], sp: [10, 0, 0], hd: [-1, 0, 0], w: 1, fL: [0.10, 0.75, 170, 40, 'new'], kneeL: 20,
       hipR: [-12, 24, 0], kneeR: 10, ankR: -30, shL: [74, 44, 10], elL: 66, shR: [74, 44, 10], elR: 66 },
-    { ts: 1.9, e: 'o', pel: [168, 30, 0, 360], sp: [14, 0, 0], hd: [-1, 0, 0], w: 1, fL: [0.10, 0.75, 172, 0], kneeL: 52,
+    { ts: 1.9, e: 'o', pel: [168, 30, 0, 360], sp: [14, 0, 0], hd: [-1, 0, 0], w: 1, fL: [0.10, 0.75, 172, 0], kneeL: 50,
       hipR: [-6, 20, 0], kneeR: 20, ankR: -20, shL: [70, 40, 10], elL: 60, shR: [70, 40, 10], elR: 60 },
     // la jambe droite se pose, on se relève
     { ts: 2.35, e: 'io', pel: [178, 8, 0, 360], sp: [6, 0, 0], hd: [-1, 0, 0], w: 0.5, fL: [0.10, 0.75, 172, 0], fR: [0.42, 0.78, 182, 0, 'new'],

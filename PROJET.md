@@ -458,3 +458,21 @@ Jonas : visuel plus agréable, coups plus variés et mouvements plus détaillés
 3. 3D des 37 exercices sans démo.
 4. Coups manquants en 3D : Ap, Bandal, Yop, Mireu, An, Bakat, Nelyo, Furyeu, puis Tuyo ap / tolyo / yop / tuit / momdolyo et 360 crescent.
 5. Corrections visuelles et ergonomiques, puis vérificateur.
+
+### Lot « Mouvements détaillés » (23/12/2026, branche `mouvements`) — animations corrigées et 8 coups au sol
+Demande de Jonas : « des coups plus variés et plus détaillés dans les mouvements ». Base : `dev/critiques/anatomie.md`.
+**Moteur** (`rig.js`, `anim.js`) : le bond du pied au décollage (15-40 m/s en une image) venait d'une correction anti-sol par pas de 7° avec un seuil brusque. Elle est maintenant continue. La hauteur du bassin passe d'un pied à l'autre progressivement, et en l'air le pied suit la parabole du corps. Nouveau champ de clé `ek` : courbe propre aux genoux (le bassin tourne régulièrement, le genou fouette).
+**Animations** : les coups et les éducatifs où un pied quitte le sol ont une clé de transfert du poids (≥ 85 % sur l'appui, pied arrière encore posé). Épaules et bassin dissociés, tête vers la cible, bras qui s'ouvrent puis se serrent, orteils, réception pointe tendue puis amorti, retour plus long.
+| Mesure (avant → après) | Tolyo | Tuit | Momdolyo |
+|---|---|---|---|
+| Poids sur l'appui au départ | 46 → 87 % | 65 → 88 % | 76 → 87 % |
+| Pied juste après le décollage | 9,7 → 7,4 m/s | 38 → 7,8 m/s | 26 → 7,5 m/s |
+| Pied à la frappe (plante, max) | 27,6 → 19,8 m/s | 27,1 → 14,4 m/s | 16,2 → 13,4 m/s |
+| Écart épaules-bassin | −1/+5 → −14/+18 | 16 → 36 à l'impact | 7 → 26 à l'impact |
+| Tête à l'impact (écart à la cible) | 47 → 0° | 117 → 75° | 47 → 34° |
+
+**Huit coups au sol** (`dev/3d/kick/kicks2.js`) : Ap, Bandal, Yop, Mireu, An, Bakat, Nelyo, Furyeu tchagui. Jambes appuyées sur des mesures : Ap, Yop, Nelyo ; en partie : Bandal (une athlète), Furyeu ; estimés : Mireu, An, Bakat. Hangeul : Ap, An, Bakat seulement (les autres ne sont pas dans les fiches). Champs nouveaux : `strike: 'interieur' | 'tranchant'`, `push` (la cible recule pendant la poussée du Mireu), `aim` (orientation de la cible).
+**Fiche corrigée** : `cinematique-coups.md` §5, pied d'appui de l'Ap ouvert vers l'extérieur (+20 à +35).
+**Tests** : `kicktest.py` contrôle aussi vitesses, bond, transfert du poids, dissociation, tête, réception, avec fourchettes sourcées ou « est. ». `lot3d2test.py` : fenêtre de l'amorti comptée depuis la réception (même durée, même seuil), car les durées ont changé.
+**Limites affichées « LIMITE » par le test (12, non réussies)** : dans les figures en l'air et le saut 360°, pied hors frappe à 9-19 m/s au lieu de 8 (est.) ; mains à 9-12 m/s (540 momdolyo, cheat 720, butterfly) ; 540 momdolyo : talon à 21 m/s contre 8,8 mesurés [KANG13], cheat 720 : 20 m/s, 540 : 18 m/s. Avec un tour en 0,4 s, la rotation seule impose déjà une grande vitesse : à revoir avec le temps de vol et le rayon de la jambe.
+**Reste** : coups sautés et exercices (lot suivant) ; dans `dev/app.html`, hangeul de l'Ap dans `KO`, `k3d: "ap"` possible pour `e3_ap`. Les 8 coups apparaissent déjà dans la carte « Coups en 3D ». À faire valider par le prof : Mireu, An, Bakat, montée du Nelyo par l'extérieur.

@@ -96,8 +96,8 @@ HEAD = {"tuit": 75, "d_tuit_lent": 75}
 HOLD = {"d_pivot180": (2, 85), "d_arme_tuit": (5, 75), "d_saut180_arme": (8, 75)}
 # Épaules-bassin (°) : (contre-rotation au plus, avance au moins) avant l'impact, est. [HWANG04, KF-ARM pour l'idée] ; Tuit : épaules 25-45 en avance [LCK07 : 97 contre 62]
 TWIST = {"tolyo": (-10, 15), "d_sautille_tolyo": (-10, 15), **{k: (-8, 12) for k in NEW8}}
-# Réception [RYU20 : pointe −40 puis +13, genou 16-21 puis 35-38 ; PARK24 : plus fléchi chez les meilleurs]
-LAND = dict(ank=(30, 43), knee=(16, 22), ank2=(-26, -5), knee2=(35, 53))
+# Réception [RYU20 : pointe −40 puis +13, genou 16-21 puis 35-38 ; PARK24 : plus fléchi chez les meilleurs] ; marges est.
+LAND = dict(ank=(30, 43), knee=(16, 22), ank2=(-26, -5), knee2=(35, 50))
 MOVE_JS = """(id) => { const E = Kick3D._debug.engine(); E.setKick(id, 'm', 'R'); const tl = E.tl, T = tl.T, K = tl.kick, R2 = 180 / Math.PI, n = Math.round(tl.dur * 120), S = [];
   const wrap = a => ((a + 540) % 360 + 360) % 360 - 180;
   const kn = (J, s) => 180 - J['hip' + s].clone().sub(J['knee' + s]).angleTo(J['ankle' + s].clone().sub(J['knee' + s])) * R2;
@@ -229,7 +229,7 @@ async def main():
             for i, l in enumerate(r["lifts"]):
                 ok(l["w"] >= 85, f"{k} : le poids passe sur l'appui avant que le pied décolle à {l['t']:.2f} s : {l['w']:.0f} % (≥ 85, est.)")
                 ok(l["v"] <= OUT_MAX, f"{k} : pied qui décolle à {l['t']:.2f} s : {l['v']:.1f} m/s au plus pendant 0,08 s (≤ 8, est.)")
-            (limite if fig or spin else ok)(r["out"] <= OUT_MAX + 0.5, f"{k} : pied hors frappe {r['out']:.1f} m/s au plus à {r.get('outT', 0):.2f} s (≤ 8 à 0,5 près, est.)")
+            (limite if fig or spin else ok)(r["out"] <= OUT_MAX, f"{k} : pied hors frappe {r['out']:.1f} m/s au plus à {r.get('outT', 0):.2f} s (≤ 8, est.)")
             ok(r["knee"] <= KNEE_MAX, f"{k} : genou hors frappe {r['knee']:.0f} °/s au plus (≤ {KNEE_MAX}, est.)")
             (limite if fig else ok)(r["hands"] <= OUT_MAX, f"{k} : mains {r['hands']:.1f} m/s au plus à {r.get('handsT', 0):.2f} s (≤ 8, est. ; [W23] 5,4-5,8 au Tolyo)")
             ok(r["neck"] <= 75, f"{k} : cou tourné de {r['neck']}° au plus (≤ 75 [COU])")
@@ -243,7 +243,7 @@ async def main():
             if k in ("tuit", "d_tuit_lent"): ok(-45 <= r["ds"] <= -25, f"{k} : épaules {-r['ds']:.0f}° en avance sur le bassin à l'impact (25-45 [LCK07] : ≈ 35)")
             if r.get("land"):
                 L = r["land"]; n1 = f"pointe {L['ank']:.0f}°, genou {L['knee']:.0f}° au contact ; pointe {L['ank2']:.0f}°, genou {L['knee2']:.0f}° à l'amorti"
-                ok(all(LAND[q][0] <= L[q] <= LAND[q][1] for q in LAND), f"{k} : réception plante puis talon : {n1} ([RYU20] 40 / 16-21 puis −13 / 35-38, [PARK24])")
+                ok(all(LAND[q][0] <= round(L[q]) <= LAND[q][1] for q in LAND), f"{k} : réception plante puis talon : {n1} ([RYU20] 40 / 16-21 puis −13 / 35-38, [PARK24])")
             if k in NEW8:
                 x, y, z = r["pt"]; ok(abs(x) < 0.12 and z > r["comImp"][2] + 0.5, f"{k} : surface de frappe sur la ligne de la cible à l'impact (écart {x*100:.1f} cm, hauteur {y:.2f} m)")
                 lo, hi, src = {"ap": (0, 45, "[TPS-ap]"), "mireu": (0, 45, "est."), "an": (0, 60, "est."), "bakat": (0, 45, "est."), "nelyo": (0, 45, "est."), "bandal": (90, 150, "est."), "yop": (165, 195, "[NBT] 180"), "furyeu": (155, 195, "[NBT], est.")}[k]

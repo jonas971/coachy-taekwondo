@@ -218,7 +218,7 @@ export const KICKS2 = {
   furyeu: mk({
     // Part de l'armé du Yop, moins replié [KURZ-hook] ; pied tendu à côté de la cible, du côté des orteils, puis ramené [TPS-hook2],
     // environ 40° à côté [NBT] ; genou à l'impact repris du Momdolyo (3-35 [W89]).
-    id: 'furyeu', name: 'Furyeu tchagui', fr: 'coup de pied circulaire revers', dur: 1.62, strike: 'talon', side: 'frappe',
+    id: 'furyeu', name: 'Furyeu tchagui', fr: 'coup de pied circulaire revers', dur: 1.66, strike: 'talon', side: 'frappe',
     keys: [
       ...start(0.13, 0.3),
       { ts: 0.45, e: 'l', pel: [0, 4, 6], sp: [5, 0, 6], hd: [-2, 0, -6], w: 1, fL: sup(30, 9), kneeL: 23, hipR: [46, 14, 12], kneeR: 82, ankR: 0, ...TIGHT },
@@ -228,7 +228,7 @@ export const KICKS2 = {
       { ts: 0.78, e: 'l', pel: [92, 4, 36], sp: [2, -4, -14], hd: [14, -26, -73], w: 1, fL: sup(167, 6), kneeL: 16, hipR: [25, 60, 10], kneeR: 28, ankR: 4,
         shL: [58, 16, 34], elL: 116, shR: [12, 24, 10], elR: 84 },
       { ts: 0.9, e: 'l', ek: 'o', pel: [102, 6, 30], sp: [2, 0, -6], hd: [-2, -16, -74], w: 1, fL: sup(172, 6), kneeL: 18, hipR: [-4, 54, 10], kneeR: 100, ankR: 4, ...TIGHT },
-      ...finish(1.09, 1.35, 1.62, { pel: [40, 4, 10], sp: [4, 0, 0], hd: [-3, -2, -36], fL: sup(94, 8), hipR: [40, 26, 12], kneeR: 90 }),
+      ...finish(1.1, 1.38, 1.66, { pel: [40, 4, 10], sp: [4, 0, 0], hd: [-3, -2, -36], fL: sup(94, 8), hipR: [40, 26, 12], kneeR: 90 }),
     ],
     phases: [...PH0,
       { from: 2, to: 4, name: 'L\'armé', cue: 'Comme pour un Yop tchagui, genou un peu moins replié ; le pied d\'appui pivote en même temps.', focus: ['genou', 'appui'] },

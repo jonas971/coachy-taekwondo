@@ -156,12 +156,14 @@ Une étude de 2011 (deux athlètes seulement) trouve que le tolyo tchagui part p
 | Phase | t | Jambe droite | Jambe gauche (appui) | Bassin / tronc | Bras | Tête |
 |---|---|---|---|---|---|---|
 | Garde | 0,00 | §1 | §1 | yaw −60 | garde | cible |
-| Levée du pied | 0,44 | genou 38, hanche 39 [L05] | genou 15-20 ; orientation −45 | yaw −20 (bassin qui se met face) | garde | cible |
-| Armé | 0,54 | genou **109**, hanche 49-90 (49 pour le ventre [L05], 90 pour la tête [est.]) ; cheville −50 | genou 15 ; orientation −45 à −70 (pivot léger [NBT]) | yaw 0 à +10 ; `pitch` +5 [KURZ-ap] ; CdM +0,07 | garde serrée | cible ; menton rentré [KURZ-ap] |
-| Impact | 0,61 | genou 5-15 en extension complète [est.] (49 sur la cible moyenne de [L05]) ; hanche **61** pour le ventre [L05], 80-100 pour la tête [est.] ; cheville −50 à −70, orteils relevés [KURZ-ap] | genou 10-15 ; pied à plat [KURZ-ap] | yaw 0 à +20, pas de torsion [L05] ; `pitch` 0 à +5 (ne pas se pencher en arrière) [KURZ-ap] ; CdM **+0,14** [L05] | garde ; légère opposition du bras gauche [est.] | cible |
+| Levée du pied | 0,44 | genou 38, hanche 39 [L05] | genou 15-20 ; orientation −5 à 0 (corrigé, voir la note) | yaw −20 (bassin qui se met face) | garde | cible |
+| Armé | 0,54 | genou **109**, hanche 49-90 (49 pour le ventre [L05], 90 pour la tête [est.]) ; cheville −50 | genou 15-18 ; orientation **+20** : le pied s'ouvre un peu vers l'**extérieur** [TPS-ap], pivot léger [NBT] | yaw 0 à +10 ; `pitch` +5 [KURZ-ap] ; CdM +0,07 | garde serrée | cible ; menton rentré [KURZ-ap] |
+| Impact | 0,61 | genou 5-15 en extension complète [est.] (49 sur la cible moyenne de [L05]) ; hanche **61** pour le ventre [L05], 80-100 pour la tête [est.] ; cheville −50 à −70, orteils relevés [KURZ-ap] | genou 10-15 ; orientation **+25** (+35 pour la tête, est.) ; pied à plat [KURZ-ap] | yaw 0 à +20, pas de torsion [L05] ; `pitch` 0 à +5 (ne pas se pencher en arrière) [KURZ-ap] ; CdM **+0,14** [L05] | garde ; légère opposition du bras gauche [est.] | cible |
 | Ré-armé | 0,70 | genou 100, hanche 70 | genou 15 | yaw 0 | garde | cible |
 | Pied posé | 0,85 | posé devant ou ramené derrière | genou 15 | yaw −30 | garde | cible |
 | Garde | 1,00 | §1 | §1 | yaw −60 | garde | cible |
+
+**Correction du 23/12/2026 (anatomie.md §2.1)** : le tableau donnait un pied d'appui orienté de −45 à −70, c'est-à-dire tourné vers l'**intérieur**. C'était une erreur de signe. Les instructeurs demandent de l'ouvrir « un peu vers l'extérieur » [TPS-ap] : +20 à +25 pour le ventre, +35 pour la tête (valeurs estimées). Mesuré sur le squelette : avec −55, la hanche d'appui se tord de 66° vers l'intérieur ; avec +25, de 8° seulement. Source : [TPS-ap] https://taekwondopreschool.com/frontkick.html
 
 **Minutage** : 1,0 s (0,61 s jusqu'à l'impact [L05], retour estimé).
 **Erreurs à ne pas montrer** : armé bas (orteils qui butent) ; tronc penché en arrière ; deux temps visibles chez un confirmé [KURZ-ap] ; frappe avec les orteils.

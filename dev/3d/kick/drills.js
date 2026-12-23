@@ -258,7 +258,7 @@ export const DRILLS = {
         hipR: [96, 4, 10], kneeR: 106, ankR: -20, ...TIGHT },
       { ts: 1.84, e: 'l', pel: [-44, 6, 5], sp: [4, 5, -4], hd: [-4, 0, 32], w: 1, fL: [FRONT[0], FRONT[1], -26, 0], kneeL: 30,
         hipR: [94, 4, 10], kneeR: 104, ankR: -20, ...TIGHT },
-      { ts: 2.32, e: 'io', ...G({ w: 0.6, fR: [BACK[0], BACK[1], -70, 14, 'new'], kneeL: 24, kneeR: 24 }) },
+      { ts: 2.38, e: 'io', ...G({ pel: [-58, 4, 3], w: 0.72, fR: [BACK[0], BACK[1], -70, 14, 'new'], kneeL: 24, kneeR: 24 }) },
       { ts: 2.8, e: 'l', ...G() },
     ],
     phases: [
@@ -309,7 +309,7 @@ function spinJump(id, deg, name, extra) {
     air(0.3, { ts: t0 + fly * 0.3, kneeL: 30, kneeR: 30, hipL: [25, 10, -16], hipR: [20, 10, -8], ankL: -20, ankR: -20 }),
     air(0.66, { ts: t0 + fly * 0.66, ...LEGS_G(6), ankL: -34, ankR: -34 }),
     // contact : plantes d'abord, pointes tendues (cheville ≈ 35 [RYU20]), genoux 20, en garde
-    { ts: t1, e: 'l', ...at(36, { nw: true, late: 4, k: { sp: [4, 0, -2], kneeL: 20, kneeR: 20, ...TIGHT } }) },
+    { ts: t1, e: 'l', ...at(36, { nw: true, late: 2, k: { sp: [4, 0, -2], kneeL: 20, kneeR: 20, ...TIGHT } }) },
     // amorti : talons posés, genoux 50, bassin en arrière, garde
     { ts: t1 + 0.16, e: 'o', ...at(2, { tilt: 18, k: { sp: [12, 0, 0], kneeL: 50, kneeR: 50 } }) },
     // réception tenue (2 s dans l'exercice ; 0,8 s ici)

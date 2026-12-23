@@ -70,10 +70,10 @@ export const KICKS = {
   },
 
   tuit: mk({
-    // §2 de la fiche, corrigé le 23/12/2026 (dev/critiques/anatomie.md §1.4) : 1,8 s ; pivot 0,64 s [DL] ; pied décollé 0,55 → impact
+    // §2 de la fiche, corrigé le 23/12/2026 (dev/critiques/anatomie.md §1.4) : 1,82 s ; pivot 0,64 s [DL] ; pied décollé 0,55 → impact
     // 0,90 ([KKI11] 0,27 s) ; retour par le demi-tour inverse [KURZ-dwit] en 0,47 s (est. ; avant : 0,21 s).
     // Épaules en avance sur le bassin pendant tout le coup : haut du tronc 97°, bas 62° [LCK07], soit ≈ 35-40 d'écart.
-    id: 'tuit', name: 'Tuit tchagui', ko: '뒤차기', fr: 'coup de pied arrière', dur: 1.8, strike: 'talon',
+    id: 'tuit', name: 'Tuit tchagui', ko: '뒤차기', fr: 'coup de pied arrière', dur: 1.82, strike: 'talon',
     keys: [
       G({ ts: 0, e: 'l' }),
       // 1. Regard + début du tour : la tête tourne la première, cou −60 à −90 [KURZ-dwit], puis les épaules, puis le bassin ;
@@ -106,10 +106,10 @@ export const KICKS = {
       { ts: 1.07, e: 'l', ek: 'o', pel: [-184, 18, 0], sp: [4, -2, -34], hd: [0, -4, -75], w: 1,
         fL: [FRONT[0], FRONT[1], -180, 8], kneeL: 27, hipR: [88, 4, 8], kneeR: 120, ankR: 10, ...TIGHT },
       // 6. Pied posé dos à la cible : plante d'abord, genou 20 ; bassin −170 ; regard toujours sur la cible
-      { ts: 1.32, e: 'l', pel: [-172, 10, 0], sp: [4, 0, -24], hd: [2, 0, -72], w: 0.6,
+      { ts: 1.34, e: 'l', pel: [-172, 10, 0], sp: [4, 0, -24], hd: [2, 0, -72], w: 0.6,
         fL: [FRONT[0], FRONT[1], -174, 8], fR: [BACK[0], BACK[1], -168, 14, 'new'], kneeL: 22, kneeR: 22, ...TIGHT },
       // 7. Retour en garde par le demi-tour inverse [KURZ-dwit] : le pied droit revient derrière
-      G({ ts: 1.8, e: 'io' }),
+      G({ ts: 1.82, e: 'io' }),
     ],
     phases: [
       { from: 0, to: 1, name: 'Le regard part en premier', cue: 'Les yeux d\'abord, le pied ensuite : tourne la tête vers ton épaule arrière (côté de la jambe qui frappe) avant le reste du corps, et garde la cible par-dessus l\'épaule.', focus: ['tete'] },
