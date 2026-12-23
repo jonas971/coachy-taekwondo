@@ -377,7 +377,7 @@ const CSS = `
 .k3d.k3d-phone{inset:11px;border-radius:38px}
 body.app .k3d.k3d-phone{inset:0;border-radius:0}
 body.app .k3d-hd{padding-top:calc(var(--sat,24px) + 10px)}
-body.app .k3d-opts{margin-bottom:calc(14px + var(--sab,0px))}
+body.app .k3d-film{margin-bottom:calc(14px + var(--sab,0px))}
 .k3d *{box-sizing:border-box}
 .k3d button{font:inherit;color:inherit;cursor:pointer}
 .k3d :focus-visible{outline:3px solid ${C.hong};outline-offset:2px}
@@ -419,7 +419,8 @@ body.app .k3d-opts{margin-bottom:calc(14px + var(--sab,0px))}
 .k3d-seg{display:flex;background:#fff;border:2px solid #D9DCE3;border-radius:12px;overflow:hidden;margin-left:auto}
 .k3d-seg button{border:0;background:none;padding:8px 8px;font-weight:800;font-size:13px;font-variant-numeric:tabular-nums}
 .k3d-seg button.on{background:${C.chung};color:#fff}
-.k3d-opts{display:flex;gap:4px;margin:8px 12px 14px;flex-shrink:0}
+.k3d-opts{display:flex;gap:4px;margin:8px 12px 10px;flex-shrink:0}
+.k3d-film{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 12px 14px;min-height:46px;border:0;border-radius:12px;background:${C.ink};font-weight:800;font-size:15px;flex-shrink:0}.k3d .k3d-film{color:#fff}.k3d-film svg{width:22px;height:22px}.k3d-film[hidden]{display:none}
 .k3d-opts button{border:2px solid #D9DCE3;background:#fff;border-radius:10px;padding:6px 2px;font-weight:800;font-size:12.5px;flex:1 0 auto;white-space:nowrap}
 .k3d-opts button.on{border-color:${C.ink};background:${C.ink};color:#fff}
 .k3d-leg{position:absolute;right:8px;top:8px;z-index:2;margin:0;flex-direction:column;border:0;border-radius:9px;background:rgba(255,255,255,.88);box-shadow:0 1px 3px rgba(22,24,29,.18)}
@@ -486,7 +487,8 @@ export class KickUI {
         <div class="k3d-card"><div class="k3d-num" data-k="num"></div><div class="k3d-cue"><b data-k="pname"></b><span data-k="pcue"></span></div></div></div>
       <div class="k3d-ctl"><button class="k3d-step" data-a="back" aria-label="Image précédente">${ICO.prev}</button><button class="k3d-play" data-a="play" aria-label="Lecture"></button><button class="k3d-step" data-a="fwd" aria-label="Image suivante">${ICO.next}</button>
         <div class="k3d-seg" role="group" aria-label="Vitesse">${[[0.25, '0,25×'], [0.5, '0,5×'], [1, '1×']].map(([v, l]) => `<button data-speed="${v}">${l}</button>`).join('')}</div></div>
-      <div class="k3d-opts"><button data-opt="phases" title="Mode phases : arrêt à la fin de chaque phase">Phases</button><button data-opt="trace">Trace</button><button data-opt="ghosts">Fantômes</button><button data-opt="keys" title="Points clés sur le corps">Repères</button><button data-opt="src" data-k="srcbtn">Sources</button></div>`;
+      <div class="k3d-opts"><button data-opt="phases" title="Mode phases : arrêt à la fin de chaque phase">Phases</button><button data-opt="trace">Trace</button><button data-opt="ghosts">Fantômes</button><button data-opt="keys" title="Points clés sur le corps">Repères</button><button data-opt="src" data-k="srcbtn">Sources</button></div>
+      <button class="k3d-film" data-a="film" hidden><svg viewBox="0 0 24 24"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h9A1.5 1.5 0 0 1 15 7.5v9a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 3 16.5z M15 10.5 21 7v10l-6-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Me filmer et comparer</button>`;
     el.querySelector('[data-k="stage"]').prepend(this.E.renderer.domElement);
     el.addEventListener('click', e => { e.stopPropagation(); this.click(e); });
     for (const ev of ['pointerdown', 'touchstart', 'keydown']) el.addEventListener(ev, e => e.stopPropagation());
@@ -526,6 +528,7 @@ export class KickUI {
     const b = e.target.closest('button'); if (!b) return;
     const st = this.st, d = b.dataset;
     if (d.a === 'close') return this.close();
+    if (d.a === 'film') return this.onFilm && this.onFilm(this.st);
     if (d.a === 'play') return this.toggle();
     if (d.a === 'back') return this.step(-1);
     if (d.a === 'fwd') return this.step(1);
@@ -594,6 +597,7 @@ export class KickUI {
     el.querySelectorAll('[data-leg]').forEach(b => b.classList.toggle('on', b.dataset.leg === st.leg));
     el.querySelectorAll('[data-kick]').forEach(b => b.classList.toggle('on', b.dataset.kick === st.id));
     el.querySelectorAll('[data-opt]').forEach(b => { b.classList.toggle('on', !!st[b.dataset.opt]); b.setAttribute('aria-pressed', !!st[b.dataset.opt]); });
+    el.querySelector('[data-a="film"]').hidden = !this.onFilm || !kick.strike || st.id.startsWith('d_');
     this.q('src').hidden = !st.src;
     const nx = el.querySelector('[data-a="nextphase"]'); nx.hidden = !st.wait || st.src;
     nx.textContent = pi + 1 < kick.phases.length ? 'Phase suivante' : 'Recommencer';

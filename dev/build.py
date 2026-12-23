@@ -6,7 +6,7 @@ Reconstruit le 21/12/2026 depuis la simulation publiée (version 1797425753-4b32
               + démos des coups de pied (dev/3d/kick/, bundlé ici s'il existe)
 - /*FONTS*/  : polices intégrées (dev/fonts/, licence SIL OFL 1.1, textes de licence recopiés dans la page)
 - <!--PANEL--> … <!--/PANEL--> : panneau de test, retiré dans l'appli."""
-import base64, os, re, subprocess, sys
+import base64, os, re, shutil, subprocess, sys
 D = os.path.dirname(os.path.abspath(__file__)); R = os.path.dirname(D)
 os.makedirs(f"{D}/out", exist_ok=True)
 src = open(f"{D}/app.html", encoding="utf-8").read()
@@ -30,6 +30,8 @@ app = re.sub(r"<!--PANEL-->.*?<!--/PANEL-->\n", "", out, flags=re.S)
 open(f"{D}/out/simulation.html", "w", encoding="utf-8").write(sim)
 os.makedirs(f"{R}/app/src/main/assets", exist_ok=True)
 open(f"{R}/app/src/main/assets/index.html", "w", encoding="utf-8").write(app)
+for dst in (f"{R}/app/src/main/assets/pose", f"{D}/out/pose"):   # analyse vidéo (lot Vidéo) : servie par MainActivity.kt dans l'appli, à côté de la page dans la simulation
+    shutil.copytree(f"{D}/pose", dst, dirs_exist_ok=True)
 for k, js in enumerate([m.group(1) for m in re.finditer(r"<script>(.*?)</script>", sim, re.S)]):
     open(f"{D}/out/_s{k}.js", "w", encoding="utf-8").write(js)
     r = subprocess.run(["node", "--check", f"{D}/out/_s{k}.js"], capture_output=True, text=True)

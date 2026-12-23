@@ -19,8 +19,12 @@ import android.provider.Settings
 import android.view.Gravity
 import android.view.ViewGroup
 import android.view.WindowManager
+import android.provider.MediaStore
 import android.webkit.JavascriptInterface
+import android.webkit.ValueCallback
+import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Button
@@ -47,6 +51,14 @@ class MainActivity : ComponentActivity() {
     private var insetTop = 0
     private var insetBottom = 0
 
+    /** Vidéo choisie ou filmée pour « Me filmer » : la page attend la réponse, même en cas d'annulation. */
+    private var fileCallback: ValueCallback<Array<Uri>>? = null
+    private val pickVideo = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
+        val uri = if (r.resultCode == RESULT_OK) r.data?.data else null
+        fileCallback?.onReceiveValue(if (uri != null) arrayOf(uri) else null)
+        fileCallback = null
+    }
+
     private val askNotif = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -72,8 +84,44 @@ class MainActivity : ComponentActivity() {
                 return true
             }
 
+            // analyse vidéo : la page demande ces fichiers à une adresse réservée, on les lit dans l'appli (rien ne sort du téléphone)
+            override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
+                val u = request.url
+                if (u.host != "appassets.androidplatform.net") return null
+                val name = u.lastPathSegment ?: return null
+                val type = when {
+                    name.endsWith(".js") -> "text/javascript"
+                    name.endsWith(".wasm") -> "application/wasm"
+                    else -> "application/octet-stream"
+                }
+                val headers = mapOf("Access-Control-Allow-Origin" to "*")
+                return try {
+                    WebResourceResponse(type, null, 200, "OK", headers, assets.open("pose/$name"))
+                } catch (e: Exception) {
+                    WebResourceResponse("text/plain", "utf-8", 404, "Not Found", headers, null)
+                }
+            }
+
             override fun onPageFinished(view: WebView, url: String) {
                 pushInsets()
+            }
+        }
+        web.webChromeClient = object : WebChromeClient() {
+            override fun onShowFileChooser(view: WebView, callback: ValueCallback<Array<Uri>>, params: FileChooserParams): Boolean {
+                fileCallback?.onReceiveValue(null)
+                fileCallback = callback
+                val pick = Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType("video/*")
+                val film = Intent(MediaStore.ACTION_VIDEO_CAPTURE).putExtra(MediaStore.EXTRA_DURATION_LIMIT, 20)
+                for (i in if (params.isCaptureEnabled) listOf(film, pick) else listOf(pick)) {
+                    try {
+                        pickVideo.launch(i)
+                        return true
+                    } catch (e: Exception) {
+                        // pas d'appli photo : on propose de choisir une vidéo
+                    }
+                }
+                fileCallback = null
+                return false
             }
         }
         setContentView(web)

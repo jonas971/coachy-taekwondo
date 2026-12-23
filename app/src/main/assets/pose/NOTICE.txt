@@ -1,0 +1,2 @@
+MediaPipe Pose (@mediapipe/pose 0.5.1675469404, npm), Google, licence Apache 2.0 (LICENSE.txt).
+Fichiers non modifies : modele "full" et version SIMD seulement.

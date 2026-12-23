@@ -1964,7 +1964,7 @@ function fresh() {
     // lot Ergonomie : séance interrompue (voir keepSession), séances partielles { jour: [étapes faites, étapes prévues] }, bilan proposé après la 1re séance
     resume: null, partial: {}, bilanAsk: false, updLater: null,
     // lot style : club un jour non prévu (jours), et de quoi annuler la dernière validation du club (voir clubDone)
-    clubOnce: [], clubUndo: null,
+    clubOnce: [], clubUndo: null, film: {},
     // lot 2b : coups visés (« Où veux-tu aller ? », 1 à 3 ids de GOALS)
     goals: [...DEFAULT_GOALS],
     body: { age: null }, prog: {}, mlvl: {}, qsets: {}, upg: {}, records: [], xpDays: {}, recapSeen: -1, recapNotif: -1,
@@ -1996,7 +1996,7 @@ P.tkd.leg ??= "?"; P.tkd.floor ??= []; P.tkd.space ??= false; P.tkd.club ??= [];
 if (!Array.isArray(P.tkd.floor)) P.tkd.floor = P.tkd.floor ? [P.tkd.floor] : [];   // lot 2b : un ancien sol simple devient une liste
 { const pr = P.profile; pr.steps ??= 0; pr.chestsOpened ??= 0; pr.items ??= []; pr.equipped ??= []; pr.weekBonus ??= -1; pr.trainDays ??= []; pr.clubDays ??= []; pr.themes ??= ["night"]; pr.theme ??= "night"; pr.prestige ??= 0; P.settings.sound ??= true; P.settings.tips ??= true; P.settings.dumbbells ??= false; P.settings.auto ??= true; P.tipShown ??= -1; }
 // lot Ergonomie : séance à reprendre ; présentation en 6 écrans (une présentation commencée avec les anciens écrans repart du début, pour ne sauter ni l'âge ni le sol)
-P.resume ??= null; P.partial ??= {}; P.bilanAsk ??= false; P.updLater ??= null; P.clubOnce ??= []; P.clubUndo ??= null;
+P.resume ??= null; P.partial ??= {}; P.bilanAsk ??= false; P.updLater ??= null; P.clubOnce ??= []; P.clubUndo ??= null; P.film ??= {};
 if (P.obV !== 2) { if (!P.onboarded) P.obStep = 0; P.obV = 2; }
 const S = {
   upd: { st: "idle" },
@@ -2715,7 +2715,9 @@ const K3D_EXTRA = { 6: [["540", "540 momdolyo tchagui"]] };
 const stepKicks3d = k => { const l = PATH[k].kicks.slice(); for (const [after, n] of K3D_EXTRA[k] || []) l.splice(l.indexOf(after) + 1, 0, n); return l; };
 function openKick3d(kick, list, leg) {
   if (!K3D) return;
-  K3D.open({ kick, list: list || [kick], leg: leg || kickLeg(), sex: avBody(), look: avLook(), onClose: () => { if (S.player) render(); } });
+  K3D.open({ kick, list: list || [kick], leg: leg || kickLeg(), sex: avBody(), look: avLook(), onClose: () => { if (S.player) render(); },
+    // lot Vidéo : seules les mesures sont gardées (10 dernières par coup), jamais la vidéo
+    film: { last: id => (P.film[id] || []).at(-1) || null, save: (id, m) => { P.film[id] = [...(P.film[id] || []), { d: epochDay(S.now), ...m }].slice(-10); save(); } } });
 }
 // la 3D (WebGL) arrive après le premier rendu : on redessine pour faire apparaître les boutons et la vue du lecteur
 if (K3D) K3D.ready.then(() => render());
@@ -3239,7 +3241,7 @@ function profileView() {
     ${row("psound", "Sons et conseils", [s.sound ? "sons" : "", s.tips ? "conseils" : ""].filter(Boolean).join(" + ") || "désactivés", `<div class="card row" style="margin:0 0 8px"><div class="grow"><b>Sons et vibrations</b><div class="small">Fin de séance, chrono, coffres</div></div><button class="switch ${P.settings.sound ? "on" : ""}" data-act="sound" aria-label="Sons"></button></div>
       <div class="card row" style="margin:0"><div class="grow"><b>Conseils les jours de repos</b><div class="small">Marcher, boire, bien dormir…</div></div><button class="switch ${P.settings.tips ? "on" : ""}" data-act="tips" aria-label="Conseils"></button></div>`)}
     <button class="card row lvcard" data-act="updCheck"><span class="grow"><b>Mises à jour</b><span class="small">Version ${esc(appVersion())}, touche pour vérifier</span></span>${ico("refresh")}</button>
-    ${row("plic", "Licences", "polices et 3D", `<p class="small lic">Polices Barlow Condensed (© The Barlow Project Authors) et Nunito (© The Nunito Project Authors), sous licence SIL Open Font License 1.1.<br>Moteur 3D three.js, sous licence MIT. Corps 3D MakeHuman, CC0.</p>`)}
+    ${row("plic", "Licences", "polices et 3D", `<p class="small lic">Polices Barlow Condensed (© The Barlow Project Authors) et Nunito (© The Nunito Project Authors), sous licence SIL Open Font License 1.1.<br>Moteur 3D three.js, sous licence MIT. Corps 3D MakeHuman, CC0.<br>Analyse vidéo MediaPipe Pose (© Google), sous licence Apache 2.0.</p>`)}
     ${row("pmore", "Visite guidée, tout effacer", "", `<button class="cta ghost" style="height:46px;font-size:15px" data-act="replayTour">${ico("play", "fill")}Revoir la visite guidée</button>
       <button class="cta ghost" style="margin-top:10px;height:46px;font-size:15px;color:var(--red)" data-act="resetAll">${ico("refresh")}Recommencer depuis le début</button>`)}</div>
   </div>`;
@@ -4162,7 +4164,7 @@ function doReset() {
   document.getElementById("content").scrollTop = 0; window.scrollTo(0, 0);
 }
 // accès pour les tests automatiques (dev/tests/lot1test.py)
-window.__tkd = { get P() { return P; }, get S() { return S; }, beltOf, PATH, GOALS, EDU, eduRes, techFor, techChecks, has3d, open3dList, stepState, canValidate, jumpsOk, critDone, critLevel, placeFromBilan, floors, Game, planFor, forceDays, buildSchedule, applyProgress, personal, buildSteps, isClub, isHome, epochDay, fromEpochDay, dowE, sideText, hasDemo, EXERCISES, WARMUP, STRETCHES, render, save, STORE,
+window.__tkd = { get P() { return P; }, get S() { return S; }, beltOf, PATH, GOALS, EDU, eduRes, techFor, techChecks, has3d, open3dList, openKick3d, stepState, canValidate, jumpsOk, critDone, critLevel, placeFromBilan, floors, Game, planFor, forceDays, buildSchedule, applyProgress, personal, buildSteps, isClub, isHome, epochDay, fromEpochDay, dowE, sideText, hasDemo, EXERCISES, WARMUP, STRETCHES, render, save, STORE,
   stepKey, resumable, libResults, isTraining, clubUndoable, TIPS, TOUR, CUES, PATH_PROF, ITEMS, message, SEXES, SEX_WHY, skinHex, avLook, avBody, HAIRS, SKIN_STOPS };
 if (!P.log.length) log("Appli ouverte pour la première fois");
 appRefresh(); save(); render(); checkUpdate();
