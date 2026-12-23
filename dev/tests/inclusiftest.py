@@ -256,8 +256,8 @@ async def main():
         await pg.wait_for_timeout(100)
         await tab(0); await pg.click('[data-act="open3d"]'); await pg.wait_for_selector(".k3d"); await pg.evaluate("Kick3D._debug.stop()")
         vs = await pg.evaluate("() => Kick3D._debug.ui().st.sex")
-        col = await pg.evaluate("""() => { const E = Kick3D._debug.engine(), m = E.meshes.f, g = m.geometry, sk = g.userData.paint.skin, c = g.attributes.color.array;
-          let best = 0, bi = 0; for (let i = 0; i < sk.length; i++) if (sk[i] > best && g.userData.paint.hair[i] < 0.01 && g.userData.paint.eye[i] < 0.01) { best = sk[i]; bi = i; } return [c[bi * 3], c[bi * 3 + 1], c[bi * 3 + 2]]; }""")
+        # teinte = uniforme du shader depuis le lot « Apparence 3D » (plus de couleurs de sommets), relue sur le programme réellement dessiné
+        col = await pg.evaluate("""() => { const E = Kick3D._debug.engine(); Kick3D._debug.ui().draw(); const u = E.renderer.properties.get(E.meshes.f.material).uniforms; return u.uSkin.value.toArray(); }""")
         want = await pg.evaluate("""() => { const c = new (Kick3D._debug.engine().camera.position.constructor)(); const h = __tkd.skinHex(0.82); const lin = v => (v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; return [1, 3, 5].map(i => lin(parseInt(h.slice(i, i + 2), 16))); }""")
         ok(vs == "f" and all(abs(a - b) < 0.01 for a, b in zip(col, want)), f"(c) visualiseur des coups : silhouette {vs}, peau {[round(x, 3) for x in col]} = teinte choisie {[round(x, 3) for x in want]}")
         await pg.click(".k3d-x"); await pg.wait_for_timeout(200)

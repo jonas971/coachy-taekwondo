@@ -27,6 +27,8 @@ la jambe du Momdolyo et du 540 momdolyo » ; cinematique-coups.md §2, §4, §7)
 (armé genou plié, extension avant la cible, genou déjà plié à l'impact ET en train de se plier : le fouet, talon vers la
 fesse) ; tolyo, tuit, d_tuit_lent, f_360tolyo, f_540 (armé, impact sans verrouiller, ré-armé ; Tolyo et 360/540 : le genou
 claque, le plus tendu à l'impact puis ré-armé aussitôt ; genou d'élan haut pour le 360 et le 540).
+Ceinture (lot « Apparence 3D ») : pour 5 ceintures du profil, couleur relue sur le nœud à l'écran, dans le visualiseur, la petite
+vue et l'aperçu de l'avatar, et nombre de barrettes ; visualiseur plein écran en mode appli.
 Usage : python3 dev/tests/kicktest.py [id ...]   (après python3 dev/build.py ; avec des id : seulement ces animations)"""
 import asyncio, json, os, sys
 from playwright.async_api import async_playwright
@@ -219,6 +221,39 @@ async def main():
         await (await pg.query_selector(".phone")).screenshot(path=f"{OUT}/_u2.png")
         sheet([f"{OUT}/_u0.png", f"{OUT}/_u1.png", f"{OUT}/_u2.png"],
               ["Tolyo, jambe gauche, mode phases", "Fiche de l'étape 1", "Tuit tchagui depuis la fiche"], f"{OUT}/k3d_ui.png", 3)
+        # ---------- lot « Apparence 3D » : la ceinture du dobok est celle du profil (visualiseur, petite vue, aperçu de l'avatar) ----------
+        await pg.click(".k3d-x"); await pg.click('[data-act="closeStep"]')
+        # pixels du nœud de la ceinture, relus dans le canevas (part de rouge, vert, bleu)
+        KNOT = """() => { const E = Kick3D._debug.engine(), cv = E.renderer.domElement, U = E.mesh.geometry.userData.marks, m = E.mesh, P = m.geometry.attributes.position.array, A = m.geometry.attributes.aPart.array;
+          const Q = Kick3D._debug.skin(m); let bi = -1, bz = -9; for (let i = 0; i < A.length / 3; i++) if (A[i * 3] === 3 && A[i * 3 + 1] === 3 && P[i * 3 + 2] > bz) { bz = P[i * 3 + 2]; bi = i; }
+          const v = E.center.clone().set(Q[bi * 3], Q[bi * 3 + 1], Q[bi * 3 + 2]), [x, y] = E.project(v, cv.width, cv.height);
+          const c = document.createElement('canvas'); c.width = c.height = 5; const g = c.getContext('2d'); g.drawImage(cv, Math.round(x) - 2, Math.round(y) - 2, 5, 5, 0, 0, 5, 5);
+          const d = g.getImageData(0, 0, 5, 5).data, s = [0, 0, 0]; for (let i = 0; i < 100; i++) if (i % 4 < 3) s[i % 4] += d[i] / 25; return s.map(Math.round); }"""
+        hue = {"10k": lambda r, g, b: min(r, g, b) > 120 and max(r, g, b) - min(r, g, b) < 45, "8k": lambda r, g, b: r > b + 60 and g > b + 40,
+               "4k": lambda r, g, b: b > r + 50, "1k": lambda r, g, b: r > g + 60 and r > b + 50, "dan": lambda r, g, b: max(r, g, b) < 75}
+        for bk, good in hue.items():
+            hx = await pg.evaluate("k => { const T = __tkd; T.P.tkd.belt = k; T.save(); T.render(); return T.beltOf(k).slice(3); }", bk)
+            res = {}
+            await pg.click('[data-tab="0"]'); await pg.click(".k3dcard"); await pg.wait_for_selector(".k3d")
+            await pg.evaluate("Kick3D._debug.stop(); Kick3D._debug.set({id:'garde',t:0,view:'face',keys:false,trace:false}); Kick3D._debug.look([0.1,0.1,1],2.4)")
+            res["visualiseur"] = await pg.evaluate(KNOT); cols = await pg.evaluate("Kick3D._debug.colors()"); bars = await pg.evaluate("[Kick3D.beltNow.hex, Kick3D.beltNow.bar, Kick3D.beltNow.bars]")
+            await pg.click(".k3d-x")
+            # petite vue (celle du lecteur) et aperçu « Mon avatar » : mêmes appels que l'appli, dans un emplacement de test
+            for nm, o in [("petite vue", "{kick:'garde',view:'face'}"), ("aperçu avatar", "{kick:'garde',view:'trois',bare:true,zoom:0.34}")]:
+                await pg.evaluate("""o => { let d = document.getElementById('bslot'); if (!d) { d = document.createElement('div'); d.id = 'bslot'; d.style.cssText = 'position:fixed;left:0;top:0;width:320px;height:300px;z-index:99'; document.body.append(d); }
+                  Kick3D.mini(d, o); Kick3D._debug.stop(); Kick3D._debug.mini().setT(0); const E = Kick3D._debug.engine(); E.updateMarkers([], false, false, false); E.render(320, 250); }""", await pg.evaluate("() => (" + o + ")"))
+                res[nm] = await pg.evaluate(KNOT)
+            await pg.evaluate("Kick3D.mini(null); document.getElementById('bslot').remove()")
+            ok(all(good(*c) for c in res.values()) and bars[0] == hx[0] and (cols["uBarN"] or 0) == (hx[2] if len(hx) > 2 else 0),
+               f"ceinture du profil {bk} ({hx[0]}, {cols['uBarN']} barrette(s)) sur le dobok : {res}")
+        await pg.evaluate("__tkd.P.tkd.belt = '4k'; __tkd.save(); __tkd.render()")
+        # mode appli : le visualiseur remplit l'écran, icône de lecture blanche
+        full = await pg.evaluate("""async () => { document.body.classList.add('app'); await Kick3D.open({ kick: 'tuit', noLoop: true, paused: true });
+          const r = document.querySelector('.k3d').getBoundingClientRect(), p = document.querySelector('.phone').getBoundingClientRect(), c = getComputedStyle(document.querySelector('.k3d-play')).color;
+          Kick3D.close(); document.body.classList.remove('app'); return [Math.abs(r.left - p.left) + Math.abs(r.width - p.width) + Math.abs(r.height - p.height), c]; }""")
+        ok(full[0] < 1 and full[1] == "rgb(255, 255, 255)", f"mode appli : visualiseur plein écran (écart {full[0]:.0f} px), icône de lecture {full[1]}")
+        await pg.click('[data-tab="1"]'); await pg.click('[data-step="1"]'); await pg.wait_for_timeout(400)
+        await pg.click('.stsheet [data-act="kick3d"]'); await pg.wait_for_selector(".k3d"); await pg.evaluate("Kick3D._debug.stop()")
         # ---------- lot 3D-3 : figures avancées dans l'appli ----------
         FIG = [k for k in KICKS if k.startswith("f_")]
         await pg.click(".k3d-x")

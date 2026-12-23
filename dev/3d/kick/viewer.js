@@ -24,19 +24,20 @@ class Engine {
     this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
     this.renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
     this.renderer.shadowMap.enabled = true; this.renderer.shadowMap.type = THREE.PCFShadowMap;
+    this.renderer.shadowMap.autoUpdate = false; // l'ombre n'est refaite que si la pose change (pas quand on tourne la caméra)
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping; this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.domElement.style.cssText = 'width:100%;height:100%;display:block;touch-action:none';
     this.camera = new THREE.PerspectiveCamera(30, 1, 0.05, 60);
     this.scene = new THREE.Scene();
     this.world = new THREE.Group(); this.scene.add(this.world);
     this.setupScene();
-    this.mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.62, metalness: 0 });
-    this.ghostMat = new THREE.MeshStandardMaterial({ color: C.chung, transparent: true, opacity: 0.17, depthWrite: false, roughness: 1 });
+    // silhouettes construites à la première utilisation (une seule sert en général)
     this.meshes = {};
+    for (const sx of ['m', 'f']) Object.defineProperty(this.meshes, sx, { configurable: true, enumerable: false, get: () => {
+      const m = buildMesh(B, sx); m.castShadow = true; m.receiveShadow = true; m.visible = false; this.world.add(m);
+      Object.defineProperty(this.meshes, sx, { value: m, enumerable: true }); return m;
+    } });
     this.ghosts = [];
-    for (const sx of ['m', 'f']) {
-      const m = buildMesh(B, sx, this.mat); m.castShadow = true; m.visible = false; this.world.add(m); this.meshes[sx] = m;
-    }
     this.markers = this.makeMarkers();
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
     this.controls.enableDamping = false; this.controls.enablePan = false;
@@ -44,23 +45,33 @@ class Engine {
   }
   setupScene() {
     const s = this.scene;
-    s.add(new THREE.HemisphereLight('#F3F5FA', '#5B6170', 1.35));
-    const key = new THREE.DirectionalLight('#FFF5EA', 2.2);
+    s.add(new THREE.HemisphereLight('#F3F5FA', '#6B7180', 1.6));
+    const key = new THREE.DirectionalLight('#FFF5EA', 2.05);
     key.position.set(-2.6, 4.6, 2.2); key.castShadow = true; key.shadow.mapSize.set(1024, 1024);
     Object.assign(key.shadow.camera, { left: -2.4, right: 2.4, top: 2.4, bottom: -2.4, near: 0.5, far: 12 });
-    key.shadow.radius = 3; key.shadow.bias = -0.0005; key.shadow.normalBias = 0.02;
+    key.shadow.radius = 3; key.shadow.bias = -0.0015; key.shadow.normalBias = 0.045;
     s.add(key); s.add(key.target);
     const rim = new THREE.DirectionalLight('#C9D6FF', 0.9); rim.position.set(2.8, 2.4, -3); s.add(rim);
-    // tatami : carrés de 1 m, ligne de cible en bleu chung
-    const cv = document.createElement('canvas'); cv.width = cv.height = 512;
-    const g = cv.getContext('2d');
-    g.fillStyle = '#DCDFE6'; g.fillRect(0, 0, 512, 512);
-    g.strokeStyle = '#C5C9D2'; g.lineWidth = 6; g.strokeRect(0, 0, 512, 512);
-    const tex = new THREE.CanvasTexture(cv); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(8, 8);
-    tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
-    const floor = new THREE.Mesh(new THREE.PlaneGeometry(8, 8), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.95 }));
-    floor.rotation.x = -Math.PI / 2; floor.position.set(0.5, 0, 0.5); floor.receiveShadow = true; s.add(floor);
-    const line = new THREE.Mesh(new THREE.PlaneGeometry(0.025, 3.2), new THREE.MeshBasicMaterial({ color: C.chung, transparent: true, opacity: 0.55 }));
+    // dojang : tapis octogonal bleu, filet clair, bordure bordeaux ; un mur en fond (faces intérieures seulement : la caméra peut
+    // passer derrière sans être gênée). Deux textures dessinées une fois, sans autre objet.
+    const S = 12, px = 1024, cv = document.createElement('canvas'); cv.width = cv.height = px;
+    const g = cv.getContext('2d'), u = px / S;
+    const oct = r => { g.beginPath(); for (let i = 0; i < 8; i++) { const a = Math.PI / 8 + i * Math.PI / 4; g.lineTo(px / 2 + Math.cos(a) * r * u, px / 2 + Math.sin(a) * r * u); } g.closePath(); g.fill(); };
+    g.fillStyle = '#6A3840'; g.fillRect(0, 0, px, px);
+    g.fillStyle = '#E9E7DF'; oct(3.68); g.fillStyle = '#3F6288'; oct(3.62);
+    g.strokeStyle = 'rgba(12,26,50,.22)'; g.lineWidth = 1.5; g.beginPath();
+    for (let i = 0; i <= S; i++) { g.moveTo(i * u, 0); g.lineTo(i * u, px); g.moveTo(0, i * u); g.lineTo(px, i * u); } g.stroke();
+    const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(S, S), new THREE.MeshLambertMaterial({ map: tex }));
+    floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0, 0.3); floor.receiveShadow = true; s.add(floor);
+    const wc = document.createElement('canvas'); wc.width = 4; wc.height = 256; const w = wc.getContext('2d');
+    const gr = w.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, '#C9D0DA'); gr.addColorStop(1, '#A3AFBF'); w.fillStyle = gr; w.fillRect(0, 0, 4, 256);
+    w.fillStyle = '#7F8DA0'; w.fillRect(0, 184, 4, 72); w.fillStyle = '#E4E3DD'; w.fillRect(0, 181, 4, 3); w.fillStyle = '#4B586B'; w.fillRect(0, 248, 4, 8);
+    const wt = new THREE.CanvasTexture(wc); wt.colorSpace = THREE.SRGBColorSpace;
+    const wm = new THREE.MeshBasicMaterial({ map: wt, side: THREE.BackSide, toneMapped: false });
+    const wall = new THREE.Mesh(new THREE.CylinderGeometry(S / 2 * Math.SQRT2, S / 2 * Math.SQRT2, 4, 4, 1, true), wm);
+    wall.rotation.y = Math.PI / 4; wall.position.set(0, 2, 0.3); s.add(wall);
+    const line = new THREE.Mesh(new THREE.PlaneGeometry(0.025, 3.2), new THREE.MeshBasicMaterial({ color: '#FFFFFF', transparent: true, opacity: 0.6 }));
     line.rotation.x = -Math.PI / 2; line.position.set(0, 0.002, 0.7); s.add(line);
     this.floor = floor;
     // raquette de frappe (pao) à l'endroit de l'impact
@@ -82,7 +93,6 @@ class Engine {
     const grp = new THREE.Group(); this.world.add(grp);
     const mk = (geo, color, op = 0.9) => { const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color, transparent: true, opacity: op, depthTest: false })); m.renderOrder = 5; grp.add(m); return m; };
     const M = {
-      head: mk(new THREE.TorusGeometry(0.15, 0.012, 8, 48), C.chung),
       gaze: mk(new THREE.ConeGeometry(0.035, 0.13, 16), C.chung),
       support: mk(new THREE.RingGeometry(0.08, 0.115, 40), C.volt, 0.95),
       knee: mk(new THREE.SphereGeometry(0.045, 20, 14), C.hong, 0.85),
@@ -99,15 +109,15 @@ class Engine {
   setKick(id, sex, leg) {
     this.id = id; this.sex = sex; this.leg = leg;
     this.R = this.rig(sex); this.tl = this.timeline(id, sex);
-    for (const sx in this.meshes) this.meshes[sx].visible = sx === sex;
     this.mesh = this.meshes[sex];
+    for (const sx in this.meshes) this.meshes[sx].visible = sx === sex;
     this.world.scale.x = leg === 'L' ? -1 : 1;
     this.buildGhosts(); this.buildTrace(); this.frameCamera();
   }
   pose(t) {
     const { F, out } = frameAt(this.tl, t);
     applyToSkeleton(this.R, out, this.mesh.skeleton, F.fist ?? 1);
-    this.cur = { t, F, out };
+    this.cur = { t, F, out }; this.renderer.shadowMap.needsUpdate = true;
     return this.cur;
   }
   strikePoint(J) {
@@ -120,7 +130,7 @@ class Engine {
     const kick = KICKS[this.id];
     for (const ki of kick.ghosts || []) {
       const bones = this.mesh.skeleton.bones.map(b => { const o = new THREE.Bone(); o.name = b.name; return o; });
-      const g = new THREE.SkinnedMesh(this.mesh.geometry, this.ghostMat);
+      const g = new THREE.SkinnedMesh(this.mesh.geometry, this.mesh.userData.ghostMat);
       g.bindMode = THREE.DetachedBindMode; g.bind(new THREE.Skeleton(bones, this.mesh.skeleton.boneInverses), new THREE.Matrix4());
       g.frustumCulled = false; g.renderOrder = 2;
       const { out } = frameAt(this.tl, this.tl.T[ki]);
@@ -190,8 +200,7 @@ class Engine {
     const labels = [];
     const sup = KICKS[this.id].focusSide?.appui || [SUPPORT];
     if (focus.includes('tete')) {
-      M.head.visible = M.gaze.visible = true;
-      M.head.position.copy(J.head); M.head.quaternion.setFromUnitVectors(V(0, 0, 1), V(0, 1, 0));
+      M.gaze.visible = true; // la flèche du regard suffit (l'anneau autour de la tête ressemblait à un chapeau)
       const g = J.gaze.clone().setY(0).normalize();
       M.gaze.position.copy(J.head).addScaledVector(g, 0.24);
       M.gaze.quaternion.setFromUnitVectors(V(0, 1, 0), g);
@@ -360,6 +369,9 @@ const ICO = {
 const CSS = `
 .k3d{position:absolute;inset:0;z-index:40;display:flex;flex-direction:column;background:${C.chalk};font-family:var(--body,"Nunito",system-ui,sans-serif);color:${C.ink};border-radius:inherit;overflow:hidden}
 .k3d.k3d-phone{inset:11px;border-radius:38px}
+body.app .k3d.k3d-phone{inset:0;border-radius:0}
+body.app .k3d-hd{padding-top:calc(var(--sat,24px) + 10px)}
+body.app .k3d-opts{margin-bottom:calc(14px + var(--sab,0px))}
 .k3d *{box-sizing:border-box}
 .k3d button{font:inherit;color:inherit;cursor:pointer}
 .k3d :focus-visible{outline:3px solid ${C.hong};outline-offset:2px}
@@ -374,7 +386,7 @@ const CSS = `
 .k3d-tabs{display:flex;gap:6px;padding:10px 12px 0;flex-shrink:0;overflow-x:auto}
 .k3d-tabs button{border:2px solid #D9DCE3;background:#fff;border-radius:999px;padding:5px 9px;font-weight:800;font-size:12.5px;white-space:nowrap}
 .k3d-tabs button.on{background:${C.ink};border-color:${C.ink};color:#fff}
-.k3d-stage{position:relative;flex:1;min-height:220px;margin:10px 12px 0;border-radius:18px;overflow:hidden;background:linear-gradient(180deg,#F7F8FA 0%,#E4E7EC 100%)}
+.k3d-stage{position:relative;flex:1;min-height:220px;margin:10px 12px 0;border-radius:18px;overflow:hidden;background:#C9D0DA}
 .k3d-views{position:absolute;left:8px;top:8px;display:flex;gap:4px;z-index:2}
 .k3d-views button{border:0;background:rgba(255,255,255,.88);border-radius:9px;padding:5px 8px;font-weight:800;font-size:12px;box-shadow:0 1px 3px rgba(22,24,29,.18)}
 .k3d-views button.on{background:${C.chung};color:#fff}
@@ -393,6 +405,7 @@ const CSS = `
 .k3d-cue b{display:block;font-size:15.5px;line-height:1.2}
 .k3d-cue span{display:block;font-size:13.5px;line-height:1.35;color:#3A3E48;margin-top:2px}
 .k3d-ctl{display:flex;align-items:center;gap:8px;margin:8px 12px 0;flex-shrink:0}
+.k3d .k3d-play,.k3d .k3d-x{color:#fff}
 .k3d-play{width:52px;height:52px;border-radius:50%;border:0;background:${C.hong};color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(200,16,46,.35)}
 .k3d-play svg{width:24px;height:24px}
 .k3d-step{width:40px;height:40px;border-radius:12px;border:2px solid #D9DCE3;background:#fff;display:flex;align-items:center;justify-content:center}
@@ -413,7 +426,7 @@ const CSS = `
 .k3d-src b{color:${C.ink}}
 @media (prefers-reduced-motion: reduce){.k3d *{transition:none!important}}
 .k3m{position:relative;width:100%;height:100%;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;background:${C.ink}}
-.k3m-st{position:relative;flex:1;min-height:0;background:linear-gradient(180deg,#F7F8FA 0%,#E4E7EC 100%)}
+.k3m-st{position:relative;flex:1;min-height:0;background:#C9D0DA}
 .k3m-st canvas{position:absolute;inset:0}
 .k3m-cue{flex-shrink:0;color:#fff;padding:6px 10px 7px;font-size:12.5px;line-height:1.3;font-weight:700;text-align:left;min-height:48px}
 .k3m-cue b{color:#E0B13A;margin-right:5px}
@@ -443,7 +456,7 @@ export class KickUI {
       id, list: opts.list || [id], sex: opts.sex === 'f' ? 'f' : 'm', leg: opts.leg === 'L' ? 'L' : 'R',
       t: 0, playing: !opts.paused, speed: opts.speed || 0.5, phases: !!opts.phases, trace: true, ghosts: false, keys: true, view: opts.view || 'cote', wait: false,
     };
-    this.build(); this.load();
+    this.uiKey = this.lbKey = ''; this.build(); this.load();
     try { el.querySelector('.k3d-x').focus({ preventScroll: true }); } catch (e) {}
     this.last = performance.now();
     if (!opts.noLoop) this.start();
@@ -492,6 +505,7 @@ export class KickUI {
     this.q('sub').textContent = `${kick.fr[0].toUpperCase() + kick.fr.slice(1)}, ${subSide(kick, st.leg)}`;
     const T = E.tl.T, dur = E.tl.dur;
     this.q('segs').innerHTML = kick.phases.map(p => `<i style="flex:${T[p.to] - T[p.from]}" class="${/frappe/i.test(p.name) ? 'hit' : ''}" title="${p.name}"></i>`).join('');
+    this.uiKey = '';
     E.view(st.view || 'cote', this.aspect());
     this.draw();
   }
@@ -523,7 +537,7 @@ export class KickUI {
   }
   step(dir) { const st = this.st; st.playing = false; st.wait = false; st.t = Math.max(0, Math.min(this.E.tl.dur, st.t + dir / 60)); this.draw(); }
   tick(now) {
-    const st = this.st, dt = Math.min(0.05, (now - this.last) / 1000); this.last = now;
+    const st = this.st, dt = Math.max(0, Math.min(0.05, (now - this.last) / 1000)); this.last = now;
     if (st.playing && !st.wait) {
       const T = this.E.tl.T, kick = KICKS[st.id], dur = this.E.tl.dur;
       const p0 = this.phaseAt(st.t);
@@ -548,10 +562,14 @@ export class KickUI {
     const labels = E.updateMarkers(ph.focus || [], st.keys, st.trace, st.ghosts, ph.knee || KICK_SIDE);
     const stage = this.q('stage'), w = stage.clientWidth || 340, h = stage.clientHeight || 300;
     E.render(w, h);
-    this.q('labels').innerHTML = labels.map(([k, p, txt]) => { const [x, y, ok] = E.project(p, w, h); return ok && x > 30 && x < w - 30 && y > 58 && y < h ? `<span class="k3d-lbl ${k}" style="left:${x.toFixed(0)}px;top:${y.toFixed(0)}px">${txt}</span>` : ''; }).join('');
+    const lb = labels.map(([k, p, txt]) => { const [x, y, ok] = E.project(p, w, h); return ok && x > 30 && x < w - 30 && y > 58 && y < h ? `<span class="k3d-lbl ${k}" style="left:${x.toFixed(0)}px;top:${y.toFixed(0)}px">${txt}</span>` : ''; }).join('');
+    if (lb !== this.lbKey) { this.lbKey = lb; this.q('labels').innerHTML = lb; }
     if (camOnly) return;
     this.q('range').value = Math.round(st.t / dur * 1000);
     this.q('head').style.left = (st.t / dur * 100).toFixed(2) + '%';
+    // le reste du panneau ne change qu'avec la phase ou un réglage : pas de travail à chaque image
+    const key = [st.id, pi, st.playing && !st.wait, st.wait, st.speed, st.view, st.leg, st.phases, st.trace, st.ghosts, st.keys, st.src].join('|');
+    if (key === this.uiKey) return; this.uiKey = key;
     [...this.q('segs').children].forEach((s, i) => s.classList.toggle('on', i === pi && !s.classList.contains('hit')));
     this.q('num').innerHTML = `${pi + 1}<small>/${kick.phases.length}</small>`;
     this.q('pname').textContent = ph.name; this.q('pcue').textContent = ph.cue;
@@ -594,7 +612,7 @@ export class MiniView {
   stop() { this.running = false; cancelAnimationFrame(this.raf); }
   tick(now) {
     if (!this.el || !this.el.isConnected || (this.ui && this.ui.el)) { this.stop(); return; }
-    const dt = Math.min(0.05, (now - this.last) / 1000); this.last = now;
+    const dt = Math.max(0, Math.min(0.05, (now - this.last) / 1000)); this.last = now;
     const dur = this.E.tl ? this.E.tl.dur : 1;
     if (this.hold > 0) { this.hold -= dt; if (this.hold <= 0) this.t = 0; }
     else { this.t += dt * this.o.speed; if (this.t >= dur) { this.t = dur; this.hold = KICKS[this.o.id].loop ? 0 : 1.0; if (KICKS[this.o.id].loop) this.t = 0; } }

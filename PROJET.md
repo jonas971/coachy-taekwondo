@@ -458,3 +458,15 @@ Jonas : visuel plus agréable, coups plus variés et mouvements plus détaillés
 3. 3D des 37 exercices sans démo.
 4. Coups manquants en 3D : Ap, Bandal, Yop, Mireu, An, Bakat, Nelyo, Furyeu, puis Tuyo ap / tolyo / yop / tuit / momdolyo et 360 crescent.
 5. Corrections visuelles et ergonomiques, puis vérificateur.
+
+### Apparence 3D (demande de Jonas, 23/12/2026 : « je veux que le visuel de l'application soit plus agréable ») — fait
+D'après `dev/critiques/visuel.md` (F2, F3, F4, F5, F8, M3, M4, M6, une partie de M5). Aucune donnée de mouvement touchée. Planche avant/après : `dev/out/shots/apparence3d_avant_apres.png` (non suivie par git ; le fond noir du « avant » vient de la capture sans fond).
+1. **Dobok en volume** (`dev/3d/kick/dobok.js`) : deux coques (pantalon, veste) tirées du maillage MakeHuman, lissées puis écartées du corps, manches et bas ouverts et évasés. La peau cachée est retirée. Poids regroupés par segment rigide puis lissés ; le bas suit le tibia et non le pied, la taille suit le bassin et non la cuisse. Le tout dans une seule géométrie skinnée.
+2. **Col en V** à bande (gris ; noir pour les dan), encolure, poignets, chevilles et ourlet découpés au pixel dans le shader. La veste croisée peinte est remplacée par une veste à col en V fermé. Yeux avec blanc, iris et pupille ; ligne de cheveux lissée.
+3. **Ceinture** : tour de taille, nœud, deux pans qui suivent le tissu, barrettes du profil. Bug corrigé : `beltOf` est exposé dans `window.__tkd` et relu à chaque ouverture (visualiseur, petite vue, aperçu de l'avatar).
+4. **Dojang** : tapis octogonal bleu, filet clair, bordure bordeaux, mur ; ligne de cible blanche. L'anneau bleu autour de la tête est retiré, la flèche du regard reste.
+5. **Plein écran** en mode appli, icône de lecture blanche.
+6. **Coût** (atelier, rendu logiciel sans carte graphique, machine partagée : mesures bruitées ; jamais mesuré sur un téléphone) : préparation d'une silhouette 0,2 à 0,45 s machine calme, à la première ouverture seulement (une silhouette au lieu de deux) ; première ouverture ≈ 0,4 -> 0,8 s ; image complète ≈ 41 -> 64 ms (meilleurs temps) ; part JavaScript d'une image ≈ 1,2 -> 0,7 ms (le panneau n'est réécrit que s'il change, l'ombre n'est refaite que si la pose change). 13 524 -> 15 284 sommets. Couleurs = uniformes : changer de ceinture ou de teinte ne recalcule aucun sommet.
+Corrigé en passant : au premier affichage lent, le temps d'une image pouvait être négatif et la lecture partait en arrière.
+Tests : `kicktest.py` relit la couleur de la ceinture sur le nœud à l'écran pour 5 ceintures, dans les 3 vues, et contrôle le plein écran ; `inclusiftest.py` lit la teinte de peau dans l'uniforme du shader (plus de couleurs de sommets).
+Limites : pas de simulation de tissu (ni plis, ni inertie ; tête en bas, les pans restent plaqués) ; genou très haut (armé du Tuit), l'ourlet s'écarte de la cuisse et un bout de pan peut dépasser ; ligne de cheveux encore un peu ondulée ; teinte la plus foncée peu lisible dans l'ombre ; les exercices de `legacy_d3.js` gardent l'ancien mannequin ; fluidité à vérifier sur un vrai téléphone.
