@@ -82,12 +82,12 @@ export const KICKS = {
       // 4b. Mi-extension (0,585) : clé intermédiaire pour que le talon file en ligne droite vers la cible (pas d'arc vers le bas)
       { t: 0.585, e: 'i', pel: [-182, 40, 0], sp: [2, 0, -20], hd: [-24, 0, -80], w: 1,
         fL: [FRONT[0], FRONT[1], -180, 8], kneeL: 30, hipR: [24, 3, 9], kneeR: 90, ankR: 12, ...TIGHT },
-      // 4. Impact (0,62) : genou ~28 [LC08] (on montre presque tendu : 10) ; hanche −10 à −20 ; abd 10-20 ; rot +10 ; cheville +15 ;
+      // 4. Impact (0,62) : genou ~28 [LC08] (on montre presque tendu sans verrouiller : 12 ; avant 6, corrections du 23/12/2026) ; hanche −10 à −20 ; abd 10-20 ; rot +10 ; cheville +15 ;
       //    pitch +35 à +50 (est. d'après l'inclinaison 55° [LCK07]) ; épaules en avance sur le bassin [LCK07]
       // (écart : abd 4 au lieu de 10-20 et bassin −184, pour que le talon file sur la ligne de la cible ; hanche −28, bascule 58
       //  pour un talon à hauteur de ventre, ≈ 1 m)
       { t: 0.62, e: 'l', pel: [-184, 58, 0], sp: [-2, 0, -22], hd: [-40, 0, -80], w: 1,
-        fL: [FRONT[0], FRONT[1], -180, 8], kneeL: 30, hipR: [-28, 4, 10], kneeR: 6, ankR: 15,
+        fL: [FRONT[0], FRONT[1], -180, 8], kneeL: 30, hipR: [-28, 4, 10], kneeR: 12, ankR: 15,
         shL: [70, 10, 30], elL: 118, shR: [10, 12, 10], elR: 120 },
       // 5. Ré-armé (0,72) : hanche 80, genou 120 (talon vers la fesse) [KURZ-dwit]
       { t: 0.72, e: 'o', pel: [-180, 16, 0], sp: [6, 0, -16], hd: [-4, 0, -78], w: 1,
@@ -128,14 +128,18 @@ export const KICKS = {
       //    cheville −50 à −70 (est.) ; appui +135 à +180 [KURZ-dol, NBT, TKT] ; bassin +50 à +70 (rotation 122 [GS17]) ;
       //    inclinaison loin de la cible 15-25 à hauteur du corps [JP20] (côté gauche : side +) ; bras droit le long du flanc,
       //    gauche devant le visage [KURZ-dol].
-      //    Écart assumé : bassin +78 et appui +122. Avec bassin +62 et appui +140, la hanche d'appui tournerait de 78° en rotation
-      //    externe (au-delà des ~45-55° possibles) ; la flexion de hanche descend à 30 pour garder la cuisse vers la cible.
-      { t: 0.38, e: 'i', pel: [78, -4, 28], sp: [0, 0, 6], hd: [10, -10, -40], w: 1,
-        fL: [FRONT[0], FRONT[1], 122, 8], kneeL: 20, hipR: [30, 55, 15], kneeR: 14, ankR: -60,
+      //    Bassin +82 et appui +145 (corrections du 23/12/2026 ; avant : +78 et +122, talon d'appui à 58° de la cible) :
+      //    mesuré sur le squelette, rotation externe de la hanche d'appui 41° (limite 55) et torsion de la cheville 22° (avant
+      //    29°) ; plus loin (+160), la hanche passerait 55-70°. Talon d'appui à 35° de la cible, dans la fourchette 135-180 des
+      //    sources. La flexion de hanche descend à 30 pour garder la cuisse vers la cible.
+      //    Genou 18 (avant 14, sous la fourchette 15-30) : le genou « claque » (extension la plus grande à l'impact, puis
+      //    ré-armé tout de suite), sans verrouiller.
+      { t: 0.38, e: 'i', pel: [82, -4, 28], sp: [0, 0, 6], hd: [10, -10, -40], w: 1,
+        fL: [FRONT[0], FRONT[1], 145, 8], kneeL: 20, hipR: [30, 55, 15], kneeR: 18, ankR: -60,
         shL: [72, 18, 35], elL: 112, shR: [-18, 16, 0], elR: 24 },
-      // 4. Ré-armé (0,50) : genou 90-100, hanche 70, abd 40 : retour à l'armé genou haut [KURZ-dol, TKT] ; appui gardé ; bassin +62
-      { t: 0.5, e: 'o', pel: [66, 0, 26], sp: [2, -2, 6], hd: [8, 0, -34], w: 1,
-        fL: [FRONT[0], FRONT[1], 114, 10], kneeL: 22, hipR: [70, 55, 42], kneeR: 98, ankR: -40,
+      // 4. Ré-armé (0,50) : genou 90-100, hanche 70, abd 40 : retour à l'armé genou haut [KURZ-dol, TKT] ; appui gardé ; bassin +70
+      { t: 0.5, e: 'o', pel: [70, 0, 26], sp: [2, -2, 6], hd: [8, 0, -34], w: 1,
+        fL: [FRONT[0], FRONT[1], 137, 10], kneeL: 22, hipR: [70, 55, 42], kneeR: 98, ankR: -40,
         shL: [68, 16, 30], elL: 112, shR: [24, 14, 10], elR: 100 },
       // 5. Pied posé derrière, même garde (0,75) : appui revient vers −20 (est.) ; bassin −40
       G({ t: 0.75, e: 'io', pel: [-48, 4, 0], hd: [8, 0, 42], w: 0.65, fL: [FRONT[0], FRONT[1], -26, 4],

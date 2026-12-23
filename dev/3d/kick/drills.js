@@ -11,14 +11,6 @@ const TIGHT = { shL: [48, 12, 35], elL: 122, shR: [44, 10, 35], elR: 128 };
 // bras lancés vers l'arrière (flexion d'impulsion) puis vers le haut (décollage) [Enkamp, cité au parcours, étape 2]
 const ARMS_BACK = { shL: [-38, 14, 0], elL: 24, shR: [-38, 14, 0], elR: 24 };
 const ARMS_UP = { shL: [140, 16, 0], elL: 34, shR: [140, 16, 0], elR: 34 };
-// pieds parallèles, écartés de la largeur des épaules (≈ 0,32 m entre les plantes, est.), face à la cible, garde haute
-const PW = 0.16;
-const PAR = {
-  pel: [0, 4, 0], sp: [4, 0, 0], hd: [6, 0, 0], w: 0.5,
-  fL: [PW, 0.02, 0, 0], fR: [-PW, 0.02, 0, 0], kneeL: 14, kneeR: 14,
-  shL: [50, 16, 25], elL: 112, shR: [50, 16, 25], elR: 112,
-};
-const P_ = (o = {}) => ({ ...PAR, ...o });
 // ts (secondes) -> t (0..1)
 function mk(d) {
   const dur = d.dur;
@@ -125,9 +117,9 @@ export const DRILLS = {
       { ts: 1.5, e: 'io', ...ARME_TUIT },
       { ts: 2.1, e: 'l', ...ARME_TUIT, kneeL: 27 },
       { ts: 2.55, e: 'io', pel: [-182, 52, 0], sp: [0, 0, -18], hd: [-22, 0, -78], w: 1, fL: [FRONT[0], FRONT[1], -180, 8], kneeL: 28,
-        hipR: [-24, 4, 10], kneeR: 8, ankR: 14, shL: [66, 10, 30], elL: 118, shR: [16, 12, 10], elR: 120 },
+        hipR: [-24, 4, 10], kneeR: 12, ankR: 14, shL: [66, 10, 30], elL: 118, shR: [16, 12, 10], elR: 120 },
       { ts: 3.15, e: 'l', pel: [-182, 52, 0], sp: [0, 0, -18], hd: [-22, 0, -78], w: 1, fL: [FRONT[0], FRONT[1], -180, 8], kneeL: 29,
-        hipR: [-24, 4, 10], kneeR: 8, ankR: 14, shL: [66, 10, 30], elL: 118, shR: [16, 12, 10], elR: 120 },
+        hipR: [-24, 4, 10], kneeR: 12, ankR: 14, shL: [66, 10, 30], elL: 118, shR: [16, 12, 10], elR: 120 },
       { ts: 3.5, e: 'io', ...ARME_TUIT },
       { ts: 3.85, e: 'io', ...BACKTURN, fR: [BACK[0], BACK[1], -165, 10, 'new'], kneeR: 20 },
       { ts: 4.2, e: 'io', ...G() },
@@ -255,67 +247,81 @@ export const DRILLS = {
 };
 
 // Saut sur place avec demi-tour ou tour complet, sans frappe (parcours étape 2 : « sauts tournés 90° -> 360° », Chou & Link ;
-// réception tenue 2 s, genoux fléchis [Enkamp]). Départ pieds parallèles face à la cible ; rotation vers la droite.
+// réception tenue 2 s, genoux fléchis [Enkamp]). Rotation vers la droite (vers la jambe arrière, comme le Tuit et le Momdolyo).
+// Départ en GARDE DE COMBAT (corrections du 23/12/2026 ; avant : pieds parallèles face à la cible) : on saute depuis la garde
+// et on retombe en garde. 360 : même garde, mêmes places. 180 : la garde tourne d'un demi-tour autour de l'aplomb du bassin
+// (le pied avant se pose à la place du pied arrière et inversement) : dos au point de départ, au même endroit.
 // Vol : 180° = 0,34 s (+0,14 m), 360° = 0,44 s (+0,24 m) par h = g·t²/8 (fiche §0 ; ordre de grandeur des sautés, §7 et §9).
+const GA = GUARD.pel[0];                                        // lacet du bassin en garde (−60)
+// centre du demi-tour : aplomb du bassin en garde (mesuré sur le squelette : x 0,057, z −0,080 ; le bassin n'est pas au
+// milieu des pieds) : le bassin retombe au même endroit (saut « sur place »)
+const MID = [0.057, -0.080];
+// garde tournée de −deg (vers la droite) : 360 -> mêmes places ; 180 -> pieds échangés autour du milieu
+function guardTurned(deg, heel = null) {
+  const half = deg % 360 !== 0, o = -deg;
+  const pl = (P, yaw, h) => [half ? 2 * MID[0] - P[0] : P[0], half ? 2 * MID[1] - P[1] : P[1], yaw + o, heel ?? h];
+  return { pel: [GA + o, GUARD.pel[1], 0], fL: pl(FRONT, GUARD.fL[2], GUARD.fL[3]), fR: pl(BACK, GUARD.fR[2], GUARD.fR[3]) };
+}
+// angles des jambes en garde (mesurés sur le squelette, convention de la fiche) : pour que les jambes soient déjà
+// écartées en garde avant de toucher le sol
+const LEGS_G = (dk = 0) => ({ hipL: [19, 15, -34], kneeL: 20 + dk, hipR: [11, 14, -15], kneeR: 29 + dk });
 function spinJump(id, deg, name, extra) {
   const fly = deg >= 360 ? 0.44 : 0.34, t0 = 0.62, t1 = t0 + fly;
   const pre = -22;                                       // rotation déjà lancée au sol, sur les plantes (est.)
-  const yawAt = f => pre + (-deg - pre) * f;             // lacet du bassin en l'air
-  const land = deg % 360 === 0 ? 1 : -1;                 // 360 : mêmes places ; 180 : pieds échangés
-  // 180 : le bassin est ≈ 11 cm devant le milieu des pieds ; après le demi-tour, les pieds se posent 22 cm en arrière (vers −Z)
-  // pour que le corps retombe au même endroit (saut « sur place », déplacement du bassin < 15 cm)
-  const fx = PW * land, o = -deg, fz = 0.02 * land + (deg % 360 ? -0.22 : 0);
-  const air = (f, o2) => ({ air: true, pel: [yawAt(f), 4, 0], sp: [2, 0, -6], hd: [4, 0, -26], ...TIGHT, ...o2 });
+  const yawAt = f => GA + pre + (-deg - pre) * f;        // lacet du bassin en l'air
+  const L = guardTurned(deg), o = GA - deg;
+  const at = (heel, o2) => ({ ...G(), pel: [o, o2.tilt ?? 4, 0], fL: [L.fL[0], L.fL[1], L.fL[2], heel, ...(o2.nw ? ['new'] : [])],
+    fR: [L.fR[0], L.fR[1], L.fR[2], heel + 8, ...(o2.nw ? ['new'] : [])], ...o2.k });
+  const air = (f, o2) => ({ air: true, pel: [yawAt(f), 4, 0], sp: [2, 0, -6], hd: [4, 0, 30], ...TIGHT, ...o2 });
   const keys = [
-    { ts: 0, e: 'l', ...P_() },
-    // flexion d'impulsion : genoux 55 (quart de squat, est.), bras vers l'arrière, la tête regarde déjà vers la droite
-    { ts: 0.4, e: 'io', ...P_({ kneeL: 56, kneeR: 56, pel: [0, 22, 0], sp: [14, 0, 0], hd: [2, 0, -24], ...ARMS_BACK }) },
-    // décollage : jambes tendues, sur les plantes ; bras lancés vers le haut ; le bassin a commencé à tourner
-    { ts: t0, e: 'i', ...P_({ pel: [pre, 2, 0], sp: [0, 0, -6], hd: [4, 0, -34], kneeL: 10, kneeR: 10,
-      fL: [PW, 0.02, -14, 28], fR: [-PW, 0.02, -14, 28], ...ARMS_UP }) },
-    // en l'air : bras serrés pour tourner [van Roon] ; jambes un peu groupées puis tendues vers le sol, pointes basses
-    air(0.3, { ts: t0 + fly * 0.3, kneeL: 30, kneeR: 30, hipL: [30, 4, 0], hipR: [30, 4, 0], ankL: -20, ankR: -20 }),
-    air(0.66, { ts: t0 + fly * 0.66, kneeL: 24, kneeR: 24, hipL: [20, 4, 0], hipR: [20, 4, 0], ankL: -24, ankR: -24 }),
-    // contact : plantes d'abord (talons levés 24°), genoux 20
-    { ts: t1, e: 'l', ...P_({ pel: [o, 6, 0], sp: [4, 0, -4], hd: [6, 0, -4], kneeL: 24, kneeR: 24, ...TIGHT,
-      fL: [fx, fz, o, 24, 'new'], fR: [-fx, fz, o, 24, 'new'] }) },
-    // amorti : talons posés, genoux 50 dans l'axe des pieds, bassin en arrière, garde
-    { ts: t1 + 0.16, e: 'o', ...P_({ pel: [o, 18, 0], sp: [12, 0, 0], hd: [4, 0, 0], kneeL: 50, kneeR: 50,
-      fL: [fx, fz, o, 0], fR: [-fx, fz, o, 0] }) },
+    { ts: 0, e: 'l', ...G() },
+    // flexion d'impulsion en garde : genoux 50 (est.), bras vers l'arrière, la tête tourne déjà vers l'épaule arrière
+    { ts: 0.4, e: 'io', ...G({ kneeL: 50, kneeR: 50, pel: [GA, 20, 0], sp: [14, 0, 0], hd: [2, 0, 20], ...ARMS_BACK }) },
+    // décollage : jambes tendues, sur les plantes ; bras lancés vers le haut ; le bassin et les pieds ont commencé à tourner
+    { ts: t0, e: 'i', ...G({ pel: [GA + pre, 2, 0], sp: [0, 0, -6], hd: [4, 0, 14], kneeL: 10, kneeR: 10,
+      fL: [FRONT[0], FRONT[1], GUARD.fL[2] - 14, 28], fR: [BACK[0], BACK[1], GUARD.fR[2] - 14, 30], ...ARMS_UP }) },
+    // en l'air : bras serrés pour tourner [van Roon] ; jambes un peu groupées, puis déjà en garde avant de toucher le sol
+    air(0.3, { ts: t0 + fly * 0.3, kneeL: 34, kneeR: 34, hipL: [30, 10, -10], hipR: [22, 10, -6], ankL: -20, ankR: -20 }),
+    air(0.66, { ts: t0 + fly * 0.66, ...LEGS_G(6), ankL: -24, ankR: -24 }),
+    // contact : plantes d'abord (talons levés), genoux 24, en garde
+    { ts: t1, e: 'l', ...at(24, { nw: true, k: { sp: [4, 0, -2], kneeL: 24, kneeR: 24, ...TIGHT } }) },
+    // amorti : talons posés, genoux 50, bassin en arrière, garde
+    { ts: t1 + 0.16, e: 'o', ...at(2, { tilt: 18, k: { sp: [12, 0, 0], kneeL: 50, kneeR: 50 } }) },
     // réception tenue (2 s dans l'exercice ; 0,8 s ici)
-    { ts: t1 + 0.96, e: 'l', ...P_({ pel: [o, 16, 0], sp: [10, 0, 0], hd: [6, 0, 0], kneeL: 46, kneeR: 46,
-      fL: [fx, fz, o, 0], fR: [-fx, fz, o, 0] }) },
-    { ts: t1 + 1.4, e: 'io', ...P_({ pel: [o, 4, 0], kneeL: 14, kneeR: 14, fL: [fx, fz, o, 0], fR: [-fx, fz, o, 0] }) },
+    { ts: t1 + 0.96, e: 'l', ...at(2, { tilt: 16, k: { sp: [10, 0, 0], kneeL: 46, kneeR: 46 } }) },
+    { ts: t1 + 1.4, e: 'io', ...at(4, { k: {} }) },
   ];
   const d = {
-    id, name, fr: 'éducatif, saut sur place sans frappe', dur: t1 + 1.4, strike: null, side: 'tour', air: [2, 5], land: 5, turn: deg, pre,
+    id, name, fr: 'éducatif, saut sur place sans frappe, depuis la garde', dur: t1 + 1.4, strike: null, side: 'tour', air: [2, 5], land: 5, turn: deg, pre,
     keys,
     phases: [
-      { from: 0, to: 1, name: 'Flexion et regard', cue: 'Descends avant de sauter : genoux bien fléchis, bras vers l\'arrière ; la tête tourne déjà vers l\'épaule du côté où tu tournes.', focus: ['tete', 'genou'] },
+      { from: 0, to: 1, name: 'Flexion et regard', cue: 'En garde, descends avant de sauter : genoux bien fléchis, bras vers l\'arrière ; la tête tourne déjà vers l\'épaule du côté où tu tournes.', focus: ['tete', 'genou'] },
       { from: 1, to: 2, name: 'Décollage', cue: 'Pousse le sol avec les deux pieds, bras lancés vers le haut.', focus: ['appui'] },
       { from: 2, to: 5, name: deg >= 360 ? 'Le tour en l\'air' : 'Le demi-tour en l\'air', cue: 'Serre les bras contre toi pour tourner ; la tête arrive la première.', focus: ['tete'] },
-      { from: 5, to: 7, name: 'Réception', cue: 'Plantes puis talons, sur les deux pieds, genoux fléchis dans l\'axe des pieds, sans bruit.', focus: ['appui', 'genou'] },
-      { from: 7, to: 8, name: 'Tiens 2 s', cue: deg >= 360 ? 'Tu retombes face au même point. Tiens sans faire de pas, puis remonte.' : 'Dos à ton point de départ. Tiens sans faire de pas, puis remonte.', focus: ['appui'] },
+      { from: 5, to: 7, name: 'Réception', cue: 'Plantes puis talons, sur les deux pieds, en garde, genoux fléchis dans l\'axe des pieds, sans bruit.', focus: ['appui', 'genou'] },
+      { from: 7, to: 8, name: 'Tiens 2 s', cue: deg >= 360 ? 'Tu retombes en garde, face au même point. Tiens sans faire de pas, puis remonte.' : 'Dos à ton point de départ, en garde. Tiens sans faire de pas, puis remonte.', focus: ['appui'] },
     ],
     ghosts: [0, 2, 5], focusSide: { appui: [1, -1] }, kneeLabel: 'Genoux fléchis',
   };
-  if (extra) extra(d, { o, fx, fz, land });
+  if (extra) extra(d, { o, L, at });
   return mk(d);
 }
 DRILLS.d_saut180 = spinJump('d_saut180', 180, 'Saut 180° sans frappe');
 DRILLS.d_saut360 = spinJump('d_saut360', 360, 'Saut 360° sans frappe');
 // Saut 180° puis armé de Tuit tchagui (étape 5, Berlow : réception sur deux pieds, puis l'armé) : après l'amorti,
 // le pied droit se lève en armé (tibia à plat, talon vers la cible qui est maintenant derrière), tenu, puis reposé.
-DRILLS.d_saut180_arme = spinJump('d_saut180_arme', 180, 'Saut 180° puis armé de Tuit tchagui', (d, { o, fx, fz, land }) => {
+DRILLS.d_saut180_arme = spinJump('d_saut180_arme', 180, 'Saut 180° puis armé de Tuit tchagui', (d, { o, L, at }) => {
   const k = d.keys, T = k[6].ts;
-  const fl = [fx, fz, o, 0];
+  const fl = [L.fL[0], L.fL[1], L.fL[2], 2];
   k.length = 7;
+  // le poids passe sur le pied gauche, qui pivote sur la plante jusqu'au talon vers la cible (−186) ; la tête cherche la cible
+  // par-dessus l'épaule ; la jambe droite arme (tibia à plat, talon vers la cible)
   k.push(
-    { ts: T + 0.45, e: 'io', ...P_({ pel: [o, 10, 0], sp: [4, 0, -12], hd: [6, 0, -70], kneeL: 30, kneeR: 30, w: 0.75, fL: fl, fR: [-fx, fz, o, 10], ...TIGHT }) },
-    { ts: T + 0.85, e: 'io', pel: [o + 2, 12, 0], sp: [0, 0, -14], hd: [4, 0, -78], w: 1, fL: fl, kneeL: 28, ...ARME_TUIT_LEG, ...TIGHT },
-    { ts: T + 1.75, e: 'l', pel: [o + 2, 12, 0], sp: [0, 0, -14], hd: [4, 0, -78], w: 1, fL: fl, kneeL: 29, ...ARME_TUIT_LEG, ...TIGHT },
-    { ts: T + 2.2, e: 'io', ...P_({ pel: [o, 6, 0], hd: [6, 0, -30], kneeL: 20, kneeR: 20, fL: fl, fR: [-fx, fz, o, 6, 'new'] }) },
-    { ts: T + 2.6, e: 'l', ...P_({ pel: [o, 4, 0], fL: fl, fR: [-fx, fz, o, 0] }) },
+    { ts: T + 0.45, e: 'io', ...at(2, { tilt: 10, k: { sp: [4, 0, -12], hd: [6, 0, -70], kneeL: 30, kneeR: 30, w: 0.75, ...TIGHT } }), fR: [L.fR[0], L.fR[1], L.fR[2], 12] },
+    { ts: T + 0.85, e: 'io', pel: [-182, 12, 0], sp: [0, 0, -14], hd: [4, 0, -78], w: 1, fL: [fl[0], fl[1], -186, 8], kneeL: 28, ...ARME_TUIT_LEG, ...TIGHT },
+    { ts: T + 1.75, e: 'l', pel: [-182, 12, 0], sp: [0, 0, -14], hd: [4, 0, -78], w: 1, fL: [fl[0], fl[1], -186, 8], kneeL: 29, ...ARME_TUIT_LEG, ...TIGHT },
+    { ts: T + 2.2, e: 'io', ...at(6, { k: { hd: [6, 0, 10], kneeL: 20, kneeR: 20 } }), fL: [fl[0], fl[1], L.fL[2], 6], fR: [L.fR[0], L.fR[1], L.fR[2], 14, 'new'] },
+    { ts: T + 2.6, e: 'l', ...at(4, { k: {} }) },
   );
   d.dur = T + 2.6;
   d.fr = 'éducatif, saut puis armé du coup de pied arrière'; d.side = 'tourarme';

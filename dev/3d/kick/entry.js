@@ -3,7 +3,8 @@
 import './pre.js';
 import { createEngine, KickUI, MiniView, KICKS, KICK_ORDER } from './viewer.js';
 import { KICK_BY_NAME } from './kicks.js';
-import { cpuSkin as cpuSkinRef } from './body.js';
+import { cpuSkin as cpuSkinRef, paintBody } from './body.js';
+import { jointReport } from './anim.js';
 
 const K = { ok: null, kicks: KICK_ORDER.map(id => ({ id, name: KICKS[id].name, fr: KICKS[id].fr, strike: KICKS[id].strike, club: KICKS[id].club || null, ko: KICKS[id].ko || '', src: KICKS[id].src || '', est: KICKS[id].est || '' })) };
 let engine = null, ui = null, mini = null;
@@ -14,8 +15,23 @@ K.ready = (async () => {
   if (!webglOk() || typeof DecompressionStream === 'undefined' || !document.getElementById('body3d')) { K.ok = false; return false; }
   engine = await createEngine(); ui = new KickUI(engine); mini = new MiniView(engine, ui); K.ok = true; return true;
 })().catch(e => { K.ok = false; console.warn('Démos 3D des coups indisponibles', e); return false; });
+// ceinture du dobok = ceinture du profil (beltOf de dev/app.html, s'il est là), noire sinon ; o.belt (couleur) la remplace
+let beltKey = null;
+function applyBelt(o = {}) {
+  let hex = '#16181D', dan = true;
+  try {
+    const k = globalThis.__tkd && globalThis.__tkd.P && globalThis.__tkd.P.tkd && globalThis.__tkd.P.tkd.belt;
+    // eslint-disable-next-line no-undef
+    if (k && typeof beltOf === 'function') { hex = beltOf(k)[3]; dan = k === 'dan'; }
+  } catch (e) { /* pas de profil : ceinture noire */ }
+  if (o.belt) { hex = o.belt; dan = !!o.dan; }
+  const key = hex + dan; if (key === beltKey || !engine) return; beltKey = key;
+  for (const sx in engine.meshes) paintBody(engine.meshes[sx].geometry, hex, dan);
+}
+K.belt = (hex, dan) => { applyBelt({ belt: hex, dan }); if (ui && ui.el) ui.draw(); };
 K.open = async (o = {}) => {
   if (!(await K.ready)) return false;
+  applyBelt(o);
   if (mini) mini.stop();
   ui.open({ ...o, kick: K.idOf(o.kick) || 'tuit', list: (o.list || [o.kick]).map(K.idOf).filter(Boolean) });
   if (o.onClose) ui.onClose = o.onClose;
@@ -23,7 +39,7 @@ K.open = async (o = {}) => {
 };
 K.close = () => ui && ui.close();
 // petite vue en boucle (lecteur de séance) : K.mini(emplacement, { kick, leg, sex, speed }) ; K.mini(null) l'arrête
-K.mini = (slot, o) => { if (!K.ok || !mini) return false; mini.mount(slot, o); return true; };
+K.mini = (slot, o) => { if (!K.ok || !mini) return false; if (slot) applyBelt(o || {}); mini.mount(slot, o); return true; };
 K.isOpen = () => !!(ui && ui.el);
 // accès de test : boucle arrêtée, rendu à la demande, contrôles automatiques
 K._debug = {
@@ -45,6 +61,8 @@ K._debug = {
   },
   patch: (id, i, o) => { Object.assign(KICKS[id].keys[i], o); engine.tls.clear(); if (ui && ui.el) ui.load(); },
   at: (id, t) => { engine.setKick(id, 'm', 'R'); const { out } = engine.pose(t); const r = {}; for (const k of ['hip-1', 'knee-1', 'ankle-1', 'instep-1', 'heel-1', 'ball-1', 'hip1', 'head', 'pelvisC']) r[k] = out.J[k].toArray().map(v => +v.toFixed(2)); return r; },
+  // angles articulaires mesurés à l'instant t (hanche [flex, abd, rot], genou, cheville, torsion de cheville), jambe 1 = gauche, -1 = droite
+  rep: (id, t) => { engine.setKick(id, 'm', 'R'); const { out } = engine.pose(t); const r = jointReport(engine.R, out); for (const k in r) r[k] = Array.isArray(r[k]) ? r[k].map(v => +v.toFixed(1)) : +r[k].toFixed(1); return r; },
   joints: () => { const J = engine.cur.out.J; const o = {}; for (const k in J) if (J[k].isVector3) o[k] = J[k].toArray().map(v => +v.toFixed(3)); o.com = engine.cur.out.com.toArray().map(v => +v.toFixed(3)); return o; },
 };
 window.Kick3D = K;

@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 
 export const COL = {
-  skin: new THREE.Color('#D6CDC4'), cloth: new THREE.Color('#F4F5F7'), hair: new THREE.Color('#2E2A2B'),
+  skin: new THREE.Color('#D2B8A4'), cloth: new THREE.Color('#F4F5F7'), hair: new THREE.Color('#2E2A2B'),
   eye: new THREE.Color('#25272D'), belt: new THREE.Color('#16181D'),
 };
 
@@ -80,6 +80,67 @@ vec4 dqMul(vec4 a, vec4 b){ return vec4(a.w*b.xyz+b.w*a.xyz+cross(a.xyz,b.xyz), 
 }
 
 const sm = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+/* ---------- dobok (corrections du 23/12/2026) ----------
+   Peint en couleurs de sommets sur le maillage existant (aucun nouveau maillage, skinning inchangé) : veste croisée et pantalon
+   blancs, peau aux mains, aux pieds (ourlet du pantalon au-dessus de la cheville), au cou et dans l'ouverture en V du col ;
+   revers du col (bord croisé de la veste, du cou vers la hanche opposée, gris clair ; un peu plus foncé pour une ceinture
+   noire : le vrai revers noir du dobok de dan ferait des marches visibles avec la résolution du maillage) ; ourlet de la veste ; ceinture de la couleur du profil (paintBody). Zones calculées dans la pose de repos
+   (A-pose MakeHuman, face à +Z) à partir des poids de peau (os des mains, des pieds, de la tête) et des positions. */
+const SKIN_BONE = /^(head|neck0[23]|jaw|eye|special|levator|temporalis|oculi|orbicularis|oris|risorius|tongue|finger|metacarpal|toe)/;
+function dobokMasks(meta, M, geo, baseC) {
+  const nv = meta.nv, P = geo.attributes.position.array, SI = geo.attributes.skinIndex.array, SW = geo.attributes.skinWeight.array;
+  const skinB = meta.bones.map(b => SKIN_BONE.test(b.n));
+  const H = n => M.head[n];
+  const hipY = H('upperleg01.L')[1], ankY = H('foot.L')[1], neckY = H('neck01')[1];
+  const yV = neckY - 0.2, slope = 0.62;                       // fond du V du col, pente des revers (est.)
+  const skin = new Float32Array(nv), lap = new Float32Array(nv), hem = new Float32Array(nv), belt = new Float32Array(nv), base = new Float32Array(nv * 3);
+  const c = new THREE.Color();
+  const arm = S => { const e = V3(H('lowerarm01.' + S)), w = V3(H('wrist.' + S)); return { e, d: w.clone().sub(e) }; };
+  const AR = { L: arm('L'), R: arm('R') };
+  const v = new THREE.Vector3();
+  for (let i = 0; i < nv; i++) {
+    c.copy(COL.skin).lerp(COL.hair, baseC[i * 4 + 1] / 255).lerp(COL.eye, baseC[i * 4 + 2] / 255);
+    base[i * 3] = c.r; base[i * 3 + 1] = c.g; base[i * 3 + 2] = c.b;
+    const x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2];
+    let ws = 0; for (let j = 0; j < 4; j++) if (skinB[SI[i * 4 + j]]) ws += SW[i * 4 + j];
+    let k = sm(0.35, 0.65, ws);                                // tête, mains, orteils
+    k = Math.max(k, 1 - sm(ankY + 0.05, ankY + 0.075, y));     // pieds et chevilles : ourlet du pantalon
+    k = Math.max(k, sm(neckY - 0.03, neckY - 0.005, y) * sm(0.12, 0.1, Math.abs(x))); // cou, au-dessus du col
+    const S = x > 0 ? 'L' : 'R', A = AR[S];
+    if (Math.abs(x) > 0.25) { const t = v.set(x, y, z).sub(A.e).dot(A.d) / A.d.lengthSq(); k = Math.max(k, sm(0.9, 0.96, t)); } // manches au poignet
+    const front = sm(0.0, 0.03, z - 0.02) * sm(0.21, 0.17, Math.abs(x));
+    // ouverture en V (au-dessus du fond du V, entre les deux revers)
+    const open = y > yV ? sm(0.005, 0.025, slope * (y - yV) - Math.abs(x)) * (1 - sm(neckY + 0.01, neckY + 0.03, y)) : 0;
+    k = Math.max(k, open * front);
+    skin[i] = k;
+    // revers : bord gauche du V prolongé vers la hanche opposée (veste croisée) ; bord droit jusqu'au fond du V
+    const e1 = Math.abs(x + slope * (y - yV)), e2 = Math.abs(x - slope * (y - yV));
+    const onL = (1 - sm(0.018, 0.04, e1)) * sm(hipY + 0.09, hipY + 0.11, y) * (1 - sm(neckY - 0.005, neckY + 0.02, y));
+    const onR = (1 - sm(0.018, 0.04, e2)) * sm(yV - 0.01, yV + 0.01, y) * (1 - sm(neckY - 0.005, neckY + 0.02, y));
+    lap[i] = Math.max(onL, onR) * front * (1 - k);
+    // ourlet de la veste (sous la ceinture, autour du bassin)
+    hem[i] = (1 - sm(0.004, 0.009, Math.abs(y - (hipY - 0.06)))) * sm(0.21, 0.18, Math.abs(x)) * (1 - k);
+    belt[i] = sm(hipY + 0.035, hipY + 0.05, y) * (1 - sm(hipY + 0.078, hipY + 0.093, y)) * sm(0.2, 0.17, Math.abs(x)) * (1 - k);
+  }
+  return { skin, lap, hem, belt, base };
+}
+const V3 = a => new THREE.Vector3(...a);
+// couleurs de sommets : dobok blanc, revers, ceinture (hex) ; dan = revers noir (dobok de ceinture noire)
+const LAP_GREY = new THREE.Color('#B4B9C2'), LAP_DAN = new THREE.Color('#9AA0AA'), HEM = new THREE.Color('#D3D6DC');
+export function paintBody(geo, beltHex, dan) {
+  const m = geo.userData.paint, col = geo.attributes.color.array, n = m.skin.length, c = new THREE.Color(), b = new THREE.Color(beltHex || '#16181D');
+  // ceinture blanche sur dobok blanc : un peu plus grise pour rester visible
+  if (b.r + b.g + b.b > 2.6) b.set('#D5D3C8');
+  // revers gris pour tous : en noir (dobok de dan), la résolution du maillage fait des marches visibles sur la diagonale
+  const lapC = dan ? LAP_DAN : LAP_GREY;
+  for (let i = 0; i < n; i++) {
+    c.copy(COL.cloth).lerp(HEM, m.hem[i]).lerp(lapC, m.lap[i]).lerp(b, m.belt[i]);
+    c.r += (m.base[i * 3] - c.r) * m.skin[i]; c.g += (m.base[i * 3 + 1] - c.g) * m.skin[i]; c.b += (m.base[i * 3 + 2] - c.b) * m.skin[i];
+    col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
+  }
+  geo.attributes.color.needsUpdate = true;
+}
+
 /* ---------- maillage ---------- */
 // Os « nus » (pas dans la scène) : on écrit directement leur matrixWorld = transformation rigide du segment.
 export function buildMesh(B, sex, material) {
@@ -91,18 +152,10 @@ export function buildMesh(B, sex, material) {
   geo.setAttribute('skinWeight', new THREE.Float32BufferAttribute(Float32Array.from(arr(meta.skinWeight), x => x / 255), 4));
   geo.computeVertexNormals();
   const baseC = arr(M.base);
-  const color = new Float32Array(nv * 3), c = new THREE.Color();
-  const pos = geo.attributes.position.array;
-  // ceinture noire dessinée autour de la taille (bande au-dessus du short)
-  const hipY = M.head['upperleg01.L'][1];
-  for (let i = 0; i < nv; i++) {
-    c.copy(COL.skin).lerp(COL.cloth, baseC[i * 4] / 255).lerp(COL.hair, baseC[i * 4 + 1] / 255).lerp(COL.eye, baseC[i * 4 + 2] / 255);
-    const y = pos[i * 3 + 1];
-    const band = sm(hipY + 0.035, hipY + 0.05, y) * (1 - sm(hipY + 0.078, hipY + 0.093, y)) * sm(0.3, 0.6, baseC[i * 4] / 255);
-    if (band > 0) c.lerp(COL.belt, band);
-    color[i * 3] = c.r; color[i * 3 + 1] = c.g; color[i * 3 + 2] = c.b;
-  }
+  geo.userData.paint = dobokMasks(meta, M, geo, baseC);
+  const color = new Float32Array(nv * 3);
   geo.setAttribute('color', new THREE.BufferAttribute(color, 3));
+  paintBody(geo, '#16181D', true);
   const bones = meta.bones.map(b => { const o = new THREE.Bone(); o.name = b.n; o.position.fromArray(M.head[b.n]); o.updateMatrixWorld(true); return o; });
   const inv = bones.map(b => new THREE.Matrix4().makeTranslation(...M.head[b.name]).invert());
   const mesh = new THREE.SkinnedMesh(geo, material);

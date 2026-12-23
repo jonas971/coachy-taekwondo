@@ -146,8 +146,11 @@ const F_540 = mk({
       hipL: [70, 4, 4], kneeL: 100, ankL: -20, ...TIGHT },
     // impact au même lacet que le 360 ; la jambe d'élan reste groupée (elle ne sert pas à la réception)
     { ts: 0.96, e: 'i', air: true, ...TOL_IMP, pel: [438, -4, 26], hipL: [72, 4, 4], kneeL: 104, ankL: -20 },
-    // la rotation continue, la jambe qui a frappé se replie sous le corps pour la réception
-    { ts: 1.06, e: 'o', air: true, pel: [520, 4, 8], sp: [4, 0, 4], hd: [8, 0, -10], hipR: [60, 20, 10], kneeR: 70, ankR: -30,
+    // ré-armé tout de suite après la frappe (claquement du genou, comme le Tolyo tchagui [KURZ-dol, TKT]) : genou 96, genou haut
+    // (corrections du 23/12/2026 : avant, la jambe passait de 14 à 70 en se repliant vers le bas, sans ré-armé)
+    { ts: 1.02, e: 'o', air: true, ...TOL_RE, pel: [488, 0, 20], hipL: [76, 4, 4], kneeL: 106, ankL: -20 },
+    // la rotation continue, la jambe qui a frappé descend sous le corps pour la réception, genou encore plié
+    { ts: 1.09, e: 'l', air: true, pel: [548, 4, 8], sp: [4, 0, 4], hd: [8, 0, -10], hipR: [52, 20, 10], kneeR: 64, ankR: -30,
       hipL: [80, 2, 6], kneeL: 108, ankL: -20, ...TIGHT },
     // réception sur la jambe qui frappe (lacet +600 = 540 depuis la garde), plante puis talon
     { ts: 1.16, e: 'l', pel: [600, 6, 0], sp: [4, 0, 4], hd: [8, 0, -40], w: 0, fR: [-0.06, 0.78, 612, 22, 'new'], kneeR: 26,
@@ -164,11 +167,12 @@ const F_540 = mk({
     { from: 2, to: 3, name: 'L\'appel', cue: 'Pousse fort avec le pied avant, vers le haut, en continuant de tourner.', focus: ['appui', 'tete'] },
     { from: 3, to: 4, name: 'Armé en l\'air', cue: 'La jambe d\'appel arme, la jambe d\'élan reste groupée contre toi.', focus: ['genou'] },
     { from: 4, to: 5, name: 'La frappe', cue: 'Tolyo tchagui de la jambe d\'appel : la hanche passe, frappe avec le cou-de-pied.', focus: ['pied', 'hanche'] },
-    { from: 5, to: 7, name: 'Continue de tourner', cue: 'Ne t\'arrête pas sur la frappe : replie la jambe qui a frappé sous toi pendant que tu finis le tour.', focus: ['genou', 'tete'] },
-    { from: 7, to: 8, name: 'Réception sur la jambe qui frappe', cue: 'Tu retombes sur la jambe qui vient de frapper, plante puis talon, genou fléchi.', focus: ['appui', 'genou'] },
-    { from: 8, to: 10, name: 'Retour en garde', cue: 'La jambe d\'élan se pose devant : tu finis en garde inversée.', focus: ['appui'] },
+    { from: 5, to: 6, name: 'Le ré-armé', cue: 'Le genou claque : ramène tout de suite le pied, genou haut, comme un Tolyo tchagui.', focus: ['genou'] },
+    { from: 6, to: 8, name: 'Continue de tourner', cue: 'Ne t\'arrête pas sur la frappe : la jambe qui a frappé descend sous toi pendant que tu finis le tour.', focus: ['genou', 'tete'] },
+    { from: 8, to: 9, name: 'Réception sur la jambe qui frappe', cue: 'Tu retombes sur la jambe qui vient de frapper, plante puis talon, genou fléchi.', focus: ['appui', 'genou'] },
+    { from: 9, to: 11, name: 'Retour en garde', cue: 'La jambe d\'élan se pose devant : tu finis en garde inversée.', focus: ['appui'] },
   ],
-  ghosts: [0, 2, 3, 5, 7], impact: 5, trace: [4, 6], air: [3, 7], land: 7, focusSide: { appui: [1, -1] },
+  ghosts: [0, 2, 3, 5, 6, 8], impact: 5, trace: [4, 6], air: [3, 8], land: 8, focusSide: { appui: [1, -1] },
   src: 'Fiche cinématique §7 (même départ que le 360) ; Wikipédia « 540 kick » (appel, frappe et réception sur la même jambe) ; Kang 2013 (vol 0,60 s, rotation du tronc 810°/s chez les démonstrateurs) ; Lee 2020 (flexion forte avant l\'appel) ; Son 2015 (mollets, tibial et abdominaux pour l\'appel).',
   est: 'Estimé : vol 0,52 s et montée du centre de masse 33 cm (entre le 360 et le 540 des démonstrateurs, h = g·t²/8) ; angles en l\'air ; garde inversée à la fin.',
 });
@@ -267,37 +271,47 @@ const F_720 = mk({
     // appel : 180° depuis la garde du milieu, 360° depuis le départ
     { ts: 0.96, e: 'i', pel: [-240, 2, 0], sp: [2, 0, -4], hd: [6, 0, -60], w: 1, fL: [0.10, 0.70, -248, 32], kneeL: 7, ankL: -30,
       hipR: [108, 4, 8], kneeR: 92, ankR: -20, ...TIGHT },
-    // en l'air : la jambe d'appel se groupe ; la jambe d'élan s'ouvre vers le côté pour le crochet
+    // Action de la jambe qui frappe (corrections du 23/12/2026 ; avant : genou 40 à l'ouverture puis 6 à l'impact, jambe presque
+    // tendue qui balaie) : même logique que le 540 momdolyo (sources-coree.md, « Action de la jambe du Momdolyo et du 540
+    // momdolyo ») : genou d'élan plié pendant le tour (100), ouverture vers le côté de la cible (65), extension à côté de la
+    // cible (12), fouet : genou déjà plié à l'impact (28) [KKI11, W89], talon vers la fesse (115) [KURZ-hook].
+    // en l'air : la jambe d'appel se groupe ; la jambe d'élan reste pliée et serrée (tour le plus rapide [KANG13])
     { ts: 1.12, e: 'l', air: true, pel: [-370, 6, 4], sp: [2, 2, -6], hd: [6, 0, -50], hipL: [82, 8, 0], kneeL: 112, ankL: -30,
-      hipR: [70, 30, 0], kneeR: 70, ankR: -20, ...TIGHT },
+      hipR: [68, 42, 0], kneeR: 100, ankR: -20, ...TIGHT },
+    // ouverture : le genou s'ouvre vers le côté de la cible (65)
     { ts: 1.26, e: 'l', air: true, pel: [-500, 12, 12], sp: [2, 6, -10], hd: [6, -8, -66], hipL: [78, 8, 0], kneeL: 108, ankL: -30,
-      hipR: [16, 44, 0], kneeR: 40, ankR: 0, ...TIGHT },
-    // crochet de la jambe d'élan à −600 : 720° depuis le départ
-    { ts: 1.38, e: 'i', air: true, pel: [-600, 24, 18], sp: [0, 10, -14], hd: [6, -16, -80], hipL: [66, 8, 0], kneeL: 96, ankL: -30,
-      hipR: [-36, 42, 0], kneeR: 6, ankR: 4, shL: [60, 18, 35], elL: 116, shR: [-10, 30, 0], elR: 40 },
+      hipR: [26, 50, 0], kneeR: 65, ankR: 0, ...TIGHT },
+    // extension : la jambe se tend sur le côté, le pied passe à côté de la cible [NBT]
+    { ts: 1.335, e: 'i', air: true, pel: [-560, 20, 16], sp: [1, 9, -12], hd: [6, -14, -76], hipL: [70, 8, 0], kneeL: 100, ankL: -30,
+      hipR: [-14, 52, 0], kneeR: 12, ankR: 4, shL: [56, 16, 35], elL: 118, shR: [10, 24, 10], elR: 70 },
+    // crochet de la jambe d'élan à −600 : 720° depuis le départ ; le fouet, le genou se plie déjà (28)
+    { ts: 1.38, e: 'l', air: true, pel: [-600, 24, 18], sp: [0, 10, -14], hd: [6, -16, -80], hipL: [66, 8, 0], kneeL: 96, ankL: -30,
+      hipR: [-38, 58, 0], kneeR: 28, ankR: 4, shL: [60, 18, 35], elL: 116, shR: [-10, 30, 0], elR: 40 },
+    // le talon file vers la fesse (115) ; la jambe d'appel descend pour la réception
     { ts: 1.47, e: 'o', air: true, pel: [-640, 10, 8], sp: [2, 6, -6], hd: [8, -8, -50], hipL: [36, 6, 0], kneeL: 40, ankL: -24,
-      hipR: [-4, 30, 0], kneeR: 96, ankR: 6, ...TIGHT },
+      hipR: [-4, 30, 0], kneeR: 115, ankR: 6, ...TIGHT },
     // réception (vol 0,96 -> 1,56 = 0,60 s)
-    { ts: 1.56, e: 'l', pel: [-652, 6, 0], sp: [4, 0, -4], hd: [8, 0, -60], w: 1, fL: [0.18, 1.10, -654, 22, 'new'], kneeL: 28,
+    { ts: 1.56, e: 'l', pel: [-652, 6, 0], sp: [4, 0, -4], hd: [8, 0, -60], w: 1, fL: [0.10, 1.10, -654, 22, 'new'], kneeL: 28,
       hipR: [10, 26, 0], kneeR: 90, ankR: 0, ...TIGHT },
-    { ts: 1.76, e: 'o', pel: [-656, 14, 0], sp: [8, 0, -4], hd: [8, 0, -64], w: 1, fL: [0.18, 1.10, -652, 0], kneeL: 50,
+    { ts: 1.76, e: 'o', pel: [-656, 14, 0], sp: [8, 0, -4], hd: [8, 0, -64], w: 1, fL: [0.10, 1.10, -652, 0], kneeL: 50,
       hipR: [20, 20, 0], kneeR: 84, ankR: 0, ...TIGHT },
-    { ts: 2.12, e: 'io', ...guardAt('M', -2, [0.18, 1.10], { w: 0.65, kneeL: 30, kneeR: 22 }), fR: [0.18 - 0.12, 1.10 + 0.62, -690, 8, 'new'], fL: [0.18, 1.10, -650, 8] },
-    { ts: 2.55, e: 'io', ...guardAt('M', -2, [0.18, 1.10]) },
+    { ts: 2.12, e: 'io', ...guardAt('M', -2, [0.10, 1.10], { w: 0.65, kneeL: 30, kneeR: 22 }), fR: [0.10 - 0.12, 1.10 + 0.62, -690, 8, 'new'], fL: [0.10, 1.10, -650, 8] },
+    { ts: 2.55, e: 'io', ...guardAt('M', -2, [0.10, 1.10]) },
   ],
   phases: [
     { from: 0, to: 2, name: 'Le pas tournant (cheat)', cue: 'Dos à la cible, recule le pied avant vers la cible en tournant : la tête cherche la cible par-dessus l\'épaule.', focus: ['tete', 'appui'] },
     { from: 2, to: 3, name: 'Genou d\'élan, flexion', cue: 'Pivote sur la plante, genou de la jambe arrière haut et serré, descends sur la jambe d\'appui.', focus: ['genou', 'appui'] },
     { from: 3, to: 4, name: 'L\'appel', cue: 'Pousse vers le haut en continuant de tourner : c\'est le même départ que le 540.', focus: ['appui'] },
-    { from: 4, to: 6, name: 'Le tour en l\'air', cue: 'Bras serrés, jambe d\'appel groupée ; la jambe d\'élan s\'ouvre sur le côté. La tête arrive la première.', focus: ['tete'] },
-    { from: 6, to: 7, name: 'La frappe', cue: 'Crochet de la jambe d\'élan : le talon traverse la cible, jambe tendue, tronc penché loin de la cible.', focus: ['pied', 'hanche'] },
-    { from: 7, to: 8, name: 'Le crochet', cue: 'Replie le genou juste après la cible ; la jambe d\'appel descend sous toi.', focus: ['genou'] },
-    { from: 8, to: 10, name: 'Réception sur la jambe d\'appel', cue: 'Plante puis talon, genou bien fléchi.', focus: ['appui'] },
-    { from: 10, to: 12, name: 'Retour en garde', cue: 'L\'autre pied se pose devant : garde inversée.', focus: ['appui'] },
+    { from: 4, to: 6, name: 'Le tour en l\'air', cue: 'Bras serrés, les deux genoux pliés près du corps : tu tournes plus vite. La tête arrive la première.', focus: ['tete', 'genou'] },
+    { from: 6, to: 7, name: 'Ouverture et extension', cue: 'Le genou de la jambe d\'élan s\'ouvre vers le côté de la cible, puis la jambe se tend : le pied passe un peu à côté de la cible.', focus: ['genou', 'hanche'] },
+    { from: 7, to: 8, name: 'Le fouet', cue: 'Le talon traverse la cible et le genou se plie déjà : tu accroches la cible avec le talon. Tronc penché loin de la cible.', focus: ['pied', 'genou'] },
+    { from: 8, to: 9, name: 'Le talon vers la fesse', cue: 'Continue de plier : le talon file vers la fesse ; la jambe d\'appel descend sous toi.', focus: ['genou'] },
+    { from: 9, to: 11, name: 'Réception sur la jambe d\'appel', cue: 'Plante puis talon, genou bien fléchi.', focus: ['appui'] },
+    { from: 11, to: 13, name: 'Retour en garde', cue: 'L\'autre pied se pose devant : garde inversée.', focus: ['appui'] },
   ],
-  ghosts: [0, 2, 4, 6, 7, 9], impact: 7, trace: [6, 8], air: [4, 9], land: 9, focusSide: { appui: [1, -1] },
-  src: 'Wikipédia « 540 kick » (cheat 720 ou « 540 wheel » : même départ que le 540, 180° de plus pour un crochet de la jambe qui n\'a pas sauté) ; Welch et Inauen (prérequis : un 540 stable) ; crochet : Momdolyo tchagui (fiche cinématique §3) ; Kang 2013 (ordre de grandeur du vol).',
-  est: 'Estimé : façon de compter le 720 (le pas tournant au sol compte pour 180°), angles, vol 0,60 s et montée de 44 cm (h = g·t²/8), jambe de réception. Aucune étude du cheat 720 : demande à ton prof.',
+  ghosts: [0, 2, 4, 6, 8, 10], impact: 8, trace: [6, 9], air: [4, 10], land: 10, focusSide: { appui: [1, -1] },
+  src: 'Wikipédia « 540 kick » (cheat 720 ou « 540 wheel » : même départ que le 540, 180° de plus pour un crochet de la jambe qui n\'a pas sauté) ; Welch et Inauen (prérequis : un 540 stable) ; crochet : Momdolyo tchagui (fiche cinématique §3) ; action de la jambe : namu.wiki « 회축 », Kim, Kim et Im 2011, Wohlin 1989, Kurz (armé genou plié, extension, fouet du genou à l\'impact, talon vers la fesse, comme le 540 momdolyo) ; Kang 2013 (ordre de grandeur du vol).',
+  est: 'Estimé : façon de compter le 720 (le pas tournant au sol compte pour 180°), angles (dont le genou de la jambe qui frappe : 100 pendant le tour, 12 à l\'extension, 28 à l\'impact, 115 après, repris du 540 momdolyo), vol 0,60 s et montée de 44 cm (h = g·t²/8), jambe de réception. Aucune étude du cheat 720 : demande à ton prof.',
 });
 
 /* ======================= 5. Butterfly twist ======================= */
@@ -326,14 +340,15 @@ const F_BT = mk({
       hipR: [-10, 24, 0], kneeR: 20, ankR: -30, shL: [40, 70, 0], elL: 20, shR: [140, 60, 0], elR: 20 },
     // appel : jambe gauche qui pousse (genou 8, sur la plante) ; jambe droite lancée tendue au-dessus de l'horizontale ; bras ouverts
     { ts: 1.0, e: 'i', pel: [60, 70, 0], sp: [8, 0, 6], hd: [-20, 0, 0], w: 1, fL: [0.0, 0.30, 10, 32], kneeL: 8, ankL: -30,
-      hipR: [-24, 30, 0], kneeR: 2, ankR: -40, ...BT_ARMS_OPEN },
-    // en l'air : corps à l'horizontale, jambes ouvertes [FIG-B457] ; les mains se réunissent pour lancer la vrille [FLASH]
-    { ts: 1.14, e: 'l', air: true, pel: [100, 84, 0, 50], sp: [4, 0, 0], hd: [-16, 0, 0], hipL: [-12, 34, 0], kneeL: 4, ankL: -40,
-      hipR: [-16, 34, 0], kneeR: 2, ankR: -40, shL: [60, 10, 30], elL: 110, shR: [60, 10, 30], elR: 110 },
-    { ts: 1.27, e: 'l', air: true, pel: [125, 88, 0, 180], sp: [2, 0, 0], hd: [-10, 0, 0], hipL: [-6, 22, 0], kneeL: 4, ankL: -40,
-      hipR: [-8, 22, 0], kneeR: 2, ankR: -40, shL: [50, 6, 40], elL: 122, shR: [50, 6, 40], elR: 122 },
+      hipR: [-24, 30, 0], kneeR: 6, ankR: -40, ...BT_ARMS_OPEN },
+    // en l'air : corps à l'horizontale, jambes ouvertes [FIG-B457], tendues sans verrouiller le genou (8-12, est. ; corrections
+    // du 23/12/2026 : avant 2-4, genoux bloqués) ; les mains se réunissent pour lancer la vrille [FLASH]
+    { ts: 1.14, e: 'l', air: true, pel: [100, 84, 0, 50], sp: [4, 0, 0], hd: [-16, 0, 0], hipL: [-12, 34, 0], kneeL: 12, ankL: -40,
+      hipR: [-16, 34, 0], kneeR: 8, ankR: -40, shL: [60, 10, 30], elL: 110, shR: [60, 10, 30], elR: 110 },
+    { ts: 1.27, e: 'l', air: true, pel: [125, 88, 0, 180], sp: [2, 0, 0], hd: [-10, 0, 0], hipL: [-6, 22, 0], kneeL: 12, ankL: -40,
+      hipR: [-8, 22, 0], kneeR: 8, ankR: -40, shL: [50, 6, 40], elL: 122, shR: [50, 6, 40], elR: 122 },
     { ts: 1.42, e: 'l', air: true, pel: [150, 64, 0, 310], sp: [6, 0, 0], hd: [0, 0, 0], hipL: [26, 12, 0], kneeL: 24, ankL: -30,
-      hipR: [-10, 24, 0], kneeR: 4, ankR: -40, ...BT_ARMS_OPEN },
+      hipR: [-10, 24, 0], kneeR: 8, ankR: -40, ...BT_ARMS_OPEN },
     // réception sur la jambe gauche (vol 1,00 -> 1,54 = 0,54 s), vrille terminée (360), le corps se redresse
     { ts: 1.54, e: 'l', pel: [165, 26, 0, 360], sp: [10, 0, 0], hd: [6, 0, 0], w: 1, fL: [0.10, 0.75, 170, 22, 'new'], kneeL: 28,
       hipR: [-12, 24, 0], kneeR: 10, ankR: -30, shL: [90, 60, 0], elL: 30, shR: [90, 60, 0], elR: 30 },
