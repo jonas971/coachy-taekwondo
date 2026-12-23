@@ -411,7 +411,7 @@ body.app .k3d-opts{margin-bottom:calc(14px + var(--sab,0px))}
 .k3d-cue b{display:block;font-size:15.5px;line-height:1.2}
 .k3d-cue span{display:block;font-size:13.5px;line-height:1.35;color:#3A3E48;margin-top:2px}
 .k3d-ctl{display:flex;align-items:center;gap:8px;margin:8px 12px 0;flex-shrink:0}
-.k3d .k3d-play,.k3d .k3d-x{color:#fff}
+.k3d .k3d-play,.k3d .k3d-x,.k3d .k3d-next{color:#fff}
 .k3d-play{width:52px;height:52px;border-radius:50%;border:0;background:${C.hong};color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(200,16,46,.35)}
 .k3d-play svg{width:24px;height:24px}
 .k3d-step{width:40px;height:40px;border-radius:12px;border:2px solid #D9DCE3;background:#fff;display:flex;align-items:center;justify-content:center}
@@ -419,10 +419,11 @@ body.app .k3d-opts{margin-bottom:calc(14px + var(--sab,0px))}
 .k3d-seg{display:flex;background:#fff;border:2px solid #D9DCE3;border-radius:12px;overflow:hidden;margin-left:auto}
 .k3d-seg button{border:0;background:none;padding:8px 8px;font-weight:800;font-size:13px;font-variant-numeric:tabular-nums}
 .k3d-seg button.on{background:${C.chung};color:#fff}
-.k3d-opts{display:flex;flex-wrap:wrap;gap:6px;margin:8px 12px 14px;flex-shrink:0}
-.k3d-opts button{border:2px solid #D9DCE3;background:#fff;border-radius:10px;padding:6px 9px;font-weight:800;font-size:12.5px}
+.k3d-opts{display:flex;gap:4px;margin:8px 12px 14px;flex-shrink:0}
+.k3d-opts button{border:2px solid #D9DCE3;background:#fff;border-radius:10px;padding:6px 2px;font-weight:800;font-size:12.5px;flex:1 0 auto;white-space:nowrap}
 .k3d-opts button.on{border-color:${C.ink};background:${C.ink};color:#fff}
-.k3d-opts .k3d-seg{margin-left:auto}
+.k3d-leg{position:absolute;right:8px;top:8px;z-index:2;margin:0;flex-direction:column;border:0;border-radius:9px;background:rgba(255,255,255,.88);box-shadow:0 1px 3px rgba(22,24,29,.18)}
+.k3d-lbl.cote{transform:translate(0,-50%)}.k3d-lbl.cote.g{transform:translate(-100%,-50%)}
 .k3d-next{position:absolute;right:10px;bottom:10px;z-index:3;border:0;background:${C.ink};color:#fff;border-radius:12px;padding:9px 14px;font-weight:800;font-size:14px;box-shadow:0 4px 12px rgba(22,24,29,.3)}
 .k3d-msg{padding:30px 20px;font-weight:700;line-height:1.45}
 .k3d-club{display:inline-block;margin-top:5px;background:${C.volt};color:${C.ink};font-size:11.5px;font-weight:800;border-radius:7px;padding:2px 7px}
@@ -480,13 +481,12 @@ export class KickUI {
     el.innerHTML = `
       <div class="k3d-hd"><div class="k3d-ttl"><div class="k3d-nm"><b data-k="name"></b><small data-k="ko" lang="ko"></small></div><span data-k="sub"></span><em class="k3d-club" data-k="club" hidden></em></div><button class="k3d-x" data-a="close" aria-label="Fermer">${ICO.close}</button></div>
       ${st.list.length > 1 ? `<div class="k3d-tabs" role="tablist">${st.list.map(k => `<button data-kick="${k}" role="tab">${KICKS[k].name}${KICKS[k].club ? '<i>club</i>' : ''}</button>`).join('')}</div>` : ''}
-      <div class="k3d-stage" data-k="stage"><div class="k3d-views">${[['face', 'Face'], ['cote', 'Côté'], ['dessus', 'Dessus'], ['derriere', 'Derrière']].map(([k, l]) => `<button data-view="${k}" title="${k === 'derriere' ? 'Vue du pratiquant' : ''}">${l}</button>`).join('')}</div><div data-k="labels"></div><button class="k3d-next" data-a="nextphase" hidden>Phase suivante</button><div class="k3d-src" data-k="src" hidden></div></div>
+      <div class="k3d-stage" data-k="stage"><div class="k3d-views">${[['face', 'Face'], ['cote', 'Côté'], ['dessus', 'Dessus'], ['derriere', 'Derrière']].map(([k, l]) => `<button data-view="${k}" title="${k === 'derriere' ? 'Vue du pratiquant' : ''}">${l}</button>`).join('')}</div><div data-k="labels"></div><div class="k3d-seg k3d-leg" role="group" aria-label="Jambe qui frappe"><button data-leg="L">Gauche</button><button data-leg="R">Droite</button></div><button class="k3d-next" data-a="nextphase" hidden>Phase suivante</button><div class="k3d-src" data-k="src" hidden></div></div>
       <div class="k3d-ph"><div class="k3d-rib"><div class="k3d-segs" data-k="segs"></div><div class="k3d-head" data-k="head"></div><input type="range" min="0" max="1000" step="1" data-k="range" aria-label="Avancer dans le mouvement"></div>
         <div class="k3d-card"><div class="k3d-num" data-k="num"></div><div class="k3d-cue"><b data-k="pname"></b><span data-k="pcue"></span></div></div></div>
       <div class="k3d-ctl"><button class="k3d-step" data-a="back" aria-label="Image précédente">${ICO.prev}</button><button class="k3d-play" data-a="play" aria-label="Lecture"></button><button class="k3d-step" data-a="fwd" aria-label="Image suivante">${ICO.next}</button>
         <div class="k3d-seg" role="group" aria-label="Vitesse">${[[0.25, '0,25×'], [0.5, '0,5×'], [1, '1×']].map(([v, l]) => `<button data-speed="${v}">${l}</button>`).join('')}</div></div>
-      <div class="k3d-opts"><button data-opt="phases">Mode phases</button><button data-opt="trace">Trace</button><button data-opt="ghosts">Fantômes</button><button data-opt="keys">Points clés</button><button data-opt="src" data-k="srcbtn">Sources</button>
-        <div class="k3d-seg" role="group" aria-label="Jambe qui frappe"><button data-leg="L">Gauche</button><button data-leg="R">Droite</button></div></div>`;
+      <div class="k3d-opts"><button data-opt="phases" title="Mode phases : arrêt à la fin de chaque phase">Phases</button><button data-opt="trace">Trace</button><button data-opt="ghosts">Fantômes</button><button data-opt="keys" title="Points clés sur le corps">Repères</button><button data-opt="src" data-k="srcbtn">Sources</button></div>`;
     el.querySelector('[data-k="stage"]').prepend(this.E.renderer.domElement);
     el.addEventListener('click', e => { e.stopPropagation(); this.click(e); });
     for (const ev of ['pointerdown', 'touchstart', 'keydown']) el.addEventListener(ev, e => e.stopPropagation());
@@ -568,7 +568,16 @@ export class KickUI {
     const labels = E.updateMarkers(ph.focus || [], st.keys, st.trace, st.ghosts, ph.knee || KICK_SIDE);
     const stage = this.q('stage'), w = stage.clientWidth || 340, h = stage.clientHeight || 300;
     E.render(w, h);
-    const lb = labels.map(([k, p, txt]) => { const [x, y, ok] = E.project(p, w, h); return ok && x > 30 && x < w - 30 && y > 58 && y < h ? `<span class="k3d-lbl ${k}" style="left:${x.toFixed(0)}px;top:${y.toFixed(0)}px">${txt}</span>` : ''; }).join('');
+    // étiquettes au-dessus du point ; si elles touchent les boutons de vue ou de jambe, elles passent à côté du point (lot Yop)
+    const boxes = ['.k3d-views', '.k3d-leg'].map(q => el.querySelector(q)).map(b => [b.offsetLeft - 4, b.offsetTop - 4, b.offsetLeft + b.offsetWidth + 4, b.offsetTop + b.offsetHeight + 4]);
+    const lb = labels.map(([k, p, txt]) => {
+      const [x, y, ok] = E.project(p, w, h); if (!ok || x <= 30 || x >= w - 30 || y <= 20 || y >= h) return '';
+      const lw = txt.length * 7 + 14, lh = 20, hit = (l, t) => l < 2 || l + lw > w - 2 || boxes.some(b => l < b[2] && l + lw > b[0] && t < b[3] && t + lh > b[1]);
+      const spots = [['', x, y, x - lw / 2, y - lh * 1.3]]; // [classe, point d'ancrage, coin haut gauche]
+      for (const dy of [0, 14, 28]) for (const d of [26, 42]) spots.push(['cote', x + d, y + dy, x + d, y + dy - lh / 2], ['cote g', x - d, y + dy, x - d - lw, y + dy - lh / 2]);
+      const s = spots.find(q => !hit(q[3], q[4])); if (!s) return '';
+      return `<span class="k3d-lbl ${k} ${s[0]}" style="left:${s[1].toFixed(0)}px;top:${s[2].toFixed(0)}px">${txt}</span>`;
+    }).join('');
     if (lb !== this.lbKey) { this.lbKey = lb; this.q('labels').innerHTML = lb; }
     if (camOnly) return;
     this.q('range').value = Math.round(st.t / dur * 1000);

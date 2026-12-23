@@ -523,3 +523,21 @@ Direction de `dev/critiques/visuel.md`, validée par Jonas sur planche. Interfac
 Corrigé en passant : « Ta semaine » (bilan) coupait le titre et écrasait son bouton quand le contenu dépassait l'écran.
 Tests : nouveau `dev/tests/styletest.py`. `ergotest.py` : seul le chemin de `MainActivity.kt` est corrigé (ancien nom de paquet).
 Reste : icône cube de « Coups en 3D » (vignette de l'avatar proposée, D4) ; progression du lecteur en une trentaine de points (D3) ; coach au repos (M9) ; styles du visualiseur 3D (`dev/3d/kick/viewer.js`) encore sur l'ancien gris et sous 12 px par endroits. Rendu à vérifier sur un vrai téléphone.
+
+### Yop tchagui : armé corrigé (retour de Jonas, 23/12/2026, branche `yop`)
+À l'armé, le pied pendait, orteils vers la cible, et le talon montait en arc. Sources et nuances : `dev/recherche/cinematique-coups.md` §6. Planche : `dev/out/shots/yop_avant_apres.png`.
+
+| Mesure sur le squelette | Avant | Après |
+|---|---|---|
+| Yop, armé : tibia sous l'horizontale | 54° | 23° |
+| Yop, armé : écart entre le talon et la direction de la cible | 71° | 34° |
+| Yop, hauteur du talon à l'armé (impact à 1,00 m) | 0,76 m | 0,96 m |
+| Yop, écart du talon à la ligne droite, extension / retour | 9,2 / 8,0 cm | 3,6 / 3,7 cm |
+| Furyeu, armé : tibia / talon ; écart à la ligne | 59° / 63° ; 11,5 cm | 26° / 27° ; 3,3 cm |
+| Mireu, armé : plante par rapport à la cible | 76° | 50° |
+
+Inchangés pour le Yop : genou 118 à l'armé, 114 au ré-armé, 10 à l'impact, pose d'impact, durées de l'armé et de la frappe, pied d'appui.
+**Visualiseur** : à 360 × 760, options sur une ligne (« Phases », « Repères »), choix de la jambe en haut à droite de la scène, étiquettes déplacées à côté du point quand elles toucheraient un bouton, texte de « Phase suivante » de nouveau lisible.
+**Tests** : `kicktest.py`, tableau `CHAMBER` (seuils estimés) et contrôle de mise en page.
+**À trancher** : genou d'appui du Yop à l'impact, 12° dans la 3D alors que [SO16] mesure environ 31° (erreur de lecture dans la fiche). **Limites** : aucune étude ne mesure l'orientation du tibia ; vu de dessus, le talon part 28 cm sur le côté et rejoint la cible en ligne droite mais en biais. À faire valider par le prof.
+`app/src/main/assets/index.html` n'est pas commité : relancer `python3 dev/build.py` à la fusion.

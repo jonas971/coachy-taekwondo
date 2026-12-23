@@ -31,6 +31,9 @@ Lot « Mouvements détaillés » (23/12/2026, dev/critiques/anatomie.md) : vites
 l'appui au départ du pied, écart épaules-bassin, tête à l'impact, pointe et genou à la réception, mains, limite du cou ; fourchettes
 sourcées ou « est. » dans les tableaux SPEED, HEAD, TWIST et LAND. Ce qui ne peut pas être atteint est affiché « LIMITE » (jamais
 compté comme réussi) et listé à la fin. Les huit coups au sol de kicks2.js passent tous les contrôles, avec leur planche côté + face + dessus.
+Armé des coups poussés (lot Yop, 23/12/2026, retour de Jonas), tableau CHAMBER : tibia et talon (ou plante) vers la cible à l'armé, genou
+haut, écart du talon à la ligne droite pendant l'extension et le ré-armé.
+Visualiseur à 360 × 760 (mode appli) : options sur une ligne, aucune étiquette sur les boutons de vue ou de jambe, texte de « Phase suivante » lisible.
 Ceinture (lot « Apparence 3D ») : pour 5 ceintures du profil, couleur relue sur le nœud à l'écran, dans le visualiseur, la petite
 vue et l'aperçu de l'avatar, et nombre de barrettes ; visualiseur plein écran en mode appli.
 Usage : python3 dev/tests/kicktest.py [id ...]   (après python3 dev/build.py ; avec des id : seulement ces animations)"""
@@ -127,6 +130,30 @@ MOVE_JS = """(id) => { const E = Kick3D._debug.engine(); E.setKick(id, 'm', 'R')
   if (K.land != null) { const F = E.pose(T[K.land]).F, s = F.plant[1] ? 1 : -1, a = Kick3D._debug.rep(id, T[K.land]), b = Kick3D._debug.rep(id, T[K.land + 1]);
     r.land = { ank: a['ankle' + s], knee: a['knee' + s], ank2: b['ankle' + s], knee2: b['knee' + s] }; }
   return r; }"""
+# Armé des coups poussés (lot Yop) : tibia proche de l'horizontale et talon déjà tourné vers la cible [HIC, TKDT, TAEM], extension en ligne
+# droite [KURZ-yop, TPS-side] ; aucune étude trouvée ne mesure ces trois grandeurs : tous les seuils sont est.
+# id : (surface suivie, clés d'armé, tibia max (° sous l'horizontale), écart max talon-cible (°), [(clé de départ, clé d'arrivée, écart max en cm, nom)])
+# écart talon-cible = angle entre la direction où pousse le dessous du talon (perpendiculaire à la semelle) et la cible
+CHAMBER = {
+    "yop": ("heel", [(4, "armé"), (6, "ré-armé")], 30, 40, [(4, 5, 4, "extension"), (5, 6, 4, "retour par le même chemin")]),
+    "furyeu": ("heel", [(4, "armé")], 30, 40, [(4, 5, 4, "extension à côté de la cible")]),
+    # Mireu : coup de face, le tibia reste en biais ; on contrôle la semelle tournée vers la cible et la poussée
+    "mireu": ("ball", [(4, "armé")], None, 55, [(4, 6, 6, "armé, contact, fin de poussée")]),
+}
+CHAMBER_JS = """([id, part, keys, lines]) => { const E = Kick3D._debug.engine(); E.setKick(id, 'm', 'R'); const T = E.tl.T, D = 180 / Math.PI;
+  const at = t => { const { out } = E.pose(t), J = {}; for (const k in out.J) J[k] = out.J[k].clone(); const q = out.seg['foot.R'].q.clone(), sh = J['ankle-1'].clone().sub(J['knee-1']).normalize();
+    return { p: J[part + '-1'], shin: Math.asin(sh.y) * D, sole: Math.acos(Math.max(-1, Math.min(1, sh.clone().set(0, -1, 0).applyQuaternion(q).z))) * D, knee: J['knee-1'].y - J['hip-1'].y, ankle: J['ankle-1'].y, sup: J.knee1.y }; };
+  const line = (a, b) => { const A = at(T[a]).p, u = at(T[b]).p.clone().sub(A).normalize(); let m = 0;
+    for (let i = 0; i <= 60; i++) { const w = at(T[a] + (T[b] - T[a]) * i / 60).p.clone().sub(A); m = Math.max(m, w.addScaledVector(u, -w.dot(u)).length()); } return m * 100; };
+  return { arm: keys.map(k => { const { p, ...r } = at(T[k]); return r; }), dev: lines.map(l => line(...l)) }; }"""
+LAYOUT_JS = """async () => { await Kick3D.open({ kick: 'yop', noLoop: true, paused: true, list: Kick3D.kicks.map(k => k.id) });
+  const R = b => b.getBoundingClientRect(), r = { n: 0, heads: 0, bad: [] }, opts = [...document.querySelectorAll('.k3d-opts button')], W = R(document.querySelector('.k3d'));
+  r.rows = new Set(opts.map(b => Math.round(R(b).top))).size; r.fit = opts.every(b => R(b).left >= W.left && R(b).right <= W.right && b.scrollWidth <= b.clientWidth + 1); r.minH = Math.min(...opts.map(b => R(b).height));
+  for (const k of Kick3D.kicks) for (const view of ['cote', 'face', 'dessus', 'derriere']) { Kick3D._debug.set({ id: k.id, t: 0, view }); const d = Kick3D._debug.engine().tl.dur;
+    for (let i = 0; i < 10; i++) { Kick3D._debug.set({ t: d * i / 10 }); r.n++; const B = [...document.querySelectorAll('.k3d-views button, .k3d-leg')].map(R);
+      for (const e of document.querySelectorAll('.k3d-lbl')) { const q = R(e); if (e.textContent === 'Tête') r.heads++;
+        if (B.some(b => q.left < b.right && q.right > b.left && q.top < b.bottom && q.bottom > b.top)) r.bad.push([k.id, view, e.textContent]); } } }
+  const c = getComputedStyle(document.querySelector('.k3d-next')); r.nx = [c.color, c.backgroundColor]; Kick3D.close(); return r; }"""
 limits = []
 
 def ok(cond, msg):
@@ -224,6 +251,15 @@ async def main():
             if k in SNAP:
                 ok(r["before"] > r["imp"] + 10 and r["after"] > r["imp"] + 10 and r["after6"] >= 60,
                    f"{k} : le genou claque (le plus tendu à l'impact, ré-armé aussitôt) : {r['before']:.0f}° -> {r['imp']:.0f}° -> {r['after']:.0f}° (±0,03 s), {r['after6']:.0f}° à +0,06 s")
+        # ---------- lot Yop : orientation du tibia et du talon à l'armé, trajet en ligne droite ----------
+        for k in [k for k in KICKS if k in CHAMBER]:
+            part, arms, shin, sole, lines = CHAMBER[k]
+            r = await pg.evaluate(CHAMBER_JS, [k, part, [a[0] for a in arms], [list(l[:2]) for l in lines]])
+            for a, (_, nm) in zip(r["arm"], arms):
+                if shin is not None: ok(abs(a["shin"]) <= shin, f"{k} : tibia à {-a['shin']:.0f}° sous l'horizontale, {nm} (≤ {shin}, est. ; « parallèle au sol » [HIC])")
+                ok(a["sole"] <= sole, f"{k} : {'plante' if part == 'ball' else 'talon'} à {a['sole']:.0f}° de la cible, {nm} (≤ {sole}, est.)")
+                ok(a["knee"] > 0.05 and a["ankle"] > a["sup"] + 0.1, f"{k} : genou {a['knee']*100:.0f} cm au-dessus de la hanche, cheville {(a['ankle'] - a['sup'])*100:.0f} cm au-dessus du genou d'appui, {nm} [KURZ-yop]")
+            for d, l in zip(r["dev"], lines): ok(d <= l[2], f"{k} : {'plante' if part == 'ball' else 'talon'} à {d:.1f} cm de la ligne droite au plus, {l[3]} (≤ {l[2]}, est.)")
         # ---------- lot « Mouvements détaillés » : départ, vitesses, dissociation, tête, réception ----------
         for k in KICKS:
             r = await pg.evaluate(f"({MOVE_JS})('{k}')"); fig = k.startswith("f_"); spin = r["yawv"] > 700  # tour en l'air
@@ -348,6 +384,13 @@ async def main():
           const r = document.querySelector('.k3d').getBoundingClientRect(), p = document.querySelector('.phone').getBoundingClientRect(), c = getComputedStyle(document.querySelector('.k3d-play')).color;
           Kick3D.close(); document.body.classList.remove('app'); return [Math.abs(r.left - p.left) + Math.abs(r.width - p.width) + Math.abs(r.height - p.height), c]; }""")
         ok(full[0] < 1 and full[1] == "rgb(255, 255, 255)", f"mode appli : visualiseur plein écran (écart {full[0]:.0f} px), icône de lecture {full[1]}")
+        # visualiseur à 360 × 760, mode appli : options sur une ligne, étiquettes hors des boutons
+        p2 = await br.new_page(viewport={"width": 360, "height": 760}); await p2.goto(SIM + "#app")
+        lay = await p2.evaluate(LAYOUT_JS)
+        ok(lay["rows"] == 1 and lay["fit"] and lay["minH"] >= 44, f"visualiseur 360 × 760 : options sur {lay['rows']} ligne, dans l'écran, hauteur ≥ 44 px ({lay['minH']:.0f})")
+        ok(not lay["bad"] and lay["heads"] > 100, f"visualiseur 360 × 760 : aucune étiquette sur les boutons ({lay['n']} images, {lay['heads']} étiquettes « Tête ») {lay['bad'][:4]}")
+        ok(lay["nx"][0] != lay["nx"][1], f"« Phase suivante » lisible ({lay['nx'][0]} sur {lay['nx'][1]})")
+        await p2.close()
         await pg.click('[data-tab="1"]'); await pg.click('[data-step="1"]'); await pg.wait_for_timeout(400)
         await pg.click('.stsheet [data-act="kick3d"]'); await pg.wait_for_selector(".k3d"); await pg.evaluate("Kick3D._debug.stop()")
         # ---------- lot 3D-3 : figures avancées dans l'appli ----------

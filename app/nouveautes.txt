@@ -1,4 +1,4 @@
-Première version Android de Coachy Taekwondo
-Coups de pied en 3D, avec ton dobok et ta ceinture
-Séances qui s'enchaînent seules, à lire de loin
-Les prochaines versions te seront proposées ici
+Nouveau style : ton parcours suit une ceinture d'étape en étape
+Yop, Furyeu et Mireu tchagui : l'armé est corrigé
+Club un jour non prévu : tu peux maintenant le noter
+Bonnes polices même sans Internet
