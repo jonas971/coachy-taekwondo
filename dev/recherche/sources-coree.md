@@ -186,3 +186,64 @@ Légende : **C** confirme, **N** nuance, **X** contredit, **+** propose mieux, *
 - [YOO13] Yoo S.-H., Ryu J.-S., Park S.-K., Yoon S.-H., « Successful Factor Analysis of 540° Dwihuryeochagi to Apply Free Style Poomsae of Taekwondo », 한국운동역학회지 23(4), 2013. https://koreascience.kr/article/JAKO201305981343242.page (résumé seul)
 - [YOO-ISBS] Yoo S.-H. et al. (Korea National Sport University), « Successful factors of 540° dwihuryeochagi in taekwondo », ISBS. https://ojs.ub.uni-konstanz.de/cpa/article/view/6101/5581 (texte lu)
 - [YU20] Yu S.-H. (유시현), « 태권도 뛰어 앞차기 착지 발 각도에 따른 상해 요인 분석 », 세계태권도문화학회지 11(2), 2020. https://scholar.kyobobook.co.kr/article/detail/4010027757515 (résumé seul)
+
+---
+
+## Action de la jambe du Momdolyo et du 540 momdolyo
+
+Fiche du chercheur « sources coréennes », 23/12/2026. Retour de Jonas : « pour le 540 momdolyo tchagui, je trouve que la jambe est trop droite, compare les modèles 3D avec les vidéos explicatives des ceintures noires ». **Je ne peux pas regarder de vidéo et je n'en ai regardé aucune.** J'ai lu des textes (articles, wikis, études) ; quand je n'ai pas trouvé de grade, je le dis.
+
+### Résumé en 5 lignes
+1. Les sources lues décrivent toutes **trois temps** : un **armé genou plié**, une **extension** de la jambe qui passe un peu à côté de la cible, puis un **crochet** : le genou se plie et le talon revient vers la fesse [NAMU-hoe], [KURZ-hook], [DAREBEE], [NBT].
+2. La biomécanique coréenne (Kyung Hee, 2011) dit que le 뒤후려차기 finit par une **extension de hanche avec une flexion du genou juste avant l'impact** (« poussée-lancer ») [KKI11]. Une thèse américaine mesure un genou plié de **3 à 35°** à l'impact [W89].
+3. Pour le 540 sauté, la seule donnée coréenne sur le genou est que ceux qui réussissent ont le **genou plus tendu à l'impact** que ceux qui échouent (pas de valeur en degrés) [YOO-ISBS]. Il faut donc **un fouet, pas une jambe pliée en crochet court**.
+4. Différence notée par un wiki coréen : en **combat**, on replie le genou après la frappe ; les **équipes de démonstration** gardent plutôt la jambe tendue et ramènent avec la rotation des épaules et de la taille [NAMU-hoe] (avis non sourcé dans le wiki).
+5. La 3D d'avant avait une jambe **presque tendue de l'appel à l'impact** (genou 18 à 40, puis 6 à l'impact) : c'était un balancier, sans armé ni fouet. C'est l'erreur « jambe tendue dès le sol, sans armé » déjà listée dans `cinematique-coups.md` §3.
+
+### Ce que disent les sources (lues)
+- **namu.wiki, « 회축 » (copie namu.moe, mise à jour 16/06/2026), wiki coréen, auteurs anonymes** : le Kukkiwon enregistre le nom **뒤후려차기** ; « 회축 » est le nom courant des années 1990. Pour le coup de la jambe droite : le pied avant pivote, talon levé ; on regarde la cible par-dessus l'épaule ; on lève la jambe arrière **genou plié, à environ 45°**, plante du pied vers l'avant ; lever la jambe tendue est possible mais plus lent et dur pour le dos ; **on tend la jambe au point de frappe** et on frappe avec le talon (ou la plante). Les combattants **replient le genou** après la frappe (pour enchaîner) ; les démonstrateurs gardent plutôt la jambe tendue et ramènent par la rotation. Style WT : le haut du corps se tourne à l'opposé du coup, plus rapide mais moins stable [NAMU-hoe] (texte lu ; wiki, non vérifié ; pas de section sur le 540).
+- **Kim Y.K., Kim Y.H., Im S.J. (2011), Kyung Hee University (génie mécanique et département de taekwondo), *J Sports Sci Med* 10 : 31-38** : 뒤후려차기 vers une cible haute, 0,36 s de la levée du pied à l'impact ; amplitude du genou 81,2° ; abduction de hanche 58,6°. Le coup « se termine par une extension de hanche avec une légère flexion du genou » ; la coordination passe d'une extension hanche + genou à une **extension de hanche + flexion du genou juste avant l'impact** (continuum « poussée-lancer »), ce qui relance la vitesse du pied à la fin [KKI11] (texte lu ; le tableau des valeurs n'était pas lisible).
+- **Wohlin (1989), mémoire de master, Montana State University** : genou plié de **3 à 35°** à l'impact (angle inclus 145-177°), 3 compétiteurs, cible à hauteur de tête [W89] (déjà dans `cinematique-coups.md` §3).
+- **Yoo S.-H., Ryu J.-S., Park S.-K. et al., « Successful Factors of 540° Dwihuryeochagi in Taekwondo », ISBS (20 athlètes du championnat de casse 2012)** : le **genou est plus tendu à l'impact** (angle plus grand) dans le groupe qui réussit (p < 0,05) ; les auteurs parlent d'une **extension maximale de la hanche et du genou** juste avant la frappe ; la phase de frappe est plus courte et la réception plus longue chez ceux qui réussissent [YOO-ISBS] (texte lu ; aucune valeur en degrés).
+- **Kang D.-K., Kang S.-J., Yu Y.-J. (2013), « 540° 뒤후려차기의 운동역학적 분석 », 한국운동역학회지 23(1) : 19-24** : la jambe qui frappe n'est mesurée que par la vitesse du pied (pic 8,79 m/s à environ 75 % de la frappe) ; **aucun angle de genou** [KANG13] (texte lu).
+- **Kim Jae-woo (2011), 한국기술교육대학교, EMG du 뒤후려차기 (experts contre débutants)** : cite Kim Seong-ha (2002) : on **lève la jambe genou plié** à la préparation et on **tend le genou au moment de frapper** pour accélérer le pied ; les experts activent davantage le vaste externe [KIM-JW11] (texte lu ; pas d'angle).
+- **Thomas Kurz (auteur de *Science of Sports Training*), « Common Errors in Basic Kicks: Hook Kick », Stadion** : armé genou au-dessus de la ceinture, cuisse tournée vers la cible, jambe **moins repliée** qu'au tolyo ; puis « fouette la jambe vers la cible **comme pour l'accrocher avec le talon et la ramener à la fesse** » ; dans le retourné, la jambe « s'envole » puis on la ramène derrière soi ; impact à 180° du tour [KURZ-hook] (texte lu ; pas de grade indiqué).
+- **Darebee, « A complete guide to spinning kicks »** (site, auteur non nommé) : genou arrière à l'armé, jambe et bras serrés pour tourner vite ; jambe tendue un peu au-delà du côté de la cible ; elle balaie la cible, frappe du talon ; **le genou se plie à la fin du balayage** pour faire passer le talon [DAREBEE] (texte lu).
+- **Taekwondo Preschool, « Spin Hook Kick » et « Jumping Spin Hook Kick »** (site, auteur non nommé) : la jambe arrière vient de derrière le dos, **reste tendue sur le côté** et fouette ; on vise un peu à côté de la cible, puis on revient sur elle ; regard par-dessus l'épaule [TPS-hook] (texte lu). C'est la version « jambe tendue », proche des démonstrateurs décrits par namu.
+- **Hee Il Cho (près de 60 ans de pratique), interview *Black Belt* (2012, rééditée 2024)** : pour le crochet intérieur, « si tu l'accroches un peu en **pliant la jambe juste avant le contact**, tu frappes avec le côté du talon » [CHO12] (texte lu ; pas le spinning hook lui-même).
+- Lus sans rien sur la jambe : forum MartialTalk « 540 spinning hook kick » (ceintures de couleur ; conseil : ouvrir le genou à l'armé pour libérer la hanche), MixedMartialArts « 540 in 5 minutes » (la page ne décrit que la vidéo), Brit + Co (Common Sense Martial Arts : ramener la jambe tout de suite après la cible), Taekwondo Wiki (fandom). Non trouvés : un texte du Kukkiwon ou d'un démonstrateur K-Tigers sur le genou du 540 ; les angles de Son et al. (2007) et Ma (2007), cités par Kang 2013, pas lus.
+
+### Établi, avis, non vérifié
+- **Établi (mesures)** : genou plié de 3 à 35° à l'impact [W89] ; flexion du genou qui commence juste avant l'impact, hanche en extension [KKI11] ; au 540, genou plus tendu à l'impact chez ceux qui réussissent [YOO-ISBS].
+- **Avis d'entraîneurs et de wikis** : armé genou plié [NAMU-hoe], [DAREBEE], [KURZ-hook] ; talon ramené vers la fesse [KURZ-hook] ; jambe tendue chez les démonstrateurs [NAMU-hoe], [TPS-hook].
+- **Non vérifié** : aucune mesure du genou pendant le vol du 540 (armé, tour). Les valeurs ci-dessous en l'air sont des **estimations**.
+
+### Angles du genou de la jambe qui frappe retenus (flexion, 0 = tendu)
+| Phase | Momdolyo au sol (`momdolyo`) | 540 momdolyo (`f_540momdolyo`) | Source |
+|---|---|---|---|
+| Départ de la jambe (fin du pivot / du demi-tour) | 70 | 60 | armé genou plié [NAMU-hoe] ; valeur est. |
+| Montée / appel | 60 | 85 | jambe lancée large [KANG13] mais pliée [NAMU-hoe, KURZ-hook] ; est. |
+| Tour en l'air, jambes groupées | — | 100 | est. : jambe repliée = tour plus rapide (bras serrés [KANG13]) |
+| Ouverture vers le côté de la cible | — | 65 | est. |
+| Extension, pied à côté de la cible | 10 | 12 | extension avant la cible [KIM-JW11, NBT, DAREBEE] ; « genou plus tendu » [YOO-ISBS] |
+| **Impact : le fouet** | **28** | **28** | 3-35 [W89] ; flexion juste avant l'impact [KKI11] ; pas plus, car les meilleurs ont le genou plus tendu [YOO-ISBS] |
+| Crochet : talon vers la fesse | 110 | 115 | [KURZ-hook], [NBT] ; 90-110 dans `cinematique-coups.md` §3 |
+Avant correction : Momdolyo 52 → 47 → 8 à l'impact ; 540 momdolyo 26 → 19 (appel) → 32 → 40 → 6 à l'impact. Dans les deux, le genou **se plie pendant l'impact** (contrôlé par `kicktest.py` : 15 → 28 → 57° sur ±0,03 s au sol, 14 → 28 → 76° pour le 540).
+
+### Ce que ça change pour Coachy Taekwondo
+- 3D : `momdolyo` et `f_540momdolyo` refaits avec armé, extension, fouet et talon vers la fesse ; consignes de phase « Le fouet » et « Le talon vers la fesse » ; contrôle du genou par phase dans `kicktest.py`.
+- **Demande à ton prof** possible : « jambe tendue » (démonstration) ou « genou qui se replie » (combat) après la cible [NAMU-hoe].
+- Le cheat 720 (`f_720`) frappe encore genou à 6° (même crochet) : à revoir de la même façon si Jonas le demande.
+
+### Sources de cette section
+- [NAMU-hoe] namu.wiki, « 회축 » (copie namu.moe, révision du 16/06/2026). https://namu.moe/w/%ED%9A%8C%EC%B6%95 (texte lu ; thewiki.kr bloqué)
+- [KKI11] Kim Y.K., Kim Y.H., Im S.J. (2011). Inter-joint coordination in producing kicking velocity of taekwondo kicks. *J Sports Sci Med* 10 : 31-38. https://jssm.org/jssm-10-31.xml-Fulltext
+- [W89] Wohlin S.G. (1989). A biomechanical description of the taekwondo turning hook kick. Montana State University. https://scholarworks.montana.edu/server/api/core/bitstreams/7aec9042-b60a-42bd-b2e4-fca63d1129c4/content (lu lors de la fiche cinématique)
+- [YOO-ISBS] Yoo S.-H., Ryu J.-S., Park S.-K., Yoon S.-H., Gil H.-J., Kim J.-N., Park S.-H. Successful factors of 540° dwihuryeochagi in taekwondo. ISBS Proceedings. https://ojs.ub.uni-konstanz.de/cpa/article/view/6101/5581
+- [KANG13] Kang D.-K., Kang S.-J., Yu Y.-J. (2013). A biomechanical analysis of 540° dwihuryeochagi of taekwondo. 한국운동역학회지 23(1) : 19-24. https://koreascience.kr/article/JAKO201332479080067.pdf
+- [KIM-JW11] 김재우 (2011). 태권도 뒤후려차기 동작시 숙련자와 비숙련자의 근전도 비교. 한국실천공학교육학회논문지 3(1). https://koreascience.kr/article/JAKO201123061362632.pdf
+- [KURZ-hook] Kurz T. Common Errors in Basic Kicks: Hook Kick. Stadion Publishing. https://stadionbooks.com/?p=1905
+- [DAREBEE] Darebee. A complete guide to spinning kicks. https://darebee.com/fitness/a-complete-guide-to-spinning-kicks.html
+- [TPS-hook] Taekwondo Preschool. Spin Hook Kick ; Jumping Spin Hook Kick. https://taekwondopreschool.com/spinhookkick.html ; https://taekwondopreschool.com/jumping_spinhook_kick.html
+- [CHO12] Chung G. Kick fix: taekwondo legend Hee Il Cho corrects the most common kicking problems. *Black Belt* (2012, en ligne 2024). https://www.blackbeltmag.com/post/kick-fix-taekwondo-legend-hee-il-cho-corrects-the-most-common-kicking-problems
+- [NBT] voir `cinematique-coups.md` (le pied s'étend environ 40° à côté de la cible, genou qui se replie près de la cible).

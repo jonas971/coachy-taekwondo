@@ -154,36 +154,46 @@ export const DRILLS = {
     // profonde » [KURZ-hook], « le tronc fait tourner » [HWANG15]). Talon sur la ligne de la cible à l'impact (écart
     // < 5 cm), à ≈ 1 m (ventre). Pied d'appui −198 : talon d'appui à 18° de la cible (avant : 56°).
     // Hauteur : ventre, pas la tête (étape 1 : « jambe basse ») ; le talon sort à droite, monte, traverse la ligne puis repart à gauche.
+    // Action de la jambe (retour de Jonas, 23/12/2026, « jambe trop droite » ; sources-coree.md, « Action de la jambe du
+    // Momdolyo et du 540 momdolyo ») : avant, genou 44-46 puis 6 à l'impact (jambe tendue qui balaie). Maintenant : armé
+    // genou plié (70) [NAMU-hoe], genou encore plié en montant (60), extension à côté de la cible (10) [NBT, KURZ-hook],
+    // fouet : genou déjà plié à l'impact (28) [KKI11, W89], puis talon vers la fesse (110) [KURZ-hook]. Valeurs estimées.
     id: 'momdolyo', name: 'Momdolyo tchagui', ko: '뒤후려차기', fr: 'coup de pied retourné circulaire', dur: 1.5, strike: 'talon', side: 'frappe',
     keys: [
       { ts: 0, e: 'l', ...G() },
       // pivot du pied avant, la tête tourne la première (0,19 ; cou −70 à −90 [KURZ-hook, W89])
       { ts: 0.27, e: 'l', ...G({ pel: [-92, 8, 0], sp: [4, 0, -10], hd: [8, 0, -40], w: 0.72, fL: [FRONT[0], FRONT[1], -110, 14], fR: [BACK[0], BACK[1], -92, 24], kneeL: 25, ...TIGHT }) },
-      // fin de la poussée : le pied droit décolle (0,25 ; hanche 20, genou 40)
+      // fin de la poussée : le pied droit décolle, genou qui se plie (armé : 70) [NAMU-hoe : « genou plié, levé à 45° »]
       { ts: 0.4, e: 'l', pel: [-128, 12, 0], sp: [4, 0, -12], hd: [8, 0, -70], w: 1, fL: [FRONT[0], FRONT[1], -150, 16], kneeL: 27,
-        hipR: [20, 14, 0], kneeR: 44, ankR: 0, ...TIGHT },
-      // montée de la jambe vers le côté et l'arrière (0,38 ; abd 40-55, genou 30-60 ; le tronc commence à se pencher loin de la cible)
+        hipR: [24, 22, 0], kneeR: 70, ankR: 0, ...TIGHT },
+      // montée de la jambe vers le côté et l'arrière, genou encore plié (60) ; le tronc commence à se pencher loin de la cible
       { ts: 0.56, e: 'l', pel: [-178, 10, 14], sp: [2, 8, -10], hd: [6, -8, -62], w: 1, fL: [FRONT[0], FRONT[1], -165, 16], kneeL: 27,
-        hipR: [10, 42, 0], kneeR: 46, ankR: 4, ...TIGHT },
-      // impact (0,49) : bassin −232 (sources-coree.md §4.4) ; genou ≈ 5 (3-35 [W89]) ; hanche −40 (extension), abd 42 ;
-      // tronc penché loin de la cible (bassin +28 en avant, +20 sur le côté, tronc +10) ; tête par-dessus l'épaule ; bras droit vers l'arrière
-      { ts: 0.7, e: 'i', pel: [-232, 28, 20], sp: [0, 10, -14], hd: [6, -16, -80], w: 1, fL: [FRONT[0], FRONT[1], -198, 14], kneeL: 25,
-        hipR: [-40, 42, 0], kneeR: 6, ankR: 4, shL: [60, 18, 35], elL: 116, shR: [-10, 30, 0], elR: 40 },
-      // crochet : le genou se replie près de la cible (0,58 ; genou 90-110), le tronc se redresse
+        hipR: [10, 44, 0], kneeR: 60, ankR: 4, ...TIGHT },
+      // extension : la jambe se tend sur le côté, le pied passe à côté de la cible (genou 10) [NBT, KURZ-hook, DAREBEE]
+      { ts: 0.645, e: 'i', pel: [-210, 22, 18], sp: [1, 9, -12], hd: [6, -14, -74], w: 1, fL: [FRONT[0], FRONT[1], -186, 15], kneeL: 26,
+        hipR: [-24, 44, 0], kneeR: 10, ankR: 4, shL: [56, 16, 35], elL: 118, shR: [10, 24, 10], elR: 70 },
+      // impact (0,49) : bassin −228 (sources-coree.md §4.4 : −225/−240) ; le fouet : genou qui se plie déjà (28 ; 3-35 [W89] ;
+      // flexion du genou juste avant l'impact [KKI11]) ; hanche −40 (extension), abduction 36 ; tronc penché loin de la cible
+      // (bassin +24 en avant, +18 sur le côté) ; tête par-dessus l'épaule. Le genou plié raccourcit la jambe : pour garder le
+      // talon sur la ligne de la cible (écart 2 cm) à hauteur de ventre (1,06 m), lacet −228 au lieu de −232 (mesuré).
+      { ts: 0.7, e: 'l', pel: [-228, 24, 18], sp: [0, 10, -14], hd: [6, -16, -80], w: 1, fL: [FRONT[0], FRONT[1], -198, 14], kneeL: 25,
+        hipR: [-40, 36, 0], kneeR: 28, ankR: 4, shL: [60, 18, 35], elL: 116, shR: [-10, 30, 0], elR: 40 },
+      // crochet : le talon file vers la fesse (genou 110) [KURZ-hook], le tronc se redresse
       { ts: 0.84, e: 'o', pel: [-292, 10, 10], sp: [2, 6, -6], hd: [8, -10, -50], w: 1, fL: [FRONT[0], FRONT[1], -252, 14], kneeL: 26,
-        hipR: [-6, 32, 0], kneeR: 100, ankR: 6, ...TIGHT },
+        hipR: [-6, 32, 0], kneeR: 110, ankR: 6, ...TIGHT },
       // pied posé derrière après le tour complet (0,80)
       { ts: 1.15, e: 'io', ...G({ pel: [-408, 4, 0], hd: [8, 0, 46], w: 0.62, fL: [FRONT[0], FRONT[1], -386, 6], fR: [BACK[0], BACK[1], -424, 12, 'new'], kneeR: 22 }) },
       { ts: 1.5, e: 'io', ...G({ pel: [-420, 4, 0], fL: [FRONT[0], FRONT[1], -390, 4], fR: [BACK[0], BACK[1], -430, 12] }) },
     ],
     phases: [
       { from: 0, to: 1, name: 'Le regard part en premier', cue: 'Repère la cible et tourne la tête vers ton épaule arrière avant les épaules et les hanches.', focus: ['tete'] },
-      { from: 1, to: 3, name: 'Pivot et montée de la jambe', cue: 'Pivote sur la plante, pied d\'appui relâché : c\'est le tronc qui fait tourner. La jambe monte sur le côté et vers l\'arrière, le tronc se penche loin de la cible.', focus: ['appui', 'genou', 'tete'] },
-      { from: 3, to: 4, name: 'La frappe', cue: 'Le talon traverse la cible à hauteur de ventre, jambe presque tendue, talon d\'appui tourné vers la cible.', focus: ['pied', 'hanche'] },
-      { from: 4, to: 5, name: 'Le crochet', cue: 'Replie le genou juste après la cible : le talon va vers la fesse.', focus: ['genou'] },
-      { from: 5, to: 7, name: 'Retour en garde', cue: 'Finis le tour et repose le pied derrière, garde haute.', focus: ['appui'] },
+      { from: 1, to: 3, name: 'Pivot et armé', cue: 'Pivote sur la plante, pied d\'appui relâché : c\'est le tronc qui fait tourner. La jambe monte genou plié, sur le côté et vers l\'arrière.', focus: ['appui', 'genou', 'tete'] },
+      { from: 3, to: 4, name: 'Extension', cue: 'La jambe se tend sur le côté, le tronc se penche loin de la cible : le pied passe un peu à côté de la cible.', focus: ['genou', 'hanche'] },
+      { from: 4, to: 5, name: 'Le fouet', cue: 'Le talon traverse la cible à hauteur de ventre et le genou se plie déjà : tu accroches la cible avec le talon. Talon d\'appui tourné vers la cible.', focus: ['pied', 'genou'] },
+      { from: 5, to: 6, name: 'Le talon vers la fesse', cue: 'Continue de plier le genou : le talon file vers la fesse.', focus: ['genou'] },
+      { from: 6, to: 8, name: 'Retour en garde', cue: 'Finis le tour et repose le pied derrière, garde haute.', focus: ['appui'] },
     ],
-    ghosts: [0, 3, 4, 5], impact: 4, trace: [3, 5],
+    ghosts: [0, 2, 4, 5, 6], impact: 5, trace: [3, 6],
   }),
 
   /* ---------- étape 2 : genou d'élan, sauts tournés (phase aérienne) ---------- */

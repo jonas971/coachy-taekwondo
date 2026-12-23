@@ -176,10 +176,18 @@ const F_540 = mk({
 /* ======================= 3. 540 momdolyo tchagui (540도 뒤후려차기), le « 540 » coréen ======================= */
 // [KANG13] (11 démonstrateurs des équipes nationale et du Kukkiwon) : 180° au sol (0,40 s, pic 3,3 fois le poids), puis saut ;
 // la jambe d'élan, lancée large, devient la jambe qui frappe en l'air ; vol 0,60 s, tronc à 810°/s vers 45 % du vol, centre de
-// masse à 0,88 fois la taille. [YOO13, YOO-ISBS] : monter vite, frappe courte, jambe bien tendue à l'impact, réception plus
-// longue. [PARK24] réception articulations fléchies. Frappe : Momdolyo tchagui (drills.js) repris en l'air, impact à −600
-// (540 depuis la garde). Réception sur la jambe d'appel, puis l'autre pied se pose devant (est. : aucune source ne nomme la
-// jambe de réception) ; garde inversée (pied droit devant) au lacet −660.
+// masse à 0,88 fois la taille. [YOO13, YOO-ISBS] : monter vite, frappe courte, genou plus tendu à l'impact chez ceux qui
+// réussissent, réception plus longue. [PARK24] réception articulations fléchies. Frappe : Momdolyo tchagui (drills.js) repris
+// en l'air, impact à −600 (540 depuis la garde). Réception sur la jambe d'appel, puis l'autre pied se pose devant (est. :
+// aucune source ne nomme la jambe de réception) ; garde inversée (pied droit devant) au lacet −660.
+// Action de la jambe qui frappe (retour de Jonas, 23/12/2026 : « la jambe est trop droite » ; sources-coree.md, section
+// « Action de la jambe du Momdolyo et du 540 momdolyo ») : avant, la jambe d'élan restait presque tendue de l'appel à
+// l'impact (genou 18-40, 6 à l'impact), en balancier. Maintenant : genou plié dès qu'elle quitte le sol (60) et à l'appel
+// (85) [NAMU-hoe : armé genou plié ; KURZ-hook], armé serré pendant le tour le plus rapide (100) [KANG13 + est. : jambe
+// repliée = inertie plus faible], ouverture vers le côté de la cible (65), extension à côté de la cible (12) [NBT, KURZ-hook,
+// DAREBEE], puis le fouet : le genou se plie déjà à l'impact (28) [KKI11 : extension de hanche et flexion du genou juste
+// avant l'impact ; W89 : 3 à 35] et le talon file vers la fesse (115) [KURZ-hook : « comme pour l'accrocher avec le talon et
+// le ramener à la fesse »]. 28 et non 40 : les meilleurs ont le genou plus tendu à l'impact [YOO-ISBS].
 const F_540M = mk({
   id: 'f_540momdolyo', name: '540 momdolyo tchagui', ko: '540도 뒤후려차기', fr: 'Momdolyo tchagui sauté avec un tour et demi (le « 540 » coréen)', dur: 2.1, strike: 'talon', side: 'frappe',
   club: 'Étape 6 : au club seulement.',
@@ -188,28 +196,32 @@ const F_540M = mk({
     { ts: 0, e: 'l', ...G() },
     // la tête part la première, pivot du pied avant [KURZ-hook, TKDBASE]
     { ts: 0.18, e: 'l', ...G({ pel: [-92, 8, 0], sp: [4, 0, -10], hd: [8, 0, -42], w: 0.75, fL: [FRONT[0], FRONT[1], -112, 14], fR: [BACK[0], BACK[1], -92, 26], kneeL: 30, ...TIGHT }) },
-    // fin des 180° au sol, flexion d'impulsion profonde (genou 52, [LEE20]) ; la jambe d'élan part, lancée large [KANG13]
+    // fin des 180° au sol, flexion d'impulsion profonde (genou 52, [LEE20]) ; la jambe d'élan part large, genou qui se plie (60)
     { ts: 0.42, e: 'l', pel: [-205, 14, 0], sp: [8, 0, -10], hd: [6, 0, -70], w: 1, fL: [FRONT[0], FRONT[1], -215, 12], kneeL: 52,
-      hipR: [30, 40, 0], kneeR: 26, ankR: -10, ...ARMS_BACK },
-    // appel (180° depuis la garde) : jambe d'appel tendue sur la plante, jambe d'élan lancée haut et large, bras qui montent puis se serrent
+      hipR: [34, 42, 0], kneeR: 60, ankR: -10, ...ARMS_BACK },
+    // appel (180° depuis la garde) : jambe d'appel tendue sur la plante ; jambe d'élan lancée haut et large, genou plié (85) ;
+    // bras qui montent puis se serrent
     { ts: 0.56, e: 'i', pel: [-240, 4, 0], sp: [2, 0, -6], hd: [6, 0, -60], w: 1, fL: [FRONT[0], FRONT[1], -248, 32], kneeL: 8, ankL: -30,
-      hipR: [70, 46, 0], kneeR: 18, ankR: -20, shL: [96, 20, 20], elL: 90, shR: [96, 20, 20], elR: 90 },
-    // montée : la jambe d'appel se groupe, la jambe d'élan reste large ; bras serrés (tour le plus rapide vers 45 % du vol [KANG13])
+      hipR: [72, 44, 0], kneeR: 85, ankR: -20, shL: [96, 20, 20], elL: 90, shR: [96, 20, 20], elR: 90 },
+    // montée : les deux jambes groupées (genou d'élan 100), bras serrés : tour le plus rapide vers 45 % du vol [KANG13]
     { ts: 0.72, e: 'l', air: true, pel: [-370, 6, 4], sp: [2, 2, -6], hd: [6, 0, -50], hipL: [80, 8, 0], kneeL: 110, ankL: -30,
-      hipR: [58, 50, 0], kneeR: 30, ankR: -20, ...TIGHT },
-    // sommet : la jambe d'élan passe sur le côté, le tronc commence à se pencher loin de la cible
+      hipR: [66, 44, 0], kneeR: 100, ankR: -20, ...TIGHT },
+    // sommet : le genou de la jambe qui frappe s'ouvre vers le côté de la cible (65), le tronc commence à se pencher loin de la cible
     { ts: 0.86, e: 'l', air: true, pel: [-500, 12, 12], sp: [2, 6, -10], hd: [6, -8, -66], hipL: [78, 8, 0], kneeL: 108, ankL: -30,
-      hipR: [16, 44, 0], kneeR: 40, ankR: 0, ...TIGHT },
-    // impact (−600) : jambe tendue (genou 6 ; « jambe bien tendue à l'impact » [YOO13]), hanche en extension, tronc penché loin
-    // de la cible, regard par-dessus l'épaule (Momdolyo tchagui, drills.js) ; la jambe d'appel reste groupée
-    { ts: 0.98, e: 'i', air: true, pel: [-600, 24, 18], sp: [0, 10, -14], hd: [6, -16, -80], hipL: [66, 8, 0], kneeL: 96, ankL: -30,
-      hipR: [-36, 50, 0], kneeR: 6, ankR: 4, shL: [60, 18, 35], elL: 116, shR: [-10, 30, 0], elR: 40 },
-    // crochet : le genou se replie juste après la cible ; la jambe d'appel descend pour la réception
+      hipR: [26, 50, 0], kneeR: 65, ankR: 0, ...TIGHT },
+    // extension : la jambe se tend sur le côté, le pied passe à côté de la cible [NBT : environ 40° à côté de la cible]
+    { ts: 0.935, e: 'i', air: true, pel: [-560, 20, 16], sp: [1, 9, -12], hd: [6, -14, -76], hipL: [70, 8, 0], kneeL: 100, ankL: -30,
+      hipR: [-14, 52, 0], kneeR: 12, ankR: 4, shL: [56, 16, 35], elL: 118, shR: [10, 24, 10], elR: 70 },
+    // impact (−600) : le fouet, le genou se plie déjà (28) [KKI11, W89], hanche en extension, tronc penché loin de la cible,
+    // regard par-dessus l'épaule (Momdolyo tchagui, drills.js) ; la jambe d'appel reste groupée
+    { ts: 0.98, e: 'l', air: true, pel: [-600, 24, 18], sp: [0, 10, -14], hd: [6, -16, -80], hipL: [66, 8, 0], kneeL: 96, ankL: -30,
+      hipR: [-38, 58, 0], kneeR: 28, ankR: 4, shL: [60, 18, 35], elL: 116, shR: [-10, 30, 0], elR: 40 },
+    // crochet : le talon file vers la fesse (genou 115) [KURZ-hook] ; la jambe d'appel descend pour la réception
     { ts: 1.07, e: 'o', air: true, pel: [-640, 10, 8], sp: [2, 6, -6], hd: [8, -8, -50], hipL: [36, 6, 0], kneeL: 40, ankL: -24,
-      hipR: [-4, 30, 0], kneeR: 96, ankR: 6, ...TIGHT },
+      hipR: [-4, 30, 0], kneeR: 115, ankR: 6, ...TIGHT },
     // réception sur la jambe d'appel (vol 0,56 -> 1,16 = 0,60 s [KANG13]), plante puis talon ; réception longue et fléchie [YOO13, PARK24]
     { ts: 1.16, e: 'l', pel: [-652, 6, 0], sp: [4, 0, -4], hd: [8, 0, -60], w: 1, fL: [0.10, 0.70, -654, 22, 'new'], kneeL: 28,
-      hipR: [10, 26, 0], kneeR: 90, ankR: 0, ...TIGHT },
+      hipR: [10, 26, 0], kneeR: 95, ankR: 0, ...TIGHT },
     { ts: 1.36, e: 'o', pel: [-656, 14, 0], sp: [8, 0, -4], hd: [8, 0, -64], w: 1, fL: [0.10, 0.70, -652, 0], kneeL: 50,
       hipR: [20, 20, 0], kneeR: 84, ankR: 0, ...TIGHT },
     // l'autre pied se pose devant : garde pied droit devant, lacet −660 (= +60 − 720)
@@ -218,17 +230,18 @@ const F_540M = mk({
   ],
   phases: [
     { from: 0, to: 1, name: 'Le regard part en premier', cue: 'Repère la cible et tourne la tête vers ton épaule arrière avant les épaules et les hanches.', focus: ['tete'] },
-    { from: 1, to: 2, name: 'Demi-tour au sol, flexion', cue: 'Un demi-tour sur la plante du pied avant ; descends bien sur la jambe d\'appui, la jambe arrière part large.', focus: ['appui', 'genou'] },
-    { from: 2, to: 3, name: 'L\'appel', cue: 'Pousse vers le haut, vite : la jambe arrière, lancée large et haut, entraîne le tour.', focus: ['appui', 'genou'] },
-    { from: 3, to: 5, name: 'Le tour en l\'air', cue: 'Bras serrés, jambe d\'appel groupée : tu tournes un tour complet en l\'air, la tête arrive la première.', focus: ['tete'] },
-    { from: 5, to: 6, name: 'La frappe', cue: 'Le talon traverse la cible, jambe tendue, tronc penché loin de la cible : c\'est un Momdolyo tchagui.', focus: ['pied', 'hanche'] },
-    { from: 6, to: 7, name: 'Le crochet', cue: 'Replie le genou juste après la cible ; la jambe d\'appel descend sous toi.', focus: ['genou'] },
-    { from: 7, to: 9, name: 'Réception sur la jambe d\'appel', cue: 'Plante puis talon, genou bien fléchi : la réception dure, tu amortis.', focus: ['appui'] },
-    { from: 9, to: 11, name: 'Retour en garde', cue: 'L\'autre pied se pose devant : tu finis en garde inversée.', focus: ['appui'] },
+    { from: 1, to: 2, name: 'Demi-tour au sol, flexion', cue: 'Un demi-tour sur la plante du pied avant ; descends bien sur la jambe d\'appui, la jambe arrière part large, genou qui se plie.', focus: ['appui', 'genou'] },
+    { from: 2, to: 3, name: 'L\'appel', cue: 'Pousse vers le haut, vite : la jambe arrière, lancée large et haut, genou plié, entraîne le tour.', focus: ['appui', 'genou'] },
+    { from: 3, to: 5, name: 'Le tour en l\'air, jambes pliées', cue: 'Bras serrés, les deux genoux pliés près du corps : tu tournes plus vite. La tête arrive la première.', focus: ['tete', 'genou'] },
+    { from: 5, to: 6, name: 'Ouverture et extension', cue: 'Le genou s\'ouvre vers le côté de la cible, puis la jambe se tend : le pied passe un peu à côté de la cible.', focus: ['genou', 'hanche'] },
+    { from: 6, to: 7, name: 'Le fouet', cue: 'Le talon traverse la cible et le genou se plie déjà : tu accroches la cible avec le talon. Tronc penché loin de la cible.', focus: ['pied', 'genou'] },
+    { from: 7, to: 8, name: 'Le talon vers la fesse', cue: 'Continue de plier : le talon file vers la fesse ; la jambe d\'appel descend sous toi.', focus: ['genou'] },
+    { from: 8, to: 10, name: 'Réception sur la jambe d\'appel', cue: 'Plante puis talon, genou bien fléchi : la réception dure, tu amortis.', focus: ['appui'] },
+    { from: 10, to: 12, name: 'Retour en garde', cue: 'L\'autre pied se pose devant : tu finis en garde inversée.', focus: ['appui'] },
   ],
-  ghosts: [0, 3, 5, 6, 8], impact: 6, trace: [5, 7], air: [3, 8], land: 8, focusSide: { appui: [1, -1] },
-  src: 'Kang 2013 (équipes de démonstration nationale et du Kukkiwon : 180° au sol en 0,4 s, jambe d\'élan lancée large qui frappe, vol 0,60 s, tronc à 810°/s) ; Yoo 2013 (monter vite, jambe tendue à l\'impact, réception longue) ; Son 2015 (mollets, tibial, abdominaux) ; Park 2024 (réception fléchie) ; Momdolyo tchagui : fiche cinématique §3 et sources-coree.md §4.4.',
-  est: 'Estimé : angles en l\'air ; jambe de réception (aucune source ne la nomme : ici la jambe d\'appel, demande à ton prof) ; hauteur 44 cm calculée depuis le vol mesuré (h = g·t²/8).',
+  ghosts: [0, 3, 4, 6, 7, 8], impact: 7, trace: [5, 8], air: [3, 9], land: 9, focusSide: { appui: [1, -1] },
+  src: 'Kang 2013 (équipes de démonstration nationale et du Kukkiwon : 180° au sol en 0,4 s, jambe d\'élan lancée large qui frappe, vol 0,60 s, tronc à 810°/s) ; Yoo 2013 (monter vite, genou plus tendu à l\'impact chez ceux qui réussissent, réception longue) ; action de la jambe : namu.wiki « 회축 » (armé genou plié puis extension vers la cible), Kim, Kim et Im 2011 (Kyung Hee : extension de hanche et flexion du genou juste avant l\'impact), Wohlin 1989 (genou plié de 3 à 35° à l\'impact), Kurz (le talon accroche la cible et revient vers la fesse) ; Son 2015 (mollets, tibial, abdominaux) ; Park 2024 (réception fléchie) ; fiche cinématique §3 et sources-coree.md (§4.4 et « Action de la jambe »).',
+  est: 'Estimé : angles en l\'air, dont le genou de la jambe qui frappe (85 à l\'appel, 100 pendant le tour, 12 à l\'extension, 28 à l\'impact, 115 après : aucune mesure du genou sur le 540) ; jambe de réception (aucune source ne la nomme : ici la jambe d\'appel, demande à ton prof) ; hauteur 44 cm calculée depuis le vol mesuré (h = g·t²/8).',
 });
 
 /* ======================= 4. Cheat 720 ======================= */

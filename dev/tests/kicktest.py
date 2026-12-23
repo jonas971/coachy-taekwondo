@@ -22,6 +22,9 @@ Lot 3D-3 (figures avancées, ids f_*, au club seulement), contrôles en plus, pa
   - intégration : boutons 3D des étapes 4 et 6 avec l'étiquette « au club seulement », carte « Coups en 3D », aucune figure
     dans les séances maison (bloc Technique).
   Planches k3d_f_*.png : côté, face et dessus.
+Genou de la jambe qui frappe, par phase (retour de Jonas du 23/12/2026, « jambe trop droite » ; sources-coree.md, « Action de
+la jambe du Momdolyo et du 540 momdolyo ») pour momdolyo et f_540momdolyo : armé genou plié, extension avant la cible, genou
+déjà plié à l'impact ET en train de se plier (le fouet), talon vers la fesse après la cible (valeurs du tableau KNEE).
 Usage : python3 dev/tests/kicktest.py [id ...]   (après python3 dev/build.py ; avec des id : seulement ces animations)"""
 import asyncio, json, os, sys
 from playwright.async_api import async_playwright
@@ -34,6 +37,14 @@ CHROME = ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftsha
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 ONLY = sys.argv[1:]
 fails = []
+# genou de la jambe qui frappe (flexion, 0 = tendu) : (indice de clé, min, max, nom de la phase)
+KNEE = {
+    "momdolyo": [(2, 55, 90, "armé, genou plié"), (3, 45, 80, "montée, genou encore plié"), (4, 0, 20, "extension à côté de la cible"),
+                 (5, 18, 38, "impact : le fouet"), (6, 95, 125, "talon vers la fesse")],
+    "f_540momdolyo": [(2, 45, 80, "fin du demi-tour au sol"), (3, 70, 100, "appel, genou plié"), (4, 85, 120, "tour en l'air, jambes groupées"),
+                      (5, 50, 80, "ouverture"), (6, 0, 20, "extension à côté de la cible"), (7, 18, 38, "impact : le fouet"),
+                      (8, 100, 130, "talon vers la fesse")],
+}
 
 def ok(cond, msg):
     print(("OK    " if cond else "ÉCHEC ") + msg)
@@ -107,6 +118,17 @@ async def main():
                 A = r["airInfo"]; ok(A["elevMax"] < 45, f"{k} : corps proche de l'horizontale en plein vol (axe du corps entre {A['elevMin']:.0f}° et {A['elevMax']:.0f}° de l'horizontale, limite 45°)")
             info = await pg.evaluate(f"Kick3D.kicks.find(x => x.id === '{k}')")
             ok(bool(info["club"]) and bool(info["src"]) and bool(info["est"]), f"{k} : « au club seulement », sources et estimations ({info['ko'] or 'pas de hangeul'})")
+        # ---------- genou de la jambe qui frappe, par phase (fouet du Momdolyo) ----------
+        for k in [k for k in KICKS if k in KNEE]:
+            r = await pg.evaluate(f"""(() => {{ const E = Kick3D._debug.engine(); E.setKick('{k}', 'm', 'R'); const T = E.tl.T;
+              const kn = t => {{ const J = E.pose(t).out.J, a = J['hip-1'].clone().sub(J['knee-1']), b = J['ankle-1'].clone().sub(J['knee-1']);
+                return 180 - a.angleTo(b) * 180 / Math.PI; }};
+              const imp = Kick3D._debug.info('{k}').impact;
+              return {{ keys: T.map(kn), before: kn(imp - 0.03), after: kn(imp + 0.03), imp: kn(imp) }}; }})()""")
+            for i, lo, hi, nm in KNEE[k]:
+                v = r["keys"][i]; ok(lo <= v <= hi, f"{k} : genou de la jambe qui frappe, {nm} = {v:.0f}° (attendu {lo}-{hi})")
+            ok(r["before"] < r["imp"] < r["after"] and r["after"] - r["before"] > 10,
+               f"{k} : le genou se plie pendant l'impact (fouet) : {r['before']:.0f}° -> {r['imp']:.0f}° -> {r['after']:.0f}° sur ±0,03 s")
         # ---------- planches par phase : côté et face (et dessus pour les figures) ----------
         await pg.evaluate("Kick3D._debug.set({speed:0.5,keys:true,trace:true,ghosts:false})")
         for k in KICKS:
