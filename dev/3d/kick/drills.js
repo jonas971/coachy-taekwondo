@@ -422,7 +422,7 @@ DRILLS.d_sautille_tolyo = (() => {
     id: 'd_sautille_tolyo', name: 'Rebonds sur place puis Tolyo tchagui', ko: '제자리 딛기, 돌려차기', fr: 'éducatif, sautillé sur place puis coup de pied circulaire', dur: +(T0 + T.dur).toFixed(4),
     strike: T.strike, side: 'frappe', keys,
     phases: [
-      { from: 0, to: N, name: 'Les rebonds sur place', cue: 'Deux petits rebonds en garde, talons qui décollent à peine : tu restes léger, sans avancer.', focus: ['appui'] },
+      { from: 0, to: N, name: 'Les rebonds sur place', cue: 'Deux petits rebonds en garde, talons qui décollent à peine, en souplesse, sans avancer.', focus: ['appui'] },
       ...T.phases.map(ph => ({ ...ph, from: ph.from + N, to: ph.to + N })),
     ],
     ghosts: [0, ...T.ghosts.slice(1).map(i => i + N)], impact: T.impact + N, trace: T.trace.map(i => i + N),

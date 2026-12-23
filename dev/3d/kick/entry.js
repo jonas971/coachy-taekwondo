@@ -3,7 +3,7 @@
 import './pre.js';
 import { createEngine, KickUI, MiniView, KICKS, KICK_ORDER } from './viewer.js';
 import { KICK_BY_NAME } from './kicks.js';
-import { cpuSkin as cpuSkinRef, paintBody } from './body.js';
+import { cpuSkin as cpuSkinRef, paintBody, setLook } from './body.js';
 import { jointReport } from './anim.js';
 
 const K = { ok: null, kicks: KICK_ORDER.map(id => ({ id, name: KICKS[id].name, fr: KICKS[id].fr, strike: KICKS[id].strike, club: KICKS[id].club || null, ko: KICKS[id].ko || '', src: KICKS[id].src || '', est: KICKS[id].est || '' })) };
@@ -16,7 +16,7 @@ K.ready = (async () => {
   engine = await createEngine(); ui = new KickUI(engine); mini = new MiniView(engine, ui); K.ok = true; return true;
 })().catch(e => { K.ok = false; console.warn('Démos 3D des coups indisponibles', e); return false; });
 // ceinture du dobok = ceinture du profil (beltOf de dev/app.html, s'il est là), noire sinon ; o.belt (couleur) la remplace
-let beltKey = null;
+let beltKey = null, lookKey = '';
 function applyBelt(o = {}) {
   let hex = '#16181D', dan = true;
   try {
@@ -25,9 +25,13 @@ function applyBelt(o = {}) {
     if (k && typeof beltOf === 'function') { hex = beltOf(k)[3]; dan = k === 'dan'; }
   } catch (e) { /* pas de profil : ceinture noire */ }
   if (o.belt) { hex = o.belt; dan = !!o.dan; }
-  const key = hex + dan; if (key === beltKey || !engine) return; beltKey = key;
+  if (o.look) setLook(o.look);   // apparence de l'avatar (teinte de peau, cheveux) : { skin, hair } en hex
+  const L = o.look ? o.look.skin + o.look.hair : lookKey;
+  const key = hex + dan + L; if (key === beltKey || !engine) return; beltKey = key; lookKey = L;
   for (const sx in engine.meshes) paintBody(engine.meshes[sx].geometry, hex, dan);
 }
+// apparence de l'avatar : K.look({ skin: '#RRGGBB', hair: '#RRGGBB' }) ; redessine le visualiseur ouvert et la petite vue
+K.look = look => { applyBelt({ look }); if (ui && ui.el) ui.draw(); if (mini && mini.el && mini.el.isConnected) mini.draw(); };
 K.belt = (hex, dan) => { applyBelt({ belt: hex, dan }); if (ui && ui.el) ui.draw(); };
 K.open = async (o = {}) => {
   if (!(await K.ready)) return false;

@@ -93,14 +93,12 @@ function dobokMasks(meta, M, geo, baseC) {
   const H = n => M.head[n];
   const hipY = H('upperleg01.L')[1], ankY = H('foot.L')[1], neckY = H('neck01')[1];
   const yV = neckY - 0.2, slope = 0.62;                       // fond du V du col, pente des revers (est.)
-  const skin = new Float32Array(nv), lap = new Float32Array(nv), hem = new Float32Array(nv), belt = new Float32Array(nv), base = new Float32Array(nv * 3);
-  const c = new THREE.Color();
+  const skin = new Float32Array(nv), lap = new Float32Array(nv), hem = new Float32Array(nv), belt = new Float32Array(nv), hair = new Float32Array(nv), eye = new Float32Array(nv);
   const arm = S => { const e = V3(H('lowerarm01.' + S)), w = V3(H('wrist.' + S)); return { e, d: w.clone().sub(e) }; };
   const AR = { L: arm('L'), R: arm('R') };
   const v = new THREE.Vector3();
   for (let i = 0; i < nv; i++) {
-    c.copy(COL.skin).lerp(COL.hair, baseC[i * 4 + 1] / 255).lerp(COL.eye, baseC[i * 4 + 2] / 255);
-    base[i * 3] = c.r; base[i * 3 + 1] = c.g; base[i * 3 + 2] = c.b;
+    hair[i] = baseC[i * 4 + 1] / 255; eye[i] = baseC[i * 4 + 2] / 255;   // zones cheveux/sourcils et yeux du maillage MakeHuman
     const x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2];
     let ws = 0; for (let j = 0; j < 4; j++) if (skinB[SI[i * 4 + j]]) ws += SW[i * 4 + j];
     let k = sm(0.35, 0.65, ws);                                // tête, mains, orteils
@@ -122,20 +120,27 @@ function dobokMasks(meta, M, geo, baseC) {
     hem[i] = (1 - sm(0.004, 0.009, Math.abs(y - (hipY - 0.06)))) * sm(0.21, 0.18, Math.abs(x)) * (1 - k);
     belt[i] = sm(hipY + 0.035, hipY + 0.05, y) * (1 - sm(hipY + 0.078, hipY + 0.093, y)) * sm(0.2, 0.17, Math.abs(x)) * (1 - k);
   }
-  return { skin, lap, hem, belt, base };
+  return { skin, lap, hem, belt, hair, eye };
 }
 const V3 = a => new THREE.Vector3(...a);
 // couleurs de sommets : dobok blanc, revers, ceinture (hex) ; dan = revers noir (dobok de ceinture noire)
 const LAP_GREY = new THREE.Color('#B4B9C2'), LAP_DAN = new THREE.Color('#9AA0AA'), HEM = new THREE.Color('#D3D6DC');
+// Apparence de l'avatar (lot Inclusif) : teinte de peau et couleur des cheveux/sourcils, en couleurs de sommets seulement
+// (aucune déformation, skinning inchangé). setLook change les couleurs ; paintBody les applique au prochain appel.
+export function setLook(o = {}) {
+  if (o.skin) COL.skin.set(o.skin);
+  if (o.hair) COL.hair.set(o.hair);
+}
 export function paintBody(geo, beltHex, dan) {
-  const m = geo.userData.paint, col = geo.attributes.color.array, n = m.skin.length, c = new THREE.Color(), b = new THREE.Color(beltHex || '#16181D');
+  const m = geo.userData.paint, col = geo.attributes.color.array, n = m.skin.length, c = new THREE.Color(), b = new THREE.Color(beltHex || '#16181D'), sk = new THREE.Color();
   // ceinture blanche sur dobok blanc : un peu plus grise pour rester visible
   if (b.r + b.g + b.b > 2.6) b.set('#D5D3C8');
   // revers gris pour tous : en noir (dobok de dan), la résolution du maillage fait des marches visibles sur la diagonale
   const lapC = dan ? LAP_DAN : LAP_GREY;
   for (let i = 0; i < n; i++) {
     c.copy(COL.cloth).lerp(HEM, m.hem[i]).lerp(lapC, m.lap[i]).lerp(b, m.belt[i]);
-    c.r += (m.base[i * 3] - c.r) * m.skin[i]; c.g += (m.base[i * 3 + 1] - c.g) * m.skin[i]; c.b += (m.base[i * 3 + 2] - c.b) * m.skin[i];
+    sk.copy(COL.skin).lerp(COL.hair, m.hair[i]).lerp(COL.eye, m.eye[i]);
+    c.lerp(sk, m.skin[i]);
     col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
   }
   geo.attributes.color.needsUpdate = true;

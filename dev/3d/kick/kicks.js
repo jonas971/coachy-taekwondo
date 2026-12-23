@@ -55,7 +55,7 @@ export const KICKS = {
     phases: [
       { from: 0, to: 1, name: 'Les pieds', cue: 'De profil, pieds sur une même ligne, écartés d\'une fois et demie tes épaules.', focus: ['appui'] },
       { from: 1, to: 2, name: 'Les genoux', cue: 'Genoux un peu fléchis, poids partagé entre les deux pieds.', focus: ['genou'] },
-      { from: 2, to: 3, name: 'Le rebond', cue: 'Les talons décollent à peine : tu restes léger, prêt à pousser.', focus: ['appui'] },
+      { from: 2, to: 3, name: 'Le rebond', cue: 'Les talons décollent à peine : rebond souple, de quoi pousser tout de suite.', focus: ['appui'] },
       { from: 3, to: 4, name: 'Les mains et le regard', cue: 'Mains hautes devant le visage, menton rentré, regard sur la cible.', focus: ['tete'] },
     ],
     ghosts: [], focusSide: { appui: [1, -1] },

@@ -170,7 +170,7 @@ class Engine {
   }
   view(name, aspect) {
     this.viewName = name;
-    const dirs = { face: V(0.05, 0.12, 1), cote: V(-1, 0.12, 0.08), dessus: V(0.0, 1, 0.16), derriere: V(0.05, 0.3, -1) };
+    const dirs = { trois: V(-0.55, 0.14, 0.85), face: V(0.05, 0.12, 1), cote: V(-1, 0.12, 0.08), dessus: V(0.0, 1, 0.16), derriere: V(0.05, 0.3, -1) };
     const d = dirs[name].clone().normalize(); if (this.leg === 'L') d.x *= -1;
     const c = this.center.clone(); if (this.leg === 'L') c.x *= -1;
     const r = Math.max(1.2, Math.hypot(this.size.x, this.size.z) * 0.5 + 0.45, (this.center.y + 0.1) / 0.72); // pieds et mains toujours dans le cadre
@@ -574,12 +574,12 @@ export class MiniView {
   mount(slot, o = {}) {
     if (!slot) { this.stop(); return; }
     if (!document.getElementById('k3d-css')) { const st = document.createElement('style'); st.id = 'k3d-css'; st.textContent = CSS; document.head.appendChild(st); }
-    const id = KICKS[o.kick] ? o.kick : 'garde', key = [id, o.leg, o.sex].join('|');
+    const id = KICKS[o.kick] ? o.kick : 'garde', key = [id, o.leg, o.sex, o.view, o.bare ? 1 : 0].join('|');
     if (!this.el) {
       this.el = document.createElement('div'); this.el.className = 'k3m';
       this.el.innerHTML = '<div class="k3m-bar"><i></i></div><div class="k3m-st"></div><div class="k3m-cue" aria-live="polite"></div>';
     }
-    if (key !== this.key) { this.key = key; this.o = { id, leg: o.leg === 'L' ? 'L' : 'R', sex: o.sex === 'f' ? 'f' : 'm', speed: o.speed || 0.5, view: o.view || 'cote' }; this.t = 0; this.pi = -1; this.hold = 0; this.loaded = false; }
+    if (key !== this.key) { this.key = key; this.o = { id, leg: o.leg === 'L' ? 'L' : 'R', sex: o.sex === 'f' ? 'f' : 'm', speed: o.speed || 0.5, view: o.view || 'cote', bare: !!o.bare, zoom: o.zoom || 0.16 }; this.t = 0; this.pi = -1; this.hold = 0; this.loaded = false; }
     if (this.el.parentNode !== slot) slot.appendChild(this.el);
     if (this.ui && this.ui.el) { this.stop(); return; } // le plein écran a la main
     this.draw(); this.start();
@@ -587,7 +587,7 @@ export class MiniView {
   load() {
     const E = this.E, o = this.o; E.setKick(o.id, o.sex, o.leg);
     const r = this.el.querySelector('.k3m-st').getBoundingClientRect(); E.view(o.view, (r.width || 320) / (r.height || 200));
-    E.camera.position.lerp(E.controls.target, 0.16); E.camera.lookAt(E.controls.target); // petite vue : un peu plus près
+    E.camera.position.lerp(E.controls.target, o.zoom); E.camera.lookAt(E.controls.target); // petite vue : un peu plus près (aperçu de l'avatar : plus près encore)
     this.loaded = true;
   }
   start() { if (this.running) return; this.running = true; this.last = performance.now(); const loop = now => { if (!this.running) return; this.tick(now); this.raf = requestAnimationFrame(loop); }; this.raf = requestAnimationFrame(loop); }
@@ -609,7 +609,8 @@ export class MiniView {
     E.pose(t);
     let pi = kick.phases.findIndex(p => t < T[p.to] - 1e-6); if (pi < 0) pi = kick.phases.length - 1;
     const ph = kick.phases[pi];
-    E.updateMarkers(ph.focus || [], true, true, false, ph.knee || KICK_SIDE);
+    // aperçu de l'avatar (bare) : ni repères ni trace, seulement le corps
+    if (o.bare) E.updateMarkers([], false, false, false); else E.updateMarkers(ph.focus || [], true, true, false, ph.knee || KICK_SIDE);
     const r = st.getBoundingClientRect(); E.render(r.width || 320, r.height || 200);
     this.el.querySelector('.k3m-bar i').style.width = (t / E.tl.dur * 100).toFixed(1) + '%';
     if (pi !== this.pi) { this.pi = pi; this.el.querySelector('.k3m-cue').innerHTML = `<b>${pi + 1}/${kick.phases.length} ${ph.name}</b>${ph.cue}`; }
