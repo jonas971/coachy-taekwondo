@@ -112,6 +112,7 @@ class Engine {
   }
   strikePoint(J) {
     const s = KICK_SIDE, k = KICKS[this.id].strike;
+    if (k === 'interieur' || k === 'tranchant') return J['footC' + s].clone(); // bords du pied (kicks2.js : An, Bakat)
     return k === 'talon' ? J['heel' + s].clone().add(V(0, 0.01, 0)) : k === 'coudepied' ? J['instep' + s] : J['ball' + s];
   }
   buildGhosts() {
@@ -150,11 +151,11 @@ class Engine {
     // raquette à l'impact, face au trajet du pied
     if (imp > 0) {
       const ti = this.tl.T[imp];
-      const p1 = this.strikePoint(frameAt(this.tl, ti).out.J), p0 = this.strikePoint(frameAt(this.tl, ti - 0.03).out.J);
-      const dir = p1.clone().sub(p0).normalize();
+      const p1 = this.strikePoint(frameAt(this.tl, ti).out.J), p0 = this.strikePoint(frameAt(this.tl, ti - (kick.aim || 0.03)).out.J);
+      const dir = kick.push ? this.strikePoint(frameAt(this.tl, this.tl.T[kick.push]).out.J).clone().sub(p1).normalize() : p1.clone().sub(p0).normalize();
       this.pao.position.copy(p1).addScaledVector(dir, 0.075);
       this.pao.lookAt(this.pao.position.clone().add(dir));
-      this.pao.visible = true; this.impact = p1;
+      this.pao.visible = true; this.impact = p1; this.paoAt = null;
     }
   }
   frameCamera() {
@@ -184,6 +185,11 @@ class Engine {
     for (const k in M) M[k].visible = false;
     if (this.trace) this.trace.visible = showTrace;
     if (this.pao) this.pao.visible = showTrace && !!this.impact && this.viewName !== 'face';
+    const kk = KICKS[this.id]; // Mireu : la cible recule avec le pied pendant la poussée
+    if (kk.push && this.impact) {
+      const T = this.tl.T, p = this.strikePoint(frameAt(this.tl, Math.max(T[kk.impact], Math.min(T[kk.push], this.cur.t))).out.J);
+      this.pao.position.add(p.clone().sub(this.paoAt || this.impact)); this.paoAt = p;
+    } else this.paoAt = null;
     for (const g of this.ghosts) g.visible = showGhosts;
     if (showTrace && KICKS[this.id].strike) { M.dot.visible = true; M.dot.position.copy(this.strikePoint(J)); }
     if (!showKeys) return [];
@@ -211,7 +217,7 @@ class Engine {
     if (focus.includes('hanche')) { M.hip.visible = true; M.hip.position.copy(J['hip' + KICK_SIDE]); labels.push(['hanche', J['hip' + KICK_SIDE], 'Hanche']); }
     if (focus.includes('pied') && KICKS[this.id].strike) {
       M.foot.visible = true; M.foot.position.copy(this.strikePoint(J));
-      labels.push(['pied', this.strikePoint(J), KICKS[this.id].strike === 'talon' ? 'Talon' : KICKS[this.id].strike === 'coudepied' ? 'Cou-de-pied' : 'Plante']);
+      labels.push(['pied', this.strikePoint(J), KICKS[this.id].strike === 'talon' ? 'Talon' : KICKS[this.id].strike === 'coudepied' ? 'Cou-de-pied' : ({ interieur: 'Bord intérieur', tranchant: 'Tranchant' })[KICKS[this.id].strike] || 'Plante']);
     }
     return labels;
   }
@@ -294,7 +300,7 @@ class Engine {
       }
       if (kick.impact != null && Math.abs(t - tl.T[kick.impact]) < 0.5 / 60 && kick.strike) {
         const k = kick.strike, J = out.J, s = KICK_SIDE;
-        const p = k === 'talon' ? J['heel' + s] : k === 'coudepied' ? J['instep' + s] : J['ball' + s];
+        const p = k === 'talon' ? J['heel' + s] : k === 'coudepied' ? J['instep' + s] : k === 'interieur' || k === 'tranchant' ? J['footC' + s] : J['ball' + s];
         res.impactPt = p.toArray(); res.impactCom = out.com.toArray(); res.impactAir = !!air;
       }
       // aucun sommet sous le sol (skinning calculé comme dans le shader)
@@ -523,7 +529,7 @@ export class KickUI {
   }
   step(dir) { const st = this.st; st.playing = false; st.wait = false; st.t = Math.max(0, Math.min(this.E.tl.dur, st.t + dir / 60)); this.draw(); }
   tick(now) {
-    const st = this.st, dt = Math.min(0.05, (now - this.last) / 1000); this.last = now;
+    const st = this.st, dt = Math.max(0, Math.min(0.05, (now - this.last) / 1000)); this.last = now;
     if (st.playing && !st.wait) {
       const T = this.E.tl.T, kick = KICKS[st.id], dur = this.E.tl.dur;
       const p0 = this.phaseAt(st.t);
@@ -594,7 +600,7 @@ export class MiniView {
   stop() { this.running = false; cancelAnimationFrame(this.raf); }
   tick(now) {
     if (!this.el || !this.el.isConnected || (this.ui && this.ui.el)) { this.stop(); return; }
-    const dt = Math.min(0.05, (now - this.last) / 1000); this.last = now;
+    const dt = Math.max(0, Math.min(0.05, (now - this.last) / 1000)); this.last = now;
     const dur = this.E.tl ? this.E.tl.dur : 1;
     if (this.hold > 0) { this.hold -= dt; if (this.hold <= 0) this.t = 0; }
     else { this.t += dt * this.o.speed; if (this.t >= dur) { this.t = dur; this.hold = KICKS[this.o.id].loop ? 0 : 1.0; if (KICKS[this.o.id].loop) this.t = 0; } }

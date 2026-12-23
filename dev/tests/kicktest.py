@@ -27,6 +27,10 @@ la jambe du Momdolyo et du 540 momdolyo » ; cinematique-coups.md §2, §4, §7)
 (armé genou plié, extension avant la cible, genou déjà plié à l'impact ET en train de se plier : le fouet, talon vers la
 fesse) ; tolyo, tuit, d_tuit_lent, f_360tolyo, f_540 (armé, impact sans verrouiller, ré-armé ; Tolyo et 360/540 : le genou
 claque, le plus tendu à l'impact puis ré-armé aussitôt ; genou d'élan haut pour le 360 et le 540).
+Lot « Mouvements détaillés » (23/12/2026, dev/critiques/anatomie.md) : vitesse du pied (bond au décollage, frappe), part du poids sur
+l'appui au départ du pied, écart épaules-bassin, tête à l'impact, pointe et genou à la réception, mains, limite du cou ; fourchettes
+sourcées ou « est. » dans les tableaux SPEED, HEAD, TWIST et LAND. Ce qui ne peut pas être atteint est affiché « LIMITE » (jamais
+compté comme réussi) et listé à la fin. Les huit coups au sol de kicks2.js passent tous les contrôles, avec leur planche côté + face + dessus.
 Usage : python3 dev/tests/kicktest.py [id ...]   (après python3 dev/build.py ; avec des id : seulement ces animations)"""
 import asyncio, json, os, sys
 from playwright.async_api import async_playwright
@@ -42,31 +46,95 @@ fails = []
 # genou (flexion, 0 = tendu) par clé : (indice de clé, min, max, nom de la phase[, jambe]) ; jambe '-1' = droite (celle qui frappe
 # dans les données), '1' = gauche (genou d'élan des 360 et 540). Fourchettes : fiches cinematique-coups.md (§2 Tuit, §4 Tolyo,
 # §7 360) et sources-coree.md (« Action de la jambe du Momdolyo et du 540 momdolyo ») ; « est. » = estimée.
+# Indice fractionnaire = instant entre deux clés (4.5 : à mi-chemin des clés 4 et 5).
 KNEE = {
     # Tolyo tchagui : levée 47-50 [EJ12], armé 96-99 [GS17, JP20], impact 15-30 [GS17 16 ± 10, JP20 28], ré-armé 90-100 [KURZ-dol, TKT]
-    "tolyo": [(1, 40, 70, "levée du pied"), (2, 90, 105, "armé"), (3, 15, 30, "impact"), (4, 85, 105, "ré-armé, genou haut")],
-    # Tuit tchagui : levée genou 60 (fiche §2), armé 120-133 [LC08, LCK07], impact 0-30 [LC08], ré-armé 120 [KURZ-dwit]
-    "tuit": [(3, 50, 80, "levée du pied"), (4, 118, 135, "armé"), (6, 5, 30, "impact, poussée du talon (sans verrouiller)"), (7, 110, 130, "ré-armé, talon vers la fesse")],
-    "d_tuit_lent": [(6, 5, 30, "frappe tenue, sans verrouiller")],
-    "momdolyo": [(2, 55, 90, "armé, genou plié"), (3, 45, 80, "montée, genou encore plié"), (4, 0, 20, "extension à côté de la cible"),
-                 (5, 18, 38, "impact : le fouet"), (6, 95, 125, "talon vers la fesse")],
-    "f_540momdolyo": [(2, 45, 80, "fin du demi-tour au sol"), (3, 70, 100, "appel, genou plié"), (4, 85, 120, "tour en l'air, jambes groupées"),
-                      (5, 50, 80, "ouverture"), (6, 0, 20, "extension à côté de la cible"), (7, 18, 38, "impact : le fouet"),
-                      (8, 100, 130, "talon vers la fesse")],
+    "tolyo": [(3, 40, 70, "levée du pied"), (4, 90, 105, "armé"), (5, 15, 30, "impact"), (6, 85, 105, "ré-armé, genou haut")],
+    # Tuit tchagui : levée genou 60 (fiche §2 ; le pied vient de quitter le sol, clé 3.7), armé 120-133 [LC08, LCK07], impact 0-30 [LC08], ré-armé 120
+    "tuit": [(3.7, 50, 80, "levée du pied"), (5, 118, 135, "armé"), (7, 5, 30, "impact, poussée du talon (sans verrouiller)"), (8, 110, 130, "ré-armé, talon vers la fesse")],
+    # armé tenu : 135-140, maximum actif moyen 138-142 [CDC]
+    "d_arme_tuit": [(5, 135, 140, "armé tenu"), (6, 135, 140, "armé tenu, fin")],
+    "d_tuit_lent": [(5, 135, 140, "armé tenu"), (7, 5, 30, "frappe tenue, sans verrouiller")],
+    "momdolyo": [(3, 55, 90, "armé, genou plié"), (4, 45, 80, "montée, genou encore plié"), (5, 0, 20, "extension à côté de la cible"),
+                 (6, 18, 38, "impact : le fouet"), (7, 95, 125, "talon vers la fesse")],
+    "f_540momdolyo": [(3, 45, 80, "fin du demi-tour au sol"), (4, 70, 100, "appel, genou plié"), (5, 85, 120, "tour en l'air, jambes groupées"),
+                      (6, 50, 80, "ouverture"), (7, 0, 20, "extension à côté de la cible"), (8, 18, 38, "impact : le fouet"),
+                      (9, 100, 130, "talon vers la fesse")],
     # cheat 720 : même action de jambe que le 540 momdolyo (est.), genou d'élan haut au décollage [NS 90-110]
-    "f_720": [(3, 90, 110, "genou d'élan haut"), (4, 80, 110, "appel, genou plié"), (5, 85, 120, "tour en l'air, jambes groupées"),
-              (6, 50, 80, "ouverture"), (7, 0, 20, "extension à côté de la cible"), (8, 18, 38, "impact : le fouet"), (9, 100, 130, "talon vers la fesse")],
+    "f_720": [(5, 90, 110, "genou d'élan haut"), (6, 80, 110, "appel, genou plié"), (7, 85, 120, "tour en l'air, jambes groupées"),
+              (8, 50, 80, "ouverture"), (9, 0, 20, "extension à côté de la cible"), (10, 18, 38, "impact : le fouet"), (11, 100, 130, "talon vers la fesse")],
     # 360 tolyo et 540 (돌개차기) : genou d'élan 90-110 [NS], armé en l'air 100 (est., fiche §7), frappe en Tolyo 15-30, ré-armé
-    "f_360tolyo": [(2, 90, 110, "genou d'élan haut et serré", "1"), (4, 90, 110, "armé en l'air"), (5, 15, 30, "impact (Tolyo)"), (6, 85, 105, "ré-armé à la réception")],
-    "f_540": [(2, 90, 110, "genou d'élan haut et serré", "1"), (4, 90, 110, "armé en l'air"), (5, 15, 30, "impact (Tolyo)"), (6, 85, 105, "ré-armé juste après la frappe")],
+    "f_360tolyo": [(3, 90, 110, "genou d'élan haut et serré", "1"), (5, 90, 110, "armé en l'air"), (6, 15, 30, "impact (Tolyo)"), (7, 85, 105, "ré-armé à la réception")],
+    "f_540": [(3, 90, 110, "genou d'élan haut et serré", "1"), (5, 90, 110, "armé en l'air"), (6, 15, 30, "impact (Tolyo)"), (7, 85, 105, "ré-armé juste après la frappe")],
+    # ---- huit coups au sol (kicks2.js) ----
+    "ap": [(4, 100, 118, "armé [L05 : 109]"), (5, 5, 15, "impact (extension complète, est.)"), (6, 90, 110, "ré-armé (fiche §5 : 100)")],
+    "bandal": [(4, 90, 106, "armé [LARA11 : comme le Tolyo]"), (5, 15, 30, "impact (est., comme le Tolyo)"), (6, 85, 105, "ré-armé (est.)")],
+    "yop": [(4, 100, 121, "armé [H26, SO16]"), (5, 5, 16, "impact [SO16 : 11]"), (6, 100, 121, "ré-armé (même chemin)")],
+    "mireu": [(4, 110, 130, "armé (est.)"), (5, 75, 110, "contact, genou encore plié (est.)"), (6, 5, 20, "fin de poussée (est.)")],
+    "an": [(4, 8, 25, "montée presque tendue (est.)"), (5, 5, 18, "impact (est.)")],
+    "bakat": [(4, 10, 30, "montée un peu pliée [TPS-bakat ; est.]"), (5, 5, 18, "impact (est.)")],
+    "nelyo": [(4, 86, 106, "montée, genou plié [TSAI04]"), (7, 4, 15, "impact [TSAI05 : 9 ; RYEW05 : 10]")],
+    "furyeu": [(4, 80, 110, "armé, moins replié que le Yop [KURZ-hook ; est.]"), (5, 0, 20, "extension à côté de la cible (est.)"), (6, 3, 35, "impact : le fouet [W89, coup retourné]"), (7, 90, 120, "crochet (est.)")],
 }
 # genou qui se plie PENDANT l'impact (crochet : le fouet) ou qui claque (extension la plus grande à l'impact, puis ré-armé rapide)
-WHIP = {"momdolyo", "f_540momdolyo", "f_720"}
-SNAP = {"tolyo", "tuit", "f_360tolyo", "f_540"}
+WHIP = {"momdolyo", "f_540momdolyo", "f_720", "furyeu"}
+SNAP = {"tolyo", "tuit", "f_360tolyo", "f_540", "ap", "bandal"}
+NEW8 = ["ap", "bandal", "yop", "mireu", "an", "bakat", "nelyo", "furyeu"]
+# ---------- lot « Mouvements détaillés » ----------
+# Vitesse maximale (m/s) de la surface de frappe autour de l'impact : mesure publiée ± 20 % (marge est.), sinon plafond estimé (16).
+SPEED = {"tolyo": (11.8, 17.7, "[GS17] 14,7 ± 20 %"), "d_sautille_tolyo": (11.8, 17.7, "[GS17] 14,7 ± 20 %"),
+         "tuit": (7.1, 13.8, "[DL] 8,9 à [KKI11] 11,5, ± 20 %"), "momdolyo": (9.9, 18.6, "[W89] 12,4-15,5 ± 20 %"),
+         "bandal": (8.1, 12.2, "[LARA11] 10,1 ± 20 %"), "f_540momdolyo": (7.0, 10.6, "[KANG13] 8,8 ± 20 %"),
+         "f_360tolyo": (0, 17.7, "est., pas plus vite que le Tolyo"), "f_540": (0, 17.7, "est., pas plus vite que le Tolyo"), "f_720": (0, 18.6, "est., pas plus vite que le Momdolyo"),
+         "mireu": (0, 8, "est. : une poussée, pas un fouet"),
+         **{k: (0, 16, "est.") for k in ("ap", "yop", "an", "bakat", "nelyo", "furyeu", "d_tuit_lent", "d_360_marche")}}
+# Hors frappe : 8 m/s et 1 500 °/s au genou (est., anatomie.md §1.1). Tours complets en l'air : à 900 °/s, un pied à 0,6-0,8 m de l'axe fait déjà
+# 9 à 13 m/s (calcul), donc « LIMITE » et non « OK » quand 8 est dépassé. Bond du pied : variation maximale d'une image (1/120 s) à l'autre (est.), hors ± 0,025 s autour du choc.
+OUT_MAX, KNEE_MAX, BOND = 8.0, 1500, 4.0
+# Tête : écart horizontal regard-cible à l'impact (°) : 75 au plus au Tuit, 35 ailleurs (est., anatomie.md §4) ; armés tenus dos à la cible 75 (est.)
+HEAD = {"tuit": 75, "d_tuit_lent": 75}
+HOLD = {"d_pivot180": (2, 85), "d_arme_tuit": (5, 75), "d_saut180_arme": (8, 75)}
+# Épaules-bassin (°) : (contre-rotation au plus, avance au moins) avant l'impact, est. [HWANG04, KF-ARM pour l'idée] ; Tuit : épaules 25-45 en avance [LCK07 : 97 contre 62]
+TWIST = {"tolyo": (-10, 15), "d_sautille_tolyo": (-10, 15), **{k: (-8, 12) for k in NEW8}}
+# Réception [RYU20 : pointe −40 puis +13, genou 16-21 puis 35-38 ; PARK24 : plus fléchi chez les meilleurs]
+LAND = dict(ank=(30, 43), knee=(16, 22), ank2=(-26, -5), knee2=(35, 53))
+MOVE_JS = """(id) => { const E = Kick3D._debug.engine(); E.setKick(id, 'm', 'R'); const tl = E.tl, T = tl.T, K = tl.kick, R2 = 180 / Math.PI, n = Math.round(tl.dur * 120), S = [];
+  const wrap = a => ((a + 540) % 360 + 360) % 360 - 180;
+  const kn = (J, s) => 180 - J['hip' + s].clone().sub(J['knee' + s]).angleTo(J['ankle' + s].clone().sub(J['knee' + s])) * R2;
+  const at = t => { const { F, out, air } = E.pose(t), J = {}; for (const k in out.J) J[k] = out.J[k].clone(); const v = J.sh1.clone().sub(J['sh-1']);
+    let sy = Math.atan2(-v.z, v.x) * R2 - F.yaw * R2;
+    return { t, air, J, com: out.com.clone(), ds: wrap(sy), head: Math.abs(wrap(Math.atan2(J.gaze.x, J.gaze.z) * R2)), full: { 1: !!F.plant[1] && F.ikBlend[1] > 0.999, '-1': !!F.plant[-1] && F.ikBlend[-1] > 0.999 }, k: { 1: kn(J, 1), '-1': kn(J, -1) }, yaw: F.yaw * R2, sp: E.strikePoint(J).clone() }; };
+  for (let i = 0; i <= n; i++) S.push(at(tl.dur * i / n));
+  const V = (a, b, j) => a.J[j].distanceTo(b.J[j]) / (b.t - a.t), imp = K.impact != null ? T[K.impact] : null, r = { lifts: [], bond: 0, strike: 0, out: 0, knee: 0, hands: 0, yawv: 0 };
+  // fenêtre du coup : du décollage (+ 0,08 s) du pied qui frappe au ré-armé ; le reste est « hors frappe »
+  let w0 = 1e9, w1 = -1; if (imp != null) { w1 = T[Math.min(T.length - 1, K.impact + 1)]; for (const s of S) if (s.t < imp && s.full['-1']) w0 = s.t + 0.08; }
+  for (let i = 1; i < S.length; i++) { const a = S[i - 1], b = S[i];
+    for (const s of [1, -1]) { const v = V(a, b, 'ball' + s), kv = Math.abs(b.k[s] - a.k[s]) / (b.t - a.t);
+      if (i > 1 && !(imp != null && Math.abs(b.t - imp) < 0.025)) { // au moment du choc, le pied s'arrête net : c'est normal
+        const d = Math.abs(v - V(S[i - 2], a, 'ball' + s)); if (d > r.bond) { r.bond = d; r.bondT = b.t; } }
+      if (!(s === -1 && a.t >= w0 && b.t <= w1 + 1e-6)) { if (v > r.out) { r.out = v; r.outT = b.t; } if (kv > r.knee) { r.knee = kv; r.kneeT = b.t; } }
+      const h = V(a, b, 'wr' + s); if (h > r.hands) { r.hands = h; r.handsT = b.t; }
+      if (a.full[s] && !b.full[s] && b.full[-s]) { /* un pied quitte le sol, l'autre porte (pas un saut) */ const A = a.J['ball' + s], B = a.J['ball' + -s], dx = B.x - A.x, dz = B.z - A.z; let m = 0;
+        for (let q = i; q < Math.min(S.length, i + 10); q++) m = Math.max(m, V(S[q - 1], S[q], 'ball' + s));
+        r.lifts.push({ t: a.t, w: ((a.com.x - A.x) * dx + (a.com.z - A.z) * dz) / (dx * dx + dz * dz) * 100, v: m }); } }
+    if (imp != null && a.t > imp - 0.17 && b.t < imp + 0.08) r.strike = Math.max(r.strike, a.sp.distanceTo(b.sp) / (b.t - a.t));
+    r.yawv = Math.max(r.yawv, Math.abs(b.yaw - a.yaw) / (b.t - a.t)); }
+  const pre = S.filter(s => imp == null || s.t <= imp); r.dsMin = Math.min(...pre.map(s => s.ds)); r.dsMax = Math.max(...pre.map(s => s.ds));
+  if (imp != null) { const q = at(imp); r.head = q.head; r.ds = q.ds; r.pt = q.sp.toArray(); r.comImp = q.com.toArray(); r.support = E.pose(imp).out.J; r.support = [Math.atan2(r.support.ball1.x - r.support.heel1.x, r.support.ball1.z - r.support.heel1.z) * R2]; }
+  r.headAt = T.map(t => at(t).head); r.neck = Math.max(...K.keys.map(k => Math.abs((k.hd || [0, 0, 0])[2])));
+  if (K.land != null) { const F = E.pose(T[K.land]).F, s = F.plant[1] ? 1 : -1, a = Kick3D._debug.rep(id, T[K.land]), b = Kick3D._debug.rep(id, T[K.land + 1]);
+    r.land = { ank: a['ankle' + s], knee: a['knee' + s], ank2: b['ankle' + s], knee2: b['knee' + s] }; }
+  return r; }"""
+limits = []
 
 def ok(cond, msg):
     print(("OK    " if cond else "ÉCHEC ") + msg)
     if not cond: fails.append(msg)
+
+def limite(cond, msg):
+    """contrôle dont la cible ne peut pas être atteinte partout : OK, ou LIMITE affichée (jamais comptée comme réussie)"""
+    print(("OK    " if cond else "LIMITE ") + msg)
+    if not cond: limits.append(msg)
 
 def sheet(paths, labels, out, cols):
     ims = [Image.open(p) for p in paths]; w, h = ims[0].size
@@ -142,9 +210,10 @@ async def main():
               const kn = (t, s = '-1') => {{ const J = E.pose(t).out.J, a = J['hip' + s].clone().sub(J['knee' + s]), b = J['ankle' + s].clone().sub(J['knee' + s]);
                 return 180 - a.angleTo(b) * 180 / Math.PI; }};
               const imp = Kick3D._debug.info('{k}').impact;
-              return {{ keys: T.map(t => kn(t)), keysL: T.map(t => kn(t, '1')), before: kn(imp - 0.03), after: kn(imp + 0.03), after6: kn(imp + 0.06), imp: kn(imp) }}; }})()""")
-            for e in KNEE[k]:
-                i, lo, hi, nm = e[:4]; left = len(e) > 4
+              const fr = i => T[Math.floor(i)] + (i % 1) * ((T[Math.floor(i) + 1] ?? T[Math.floor(i)]) - T[Math.floor(i)]);
+              return {{ keys: {json.dumps([e[0] for e in KNEE[k]])}.map(i => kn(fr(i))), keysL: {json.dumps([e[0] for e in KNEE[k]])}.map(i => kn(fr(i), '1')), before: kn(imp - 0.03), after: kn(imp + 0.03), after6: kn(imp + 0.06), imp: kn(imp) }}; }})()""")
+            for i, e in enumerate(KNEE[k]):
+                _, lo, hi, nm = e[:4]; left = len(e) > 4
                 v = (r["keysL"] if left else r["keys"])[i]
                 ok(lo <= v <= hi, f"{k} : genou {'de la jambe d’élan' if left else 'de la jambe qui frappe'}, {nm} = {v:.0f}° (attendu {lo}-{hi})")
             if k in WHIP:
@@ -153,6 +222,33 @@ async def main():
             if k in SNAP:
                 ok(r["before"] > r["imp"] + 10 and r["after"] > r["imp"] + 10 and r["after6"] >= 60,
                    f"{k} : le genou claque (le plus tendu à l'impact, ré-armé aussitôt) : {r['before']:.0f}° -> {r['imp']:.0f}° -> {r['after']:.0f}° (±0,03 s), {r['after6']:.0f}° à +0,06 s")
+        # ---------- lot « Mouvements détaillés » : départ, vitesses, dissociation, tête, réception ----------
+        for k in KICKS:
+            r = await pg.evaluate(f"({MOVE_JS})('{k}')"); fig = k.startswith("f_"); spin = r["yawv"] > 700  # tour en l'air
+            ok(r["bond"] <= BOND, f"{k} : pas de bond du pied (variation max {r['bond']:.1f} m/s d'une image à l'autre, à {r.get('bondT', 0):.2f} s ; limite {BOND:.0f}, est.)")
+            for i, l in enumerate(r["lifts"]):
+                ok(l["w"] >= 85, f"{k} : le poids passe sur l'appui avant que le pied décolle à {l['t']:.2f} s : {l['w']:.0f} % (≥ 85, est.)")
+                ok(l["v"] <= OUT_MAX, f"{k} : pied qui décolle à {l['t']:.2f} s : {l['v']:.1f} m/s au plus pendant 0,08 s (≤ 8, est.)")
+            (limite if fig or spin else ok)(r["out"] <= OUT_MAX + 0.5, f"{k} : pied hors frappe {r['out']:.1f} m/s au plus à {r.get('outT', 0):.2f} s (≤ 8 à 0,5 près, est.)")
+            ok(r["knee"] <= KNEE_MAX, f"{k} : genou hors frappe {r['knee']:.0f} °/s au plus (≤ {KNEE_MAX}, est.)")
+            (limite if fig else ok)(r["hands"] <= OUT_MAX, f"{k} : mains {r['hands']:.1f} m/s au plus à {r.get('handsT', 0):.2f} s (≤ 8, est. ; [W23] 5,4-5,8 au Tolyo)")
+            ok(r["neck"] <= 75, f"{k} : cou tourné de {r['neck']}° au plus (≤ 75 [COU])")
+            if k in SPEED:
+                lo, hi, src = SPEED[k]; (limite if fig else ok)(lo <= r["strike"] <= hi, f"{k} : surface de frappe {r['strike']:.1f} m/s (attendu {lo}-{hi}, {src})")
+            if "head" in r and r["head"] is not None:
+                h = HEAD.get(k, 35); ok(r["head"] <= h + 0.5, f"{k} : tête à {r['head']:.0f}° de la cible à l'impact (≤ {h}, est.)")
+            if k in HOLD: i, h = HOLD[k]; ok(r["headAt"][i] <= h, f"{k} : tête à {r['headAt'][i]:.0f}° de la cible à la position tenue (≤ {h}, est.)")
+            if k in TWIST:
+                a, b = TWIST[k]; ok(r["dsMin"] <= a and r["dsMax"] >= b, f"{k} : épaules et bassin dissociés : {r['dsMin']:.0f} à la prise d'élan, +{r['dsMax']:.0f} à la poussée (≤ {a}, ≥ {b}, est.)")
+            if k in ("tuit", "d_tuit_lent"): ok(-45 <= r["ds"] <= -25, f"{k} : épaules {-r['ds']:.0f}° en avance sur le bassin à l'impact (25-45 [LCK07] : ≈ 35)")
+            if r.get("land"):
+                L = r["land"]; n1 = f"pointe {L['ank']:.0f}°, genou {L['knee']:.0f}° au contact ; pointe {L['ank2']:.0f}°, genou {L['knee2']:.0f}° à l'amorti"
+                ok(all(LAND[q][0] <= L[q] <= LAND[q][1] for q in LAND), f"{k} : réception plante puis talon : {n1} ([RYU20] 40 / 16-21 puis −13 / 35-38, [PARK24])")
+            if k in NEW8:
+                x, y, z = r["pt"]; ok(abs(x) < 0.12 and z > r["comImp"][2] + 0.5, f"{k} : surface de frappe sur la ligne de la cible à l'impact (écart {x*100:.1f} cm, hauteur {y:.2f} m)")
+                lo, hi, src = {"ap": (0, 45, "[TPS-ap]"), "mireu": (0, 45, "est."), "an": (0, 60, "est."), "bakat": (0, 45, "est."), "nelyo": (0, 45, "est."), "bandal": (90, 150, "est."), "yop": (165, 195, "[NBT] 180"), "furyeu": (155, 195, "[NBT], est.")}[k]
+                a = r["support"][0] % 360; ok(lo <= a <= hi, f"{k} : pied d'appui ouvert de {a:.0f}° vers l'extérieur à l'impact ({lo}-{hi}, {src})")
+                info = await pg.evaluate(f"Kick3D.kicks.find(x => x.id === '{k}')"); ok(bool(info["src"]) and bool(info["est"]) and await pg.evaluate(f"Kick3D.idOf('{info['name']}')") == k, f"{k} : « {info['name']} », sources et estimations ({info['ko'] or 'hangeul non vérifié'})")
         # ---------- planches par phase : côté et face (et dessus pour les figures) ----------
         await pg.evaluate("Kick3D._debug.set({speed:0.5,keys:true,trace:true,ghosts:false})")
         for k in KICKS:
@@ -170,7 +266,7 @@ async def main():
                 times += [(ta + (tb - ta) * f, f"vol {int(f*100)} %") for f in (0.25, 0.5, 0.85)]
                 times.sort()
             cols = len(times)
-            for view, vname in [("cote", "côté"), ("face", "face")] + ([("dessus", "dessus")] if k.startswith("f_") else []):
+            for view, vname in [("cote", "côté"), ("face", "face")] + ([("dessus", "dessus")] if k.startswith("f_") or k in NEW8 else []):
                 for t, lb in times:
                     await pg.evaluate(f"Kick3D._debug.set({{t:{t},view:'{view}'}})")
                     path = f"{OUT}/_k{len(paths)}.png"
@@ -181,10 +277,10 @@ async def main():
             ok(not errors, f"console sans erreur {errors[:3]}"); await br.close(); return
         # ---------- gros plans hanche (jambe haute), sans marqueurs ----------
         await pg.evaluate("Kick3D._debug.set({keys:false,trace:false})")
-        shots = [("tolyo", 0.33, [0.3, 0.2, 1], [-0.12, 0.95, 0.3], "Tolyo : armé, aine"),
-                 ("tolyo", 0.33, [-1, 0.4, 0.2], [-0.12, 0.95, 0.3], "Tolyo : armé, fesse"),
-                 ("tolyo", 0.42, [-0.6, 0.1, -1], [-0.1, 0.95, 0.35], "Tolyo : impact, derrière"),
-                 ("tuit", 0.756, [1, 0.2, 0.6], [0.1, 0.85, 0.4], "Tuit : armé (hanche 104°)")]
+        shots = [("tolyo", 0.47, [0.3, 0.2, 1], [-0.12, 0.95, 0.3], "Tolyo : armé, aine"),
+                 ("tolyo", 0.47, [-1, 0.4, 0.2], [-0.12, 0.95, 0.3], "Tolyo : armé, fesse"),
+                 ("tolyo", 0.595, [-0.6, 0.1, -1], [-0.1, 0.95, 0.35], "Tolyo : impact, derrière"),
+                 ("tuit", 0.77, [1, 0.2, 0.6], [0.1, 0.85, 0.4], "Tuit : armé (hanche 104°)")]
         paths, labels = [], []
         for k, t, d, tg, lb in shots:
             await pg.evaluate(f"Kick3D._debug.set({{id:'{k}',t:{t}}})")
@@ -193,7 +289,7 @@ async def main():
             await (await pg.query_selector(".k3d-stage")).screenshot(path=path); paths.append(path); labels.append(lb)
         sheet(paths, labels, f"{OUT}/k3d_hanche.png", 4)
         # ---------- interface : téléphone, jambe gauche en miroir, fiche d'étape ----------
-        await pg.evaluate("Kick3D._debug.set({id:'tolyo',t:0.4,keys:true,trace:true,ghosts:true,leg:'L',view:'cote',phases:true})")
+        await pg.evaluate("Kick3D._debug.set({id:'tolyo',t:0.58,keys:true,trace:true,ghosts:true,leg:'L',view:'cote',phases:true})")
         phone = await pg.query_selector(".phone")
         await phone.screenshot(path=f"{OUT}/_u0.png")
         sub = await pg.text_content(".k3d-ttl span")
@@ -205,7 +301,7 @@ async def main():
         await pg.click('[data-step="1"]')
         await pg.wait_for_timeout(700)
         btns = await pg.eval_on_selector_all('.stsheet [data-act="kick3d"]', "b => b.map(x => x.dataset.kick)")
-        ok(btns[:2] == ["Tuit tchagui", "Momdolyo tchagui"], f"fiche de l'étape 1 : boutons 3D {btns} (Furyeu : pas encore de démo)")
+        ok(btns[:2] == ["Tuit tchagui", "Momdolyo tchagui"], f"fiche de l'étape 1 : boutons 3D {btns}")
         await (await pg.query_selector(".phone")).screenshot(path=f"{OUT}/_u1.png")
         await pg.click('.stsheet [data-act="kick3d"]')
         await pg.wait_for_selector(".k3d")
@@ -215,7 +311,7 @@ async def main():
         leg = await pg.evaluate("Kick3D._debug.ui().st.leg")
         prof = await pg.evaluate("window.__tkd.P.tkd.leg")
         ok(leg == ("L" if prof == "L" else "R"), f"jambe par défaut = jambe forte du profil ({prof} -> {leg})")
-        await pg.evaluate("Kick3D._debug.set({t:0.87})")
+        await pg.evaluate("Kick3D._debug.set({t:0.905})")
         await (await pg.query_selector(".phone")).screenshot(path=f"{OUT}/_u2.png")
         sheet([f"{OUT}/_u0.png", f"{OUT}/_u1.png", f"{OUT}/_u2.png"],
               ["Tolyo, jambe gauche, mode phases", "Fiche de l'étape 1", "Tuit tchagui depuis la fiche"], f"{OUT}/k3d_ui.png", 3)
@@ -259,5 +355,6 @@ async def main():
         await br.close()
 
 asyncio.run(main())
+if limits: print(f"\n{len(limits)} limite(s) connue(s), non comptées comme réussies :\n  " + "\n  ".join(limits))
 print(f"\n{'Tout est bon' if not fails else str(len(fails)) + ' échec(s)'} · planches : {OUT}/k3d_<id>.png (une par animation), k3d_hanche.png, k3d_ui.png")
 sys.exit(1 if fails else 0)

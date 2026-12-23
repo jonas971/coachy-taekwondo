@@ -22,6 +22,7 @@ const EASE = {
   o: u => 1 - (1 - u) * (1 - u) * (1.6 - 0.6 * (1 - u)), // freine en fin de segment
 };
 
+const smooth = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
 function hermite(p0, p1, m0, m1, u, dt) {
   const u2 = u * u, u3 = u2 * u;
   return (2 * u3 - 3 * u2 + 1) * p0 + (u3 - 2 * u2 + u) * m0 * dt + (-2 * u3 + 3 * u2) * p1 + (u3 - u2) * m1 * dt;
@@ -84,7 +85,7 @@ export function prepare(R, kick) {
 
 // clé de kicks.js (conventions de la fiche du chercheur) -> valeurs internes du squelette (rig.js)
 function toRaw(k, dur) {
-  const r = { t: k.t * dur, e: k.e || 'l', air: !!k.air };
+  const r = { t: k.t * dur, e: k.e || 'l', ek: k.ek || k.e || 'l', air: !!k.air }; // ek : courbe propre aux genoux (fouetté)
   const p = k.pel || [0, 0, 0];
   r.yaw = p[0] * DEG; r.tilt = p[1] * DEG; r.roll = -p[2] * DEG; r.spin = (p[3] || 0) * DEG; // spin : vrille autour de l'axe du corps (lot 3D-3)
   const sp = k.sp || [0, 0, 0];
@@ -136,7 +137,8 @@ export function place(R, F, airTarget) {
     out = solve(R, F);
     // jamais sous le sol
     let low = Infinity; for (const s of [1, -1]) for (const k of ['ball', 'heel', 'toe']) low = Math.min(low, out.J[k + s].y);
-    if (low < 0.012) { F.root.y += 0.012 - low; out = solve(R, F); }
+    const lim = 0.012 * (F.clear ?? 1); // marge qui s'annule au contact (décollage, réception) : pas de saut du bassin
+    if (low < lim) { F.root.y += lim - low; out = solve(R, F); }
     out.com = centerOfMass(R, out);
     return out;
   }
@@ -147,8 +149,14 @@ export function place(R, F, airTarget) {
   const raw = s => (planted.length === 1 ? 1 : (s === 1 ? F.w : 1 - F.w)) * engage(s);
   const tot = planted.reduce((a, s) => a + raw(s), 0) || 1;
   const wOf = s => raw(s) / tot;
-  const carriers = full.length ? full : planted;
-  const prim = carriers.reduce((a, b) => (wOf(a) >= wOf(b) ? a : b));
+  // hauteur du bassin : fixée par le pied qui porte le plus ; d'un pied à l'autre, le passage est progressif (F.carry : part de la
+  // hauteur donnée par un pied qui décolle ou se pose), sinon le bassin sautait d'un coup quand le pied posé devenait un appui
+  let share;
+  if (planted.length === 1) share = { [planted[0]]: 1 };
+  else {
+    const c = F.carry || { 1: 1, '-1': 1 }, k = smooth((F.w - 0.4) / 0.1), l = k * c[1] + (1 - k) * (1 - c[-1]);
+    share = { 1: l, '-1': 1 - l };
+  }
   for (let it = 0; it < 6; it++) {
     out = solve(R, F);
     const tgt = V();
@@ -161,23 +169,25 @@ export function place(R, F, airTarget) {
     const com = centerOfMass(R, out);
     F.root.x += tgt.x - com.x; F.root.z += tgt.z - com.z;
     // hauteur : flexion voulue du genou d'appui principal
-    {
-      const s = prim, L = R.side[s];
+    let up = 0;
+    for (const s of planted) if (share[s] > 0) {
+      const L = R.side[s];
       const H = out.seg.pelvis.apply(L.hip).add(V(F.root.x - out.J.pelvisC.x, 0, F.root.z - out.J.pelvisC.z));
       const A = plantAnkle(R, s, F.plant[s]);
       const hz = Math.hypot(H.x - A.x, H.z - A.z);
       const kn = F.kneeTarget[s];
       const d = Math.sqrt(L.L1 * L.L1 + L.L2 * L.L2 + 2 * L.L1 * L.L2 * Math.cos(kn));
       const dy = Math.sqrt(Math.max(1e-4, d * d - hz * hz));
-      F.root.y += A.y + dy - H.y;
+      up += share[s] * (A.y + dy - H.y);
     }
+    F.root.y += up;
     // les autres appuis complets doivent rester atteignables (sinon on descend le bassin)
     const o2 = solve(R, F);
-    for (const s of full) {
+    for (const s of planted) {
       const L = R.side[s], H = o2.J['hip' + s], A = plantAnkle(R, s, F.plant[s]);
       const dmax = (L.L1 + L.L2) * 0.997, hz = Math.hypot(H.x - A.x, H.z - A.z);
       const ymax = A.y + Math.sqrt(Math.max(1e-4, dmax * dmax - hz * hz));
-      if (H.y > ymax) F.root.y -= H.y - ymax;
+      if (H.y > ymax) F.root.y -= (H.y - ymax) * engage(s); // pied qui décolle ou se pose : contrainte relâchée peu à peu
     }
   }
   out = solve(R, F);
@@ -193,7 +203,8 @@ export function frameAt(tl, t) {
   const dt = T[i + 1] - T[i];
   const u0 = dt > 0 ? (t - T[i]) / dt : 0;
   const u = EASE[K[i + 1].e] ? EASE[K[i + 1].e](u0) : u0;
-  const sc = get => { const ps = K.map(get); return hermite(ps[i], ps[i + 1], tangent(ps, T, i), tangent(ps, T, i + 1), u, dt); };
+  const uk = EASE[K[i + 1].ek] ? EASE[K[i + 1].ek](u0) : u;
+  const sc = (get, v = u) => { const ps = K.map(get); return hermite(ps[i], ps[i + 1], tangent(ps, T, i), tangent(ps, T, i + 1), v, dt); };
   const qs = get => {
     const q0 = get(K[i]);
     const rel = j => { const k = K[Math.max(0, Math.min(K.length - 1, j))]; let q = q0.clone().invert().multiply(get(k)); if (q.w < 0) q.set(-q.x, -q.y, -q.z, -q.w); return logQ(q); };
@@ -219,12 +230,12 @@ export function frameAt(tl, t) {
     t, seg: i, u,
     pelvis: qAx('y', yaw).multiply(qAx('x', tilt)).multiply(qAx('z', roll)).multiply(qAx('y', spin)),
     spine: qs(k => k.spine), neck: qs(k => k.neck),
-    hip: {}, knee: {}, ankle: {}, toe: {}, sh: {}, elbow: {}, pron: {}, plant: {}, ikBlend: {}, kneeTarget: {},
+    hip: {}, knee: {}, ankle: {}, toe: {}, sh: {}, elbow: {}, pron: {}, plant: {}, ikBlend: {}, carry: { 1: 1, '-1': 1 }, kneeTarget: {},
     w: sc(k => k.w), comOff: V(sc(k => k.comOff.x), 0, sc(k => k.comOff.z)), fist: sc(k => k.fist),
     yaw, tilt, spin,
   };
   for (const s of [1, -1]) {
-    F.hip[s] = qs(k => k.hip[s]); F.knee[s] = sc(k => k.knee[s]); F.kneeTarget[s] = F.knee[s];
+    F.hip[s] = qs(k => k.hip[s]); F.knee[s] = sc(k => k.knee[s], uk); F.kneeTarget[s] = F.knee[s];
     F.ankle[s] = qs(k => k.ankle[s]); F.toe[s] = qs(k => k.toe[s]);
     F.sh[s] = qs(k => k.sh[s]); F.elbow[s] = sc(k => k.elbow[s]); F.pron[s] = sc(k => k.pron[s]);
     const pa = A.plant[s], pb = B.plant[s];
@@ -235,12 +246,12 @@ export function frameAt(tl, t) {
     else if (pa && !A.air) { // décollage : le pied se soulève (talon puis plante), puis la jambe passe aux angles de la clé
       const up = smooth(u0 / 0.45);
       F.plant[s] = { ball: pa.ball.clone().add(V(0, 0.07 * up, 0)), yaw: pa.yaw, heel: pa.heel + Math.max(0, 30 * DEG - pa.heel) * smooth(u0 / 0.3), soft: true };
-      F.ikBlend[s] = 1 - smooth((u0 - 0.1) / 0.45);
+      F.ikBlend[s] = 1 - (B.air ? smooth(u0 / 0.65) : smooth((u0 - 0.05) / 0.7)); F.carry[s] = 1 - smooth(u0 / 0.5);
       F.lift = s;
     } else if (pb && !B.air) { // pose du pied : la jambe rejoint le point de pose par au-dessus, puis l'appui se reprend
       const up = 1 - smooth((u0 - 0.55) / 0.45);
       F.plant[s] = { ball: pb.ball.clone().add(V(0, 0.07 * up, 0)), yaw: pb.yaw, heel: pb.heel + 20 * DEG * up, soft: true };
-      F.ikBlend[s] = smooth((u0 - 0.3) / 0.45);
+      F.ikBlend[s] = A.air ? smooth((u0 - 0.35) / 0.65) : smooth((u0 - 0.15) / 0.7); // en l'air : le pied n'atteint le sol qu'au contact F.carry[s] = smooth((u0 - 0.35) / 0.65);
       if (F.ikBlend[s] <= 0) F.plant[s] = null;
       F.lift = s;
     } else { F.plant[s] = null; F.ikBlend[s] = 0; }
@@ -254,8 +265,9 @@ export function frameAt(tl, t) {
     const s0 = (t - air.ta) / (air.tb - air.ta);
     const c = air.c0.clone().lerp(air.c1, s0);
     c.y += 0.5 * G * (t - air.ta) * (air.tb - t);
-    for (const s of [1, -1]) if (F.plant[s] && F.ikBlend[s] < 1) { /* IK partielle conservée vers le point de contact */ }
-    F.airTarget = c;
+    // le pied quitte le sol (ou l'atteint) avec le corps : il suit la parabole au lieu de rester collé au sol jambe tendue
+    for (const s of [1, -1]) if (F.plant[s]) F.plant[s].ball.y += Math.max(0, c.y - (A.air ? air.c1.y : air.c0.y));
+    F.airTarget = c; F.clear = Math.min(1, (t - air.ta) / 0.05, (air.tb - t) / 0.05);
     const keep = {}; for (const s of [1, -1]) { keep[s] = F.plant[s]; }
     // en l'air, aucun pied ne porte : placement balistique, IK partielle seulement pour l'allure des pieds
     const pl = F.plant; F.plant = { 1: null, '-1': null };
@@ -270,7 +282,6 @@ export function frameAt(tl, t) {
   const out = place(tl.R, F, null);
   return { F, out, air: false };
 }
-const smooth = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
 
 /* ---------- contrôles (tests) ---------- */
 export function jointReport(R, out) {

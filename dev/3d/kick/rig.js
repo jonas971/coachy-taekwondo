@@ -164,22 +164,22 @@ export function solve(R, F, out) {
       Wft = fkFt.clone().slerp(ik.Wft, w);
       Wtoe = fkFt.clone().multiply(F.toe[s]).slerp(ik.Wtoe, w);
     } else { Wft = fkFt; Wtoe = fkFt.clone().multiply(F.toe[s]); }
-    // pied qui ne porte pas : il ne traverse jamais le sol (le genou se plie davantage, la hanche un peu)
+    // pied qui ne porte pas : il ne traverse jamais le sol. Correction continue (lot « Mouvements détaillés » ; avant : flexions
+    // par pas de 7° et seuil brusque, d'où un bond du pied au décollage) : la cheville monte de ce qui manque, le pied garde son
+    // orientation, le genou se plie de ce qu'il faut ; la hauteur demandée grandit avec la part de la jambe déjà libérée.
     if (w < 0.999) {
-      const relSh = Wth.clone().invert().multiply(Wsh), relFt = Wsh.clone().invert().multiply(Wft), relTo = Wsh.clone().invert().multiply(Wtoe);
-      const low = (th, sh, ft, to) => {
-        const k = H.clone().add(V(0, -L.L1, 0).applyQuaternion(th)), a = k.clone().add(V(0, -L.L2, 0).applyQuaternion(sh));
-        const fp = p => a.clone().add(p.clone().sub(L.ankle).applyQuaternion(ft));
-        const bj = fp(L.ballJ), tp = p => bj.clone().add(p.clone().sub(L.ballJ).applyQuaternion(to));
-        return Math.min(fp(L.heel).y, fp(L.ballF).y, tp(L.toeTip).y, tp(L.ballF).y);
-      };
-      let dk = 0, th = Wth, sh = Wsh, ft = Wft, to = Wtoe;
-      for (let it = 0; it < 12 && low(th, sh, ft, to) < 0.014; it++) {
-        dk += 7 * DEG;
-        th = Wth.clone().multiply(qAx('x', -dk * 0.35)); sh = th.clone().multiply(relSh).multiply(qAx('x', dk));
-        ft = sh.clone().multiply(relFt); to = sh.clone().multiply(relTo);
+      const free = Math.min(1, (1 - w) / 0.4), lim = 0.014 * free * free * (3 - 2 * free) - 0.002 * (1 - free);
+      const shinV = sh => V(0, -L.L2, 0).applyQuaternion(sh), k0 = V(0, -L.L1, 0).applyQuaternion(Wth), a0 = k0.clone().add(shinV(Wsh)); // depuis la hanche
+      const fp = p => a0.y + H.y + p.clone().sub(L.ankle).applyQuaternion(Wft).y;
+      const tp = p => fp(L.ballJ) + p.clone().sub(L.ballJ).applyQuaternion(Wtoe).y;
+      const miss = lim - Math.min(fp(L.heel), fp(L.ballF), tp(L.toeTip), tp(L.ballF));
+      if (miss > 0) {
+        const a1 = a0.clone().add(V(0, miss, 0)), want = a1.length(), relSh = Wth.clone().invert().multiply(Wsh);
+        const bent = dk => Wth.clone().multiply(relSh).multiply(qAx('x', dk));
+        let lo = 0, hi = 100 * DEG; for (let it = 0; it < 16; it++) { const m = (lo + hi) / 2; if (k0.clone().add(shinV(bent(m))).length() > want) lo = m; else hi = m; }
+        const sh = bent(lo), turn = Q().setFromUnitVectors(k0.clone().add(shinV(sh)).normalize(), a1.normalize());
+        Wth = turn.clone().multiply(Wth); Wsh = turn.multiply(sh);
       }
-      Wth = th; Wsh = sh; Wft = ft; Wtoe = to;
     }
     K = H.clone().add(V(0, -L.L1, 0).applyQuaternion(Wth));
     A = K.clone().add(V(0, -L.L2, 0).applyQuaternion(Wsh));
@@ -227,16 +227,18 @@ export function solve(R, F, out) {
   return out;
 }
 
+// talon levé haut (poussée, réception sur la plante) : la peau sous la plante s'épaissit, on remonte l'appui de quelques mm
+const lifted = (ball, h) => ball.clone().add(V(0, Math.max(0, h / DEG - 26) * 0.00035, 0));
 export function plantAnkle(R, s, pl) {
   const L = R.side[s];
-  return pl.ball.clone().add(L.ankle.clone().sub(L.ballF).applyQuaternion(qAx('y', pl.yaw).multiply(qAx('x', pl.heel))));
+  return lifted(pl.ball, pl.heel).add(L.ankle.clone().sub(L.ballF).applyQuaternion(qAx('y', pl.yaw).multiply(qAx('x', pl.heel))));
 }
 // pied en appui : la plante (ball) reste fixe, le pied tourne autour (lacet) et le talon se lève (heel)
 function plantIK(R, s, H, pl, qp, solo = 1) {
   const L = R.side[s];
   const max = (L.L1 + L.L2) * 0.9995, min = Math.abs(L.L1 - L.L2) + 0.02;
   let heel = pl.heel, ball = pl.ball;
-  const ank = h => ball.clone().add(L.ankle.clone().sub(L.ballF).applyQuaternion(qAx('y', pl.yaw).multiply(qAx('x', h))));
+  const ank = h => lifted(ball, h).add(L.ankle.clone().sub(L.ballF).applyQuaternion(qAx('y', pl.yaw).multiply(qAx('x', h))));
   if (pl.soft && ank(heel).distanceTo(H) > max) {
     // pied qui décolle ou se pose : il roule sur la plante (talon qui monte) plutôt que de s'étirer, puis quitte le sol
     let lo = heel, hi = Math.max(heel, 42 * DEG);
