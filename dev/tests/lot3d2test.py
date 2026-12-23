@@ -82,7 +82,7 @@ async def main():
         # fiche de l'étape 2 (tapis + moquette)
         await setup(pg, 2)
         await pg.click('[data-tab="1"]'); await pg.click('[data-step="2"]'); await pg.wait_for_timeout(500)
-        eb = await pg.eval_on_selector_all('.stsheet [data-part="edu"] ~ .plist .pl.edu', "l => l.length")
+        eb = await pg.eval_on_selector_all('.stsheet [data-part="edu"] .pl.edu', "l => l.length")
         b3 = await pg.eval_on_selector_all('.stsheet .pl.edu [data-act="edu3d"]', "l => l.map(b => b.dataset.id)")
         ok(eb >= 3 and len(b3) >= 2, f"(b) fiche de l'étape 2 : {eb} éducatifs, boutons 3D {b3}")
         await pg.evaluate("const e = document.querySelector('[data-part=edu]'); document.getElementById('stepsc').scrollTop = e.offsetTop - 60")

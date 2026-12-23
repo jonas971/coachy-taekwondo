@@ -398,3 +398,26 @@ Sans élan (360 tolyo, 540, 540 momdolyo), pas tournant (cheat 720), balayé au 
 Intégration : boutons 3D des étapes 4 (360 tolyo) et 6 (540, 540 momdolyo, cheat 720, butterfly twist) avec « au club seulement » et un encart « Démos 3D … : sources » ; carte « Coups en 3D » (onglets marqués « club ») ; dans le visualiseur, étiquette « Au club seulement » et bouton « Sources » (sources + estimations). Aucune figure dans les séances maison ; e4_marche a maintenant sa 3D `d_360_marche` (tout au sol). Moteur : 4e angle du bassin `pel[3]` (vrille), anneau d'appui masqué quand le pied est déjà en l'air. Tests : `kicktest.py` (24 animations, contrôles des figures, planches `k3d_f_*` côté + face + dessus, `k3d_figures_ui.png`), `lot3d2test.py` inchangé, passent ; console sans erreur.
 Limites : angles en l'air estimés (aucune étude du tornado, du cheat 720 ni du butterfly twist) ; jambe de réception du 540 momdolyo et du cheat 720 non sourcée ; façon de compter le « 720 » (départ dos à la cible) estimée d'après Wikipédia ; sommet du CdM du 540 momdolyo à 1,50 m = 0,86 × la taille du modèle (1,74 m ; 0,88 mesuré [KANG13]) ; butterfly sans course d'élan et tête moins basse qu'un spécialiste ; pas de hangeul vérifié pour le cheat 720 et le butterfly twist (figures de tricking) ; pas de dobok (short).
 **Correction du 23/12/2026 (retour de Jonas : « pour le 540 momdolyo, la jambe est trop droite »)** : `f_540momdolyo` et `momdolyo` refaits avec armé genou plié, extension à côté de la cible, **fouet** (genou déjà plié à 28° à l'impact et qui continue de se plier) puis talon vers la fesse (110-115). Sources : `sources-coree.md`, section « Action de la jambe du Momdolyo et du 540 momdolyo » (namu.wiki 회축, Kim, Kim et Im 2011, Wohlin 1989, Yoo ISBS, Kurz). Rotation 540, vol 0,60 s, talon sur la ligne de la cible (0,3 cm ; 2,3 cm au sol, lacet d'impact −228) inchangés ou vérifiés ; `kicktest.py` contrôle le genou par phase. Planches `dev/out/shots/k3d_540momdolyo_avant_apres.png` et `k3d_momdolyo_avant_apres.png`. Reste : le cheat 720 frappe encore genou tendu.
+
+### Interface simplifiée du 23/12/2026 (retour de Jonas : « il faut beaucoup scroller dans l'application, faudrait plus simple ») — fait
+Mesuré en mode appli (`#app`, 360 × 760, profil de Jonas, étape 1, mercredi 18:00) par `dev/tests/scrolltest.py` (`dev/out/scroll.json`, captures `dev/out/shots/ui_*_avant.png` / `ui_*_apres.png`). Pixels à faire défiler, avant → après :
+| Écran | Avant | Après |
+|---|---|---|
+| Aujourd'hui | 1638 (« Commencer » hors écran) | 225 (« Commencer » visible) |
+| Parcours | 2773 | 835 |
+| Fiches d'étape 0 à 6 (onglet ouvert) | 2885, 4068, 3988, 2000, 3211, 2273, 652 | 328, 902, 652, 223, 376, 286, 47 |
+| Exercices | 4555 | 0 (familles repliées) |
+| Planning | 241 | 223 (reçoit la semaine type) |
+| Profil | 2551 | 336 |
+| Lecteur, visualiseur 3D, fin de séance | 0 | 0 |
+Changements (`dev/app.html` seulement) :
+- **Plein écran dans l'appli** : `body.app` (APK et `#app`) remplit l'écran sans cadre de téléphone ; barres système par `--sat`/`--sab` (déjà envoyées par `MainActivity.pushInsets`, règles perdues à la reconstruction du 21/12).
+- Blocs repliables `fold(clé, titre, contenu, ouvert)` : contenu gardé dans la page (`hidden`), état dans `S.fold` (non sauvegardé). Onglets des fiches : `S.stab`/`S.stabK`.
+- **Aujourd'hui** : bandeau compact (série, XP et joker sur une ligne ; niveau + récompense suivante dans un seul bouton) ; « Mon but » et « Coups en 3D » sur une ligne chacun ; séance avec « Commencer » sous le titre, sécurité en 2-3 lignes courtes, contenu de la séance replié ; « Prochain coffre » et « Cette semaine » fusionnés en une ligne. Retirés car en double : bouton « Prépare l'étape » (= Mon but), anneau de la semaine (= points du bandeau).
+- **Fiches d'étape** : en-tête court (coups, boutons 3D sur une ligne qui défile de côté, but, « pas d'élan » dès l'étape 3), puis onglets Exercices · Maison · Club · Réussir · Sources ; éducatifs ouverts par défaut (sinon Maison, sinon Club ; « À vérifier » ouvre Réussir). Sous chaque éducatif : « Réussi quand, sources » replié ; consignes de sol, d'espace et de réception toujours visibles. Légende des trois niveaux repliée ; sources des démos 3D « au club seulement » dans l'onglet Sources (l'étiquette reste sur les boutons).
+- **Parcours** : étapes juste sous « Coups en 3D » ; « Ma semaine type » passe dans l'onglet Planning (« Ma semaine » : plan visible, jours, pourquoi, qualités, matériel, heures occupées repliés).
+- **Profil** : chaque réglage sur une ligne avec sa valeur (ceinture, jambe, sol, place, jours de club, séances maison, âge et sexe, coach), réglages rares repliés (rappels, sons et conseils, visite guidée, tout effacer).
+- **Exercices** : « Tous » sans recherche = une ligne repliée par famille ; recherche et filtres inchangés.
+- **Lecteur** : figure, titres et marges réduits pour tenir à 760 px sans défiler.
+- Visite guidée : textes raccourcis, l'étape « exercices » montre « Contenu de la séance ».
+Tests : `scrolltest.py` (−40 % au moins sur Aujourd'hui, fiches et Profil, « Commencer » visible, lecteur sans défilement, fonctions toujours présentes) ; `lot3d2test.py` (sélecteur des éducatifs de la fiche : `[data-part="edu"] .pl.edu`) et `kicktest.py` passent avec le moteur 3D du dépôt.

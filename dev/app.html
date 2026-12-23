@@ -601,6 +601,92 @@
   .panel .k3dsec{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
   .panel .k3dsec h3{font-size:14px;margin:0 0 4px}
   .panel .k3dsec p{font-size:12.5px;color:var(--mute);margin:0 0 8px;line-height:1.4}
+  /* ---------------- interface simplifiée (23/12/2026) : moins de défilement ---------------- */
+  /* appli Android (et #app) : l'écran remplit le téléphone, sans cadre ; barres système via --sat / --sab (MainActivity.pushInsets) */
+  body.app{display:block;padding:0;background:var(--chalk);min-height:0}
+  body.app .phone{width:100%;height:100vh;height:100dvh;border-radius:0;padding:0;box-shadow:none;transform:none}
+  body.app .screen{border-radius:0}
+  body.app .status{height:var(--sat,24px)}body.app .status span{display:none}
+  body.app .nav{padding-bottom:calc(8px + var(--sab,0px))}
+  body.app .tour{inset:0;border-radius:0}
+  body.app .player .ph,body.app .maphd{padding-top:calc(var(--sat,24px) + 10px)}
+  body.app .notif{top:calc(var(--sat,24px) + 6px)}
+  /* blocs repliables */
+  .fold{background:#fff;border-radius:16px;box-shadow:0 2px 0 var(--line);margin-bottom:8px}
+  .foldh{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:11px 14px;min-height:48px;text-align:left;font:inherit;color:var(--ink);cursor:pointer}
+  .foldh b{display:block;font-size:15px;line-height:1.25}.foldh .small{display:block;margin-top:1px;line-height:1.3}
+  .foldh>.ico{width:20px;height:20px;color:var(--mute);transition:transform .2s}
+  .fold.on>.foldh>.ico{transform:rotate(180deg)}
+  .foldb{padding:0 14px 12px}
+  .foldb>.sec:first-child{margin-top:4px}
+  @media (prefers-reduced-motion: reduce){.foldh>.ico{transition:none}}
+  /* Aujourd'hui : bandeau compact */
+  .hero{padding:2px 16px 30px}
+  .streak{gap:6px}.streak .num{font-size:44px}.streak .ico{width:28px;height:28px}.streak .lbl{font-size:12.5px}
+  .pills{flex-direction:row;gap:6px}
+  .lvlbtn{display:block;margin-top:8px;padding:7px 10px 6px}
+  .lvlbtn .lvl{margin:0;font-size:12.5px}
+  .lvlbtn .bar{display:block;margin-top:5px;height:6px}.lvlbtn .bar>span{display:block;height:100%;background:var(--volt);border-radius:4px;transition:width .6s}
+  .lvlbtn small{display:block;margin-top:4px}
+  .lighthero .lvlbtn .bar{background:rgba(22,24,29,.12)}
+  .week{margin-top:8px}.wd{gap:3px;font-size:11px}.wd .dot{width:26px;height:26px}.wd .dot .ico{width:14px;height:14px}
+  .hbelt{bottom:10px}
+  .goal.slim{display:flex;align-items:center;gap:10px;padding:9px 12px;margin-top:10px;border-left-width:5px;border-radius:16px}
+  .goal.slim .stnum{width:30px;height:30px;font-size:17px}
+  .goal.slim .grow{min-width:0}
+  .goal.slim b{display:block;font-size:15px;font-weight:800;line-height:1.25}
+  .goal.slim b i{font-style:normal;color:var(--chung);font-size:13px}
+  .goal.slim small{display:block;font-size:12.5px;color:var(--mute);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .goal.slim>.ico{width:18px;color:var(--mute)}
+  .k3dcard.slim{padding:8px 12px 10px;margin-top:8px;border-radius:16px}
+  .k3dcard.slim .k3i{width:32px;height:32px;border-radius:9px}.k3dcard.slim .k3i svg{width:20px;height:20px}
+  .k3dcard.slim b{font-size:19px}.k3dcard.slim small{font-size:12px;margin-top:1px}
+  .coach.slim{margin:8px 16px 8px;gap:6px}.coach.slim .m{width:50px}.coach.slim .bub{font-size:13.5px;padding:8px 11px;margin-bottom:4px;line-height:1.35}
+  .sess{padding:12px 14px;margin-bottom:10px}
+  .sess h2{font-size:30px;margin-top:2px}
+  .sess .seg{margin:8px 0 10px}
+  .sess .verif{margin:6px 0 0}
+  .safety.slim{margin-top:10px;font-size:12.5px;padding:8px 10px;line-height:1.5}
+  .sess .fold{box-shadow:none;background:var(--chalk);margin:10px 0 0;border-radius:12px}
+  .sess .foldh{padding:9px 12px;min-height:44px}.sess .foldh b{font-size:14.5px}
+  .sess .foldb{padding:0 10px 6px}
+  .sess .foldb .exr{border-top-color:#fff}
+  .sline{line-height:1.5;margin:8px 0 12px}
+  .chestline{display:flex;align-items:center;gap:10px;width:calc(100% - 32px);margin:0 16px;background:#fff;border:0;border-radius:16px;padding:9px 12px;font:inherit;color:var(--ink);cursor:pointer;box-shadow:0 2px 0 var(--line);text-align:left;font-size:13.5px;font-weight:700}
+  .chestline .chestrow{margin:0;gap:3px}.chestline .chestrow i{width:10px;height:10px}
+  .chestline b{font-size:12.5px;color:var(--mute);white-space:nowrap}.chestline>.ico{width:18px;color:var(--mute)}
+  .note{margin:8px 16px 12px}
+  /* fiches d'étape : onglets */
+  .stsheet .goaltxt{margin:6px 0 2px;font-size:14px;line-height:1.4}
+  .stsheet .k3dbtns{flex-wrap:nowrap;overflow-x:auto;margin:8px -18px 2px;padding:0 18px 4px;scrollbar-width:none}
+  .stsheet .k3dbtns::-webkit-scrollbar{display:none}.stsheet .k3dbtn{flex-shrink:0}
+  .stabs{display:flex;gap:2px;background:var(--chalk);border-radius:12px;padding:3px;margin:12px 0 8px;position:sticky;top:-10px;z-index:2;box-shadow:0 0 0 6px #fff}
+  .stabs button{flex:1 1 auto;min-width:0;border:0;background:none;border-radius:10px;padding:8px 4px;font:inherit;font-weight:800;font-size:12.5px;color:var(--mute);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stabs button.on{background:#fff;color:var(--ink);box-shadow:0 1px 0 var(--line)}
+  .stabs button i{font-style:normal;display:inline-block;min-width:16px;margin-left:3px;border-radius:6px;background:var(--line);color:var(--ink);font-size:11px;padding:0 3px}
+  .stabs button.on i{background:var(--flame);color:#fff}
+  .stpane .psec:first-child{margin-top:4px}
+  .pintro{font-size:13px;color:var(--mute);font-weight:700;line-height:1.4;margin:0 0 4px}
+  .emore{margin-top:4px}
+  .emore>summary{cursor:pointer;font-size:12.5px;font-weight:800;color:var(--chung);list-style:none}
+  .emore>summary::-webkit-details-marker{display:none}
+  .emore>summary::after{content:" +"}.emore[open]>summary::after{content:" −"}
+  .stsheet .fold,.stpane .fold{box-shadow:none;background:var(--chalk);border-radius:12px}
+  /* Exercices, Profil, Planning */
+  .lead.one{margin:2px 0 10px}
+  .pfset{display:flex;align-items:center;gap:8px}.pfset b{white-space:nowrap}.pfset .small{margin-left:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .lvcard .grow .small{display:block}
+  .fold .card{box-shadow:none;background:var(--chalk)}
+  /* lecteur : tout l'écran d'un exercice tient sans défiler */
+  .player .body{min-height:0}
+  .player .bigfig{height:184px;margin:4px 0 6px}
+  .player.tech .bigfig.k3fig{height:236px;margin:4px auto 6px}
+  .player h2{font-size:32px}.player.tech h2{font-size:27px}
+  .player .amt{font-size:60px;margin-top:4px}.player.tech .amt{font-size:46px}
+  .player .pcue{margin-top:4px;line-height:1.35}
+  .player .pland{margin-top:6px;padding:4px 9px}
+  .player .foot{padding:10px 16px calc(16px + var(--sab,0px))}
+  .player .safety{padding:7px 10px;margin-top:4px}
 </style>
 </head>
 <body>
@@ -1284,6 +1370,7 @@ if (D3) D3.ready.then(ok => { if (!ok) render(); });
 const IC = {
   flame: '<path d="M12 2.5c1.2 3.2 5.5 5.3 5.5 10.5a5.5 5.5 0 0 1-11 0c0-2.3 1.1-3.9 2.2-5 0 2.1 1 3.3 2.3 3.4-1-3.2-.2-6.3 1-8.9z"/>',
   bolt: '<path d="M13 2 4.5 13.5H11L10 22l8.5-11.5H12z"/>',
+  down: '<path d="m6 9 6 6 6-6"/>',
   shield: '<path d="M12 3l7 3v6c0 4.5-3 7.6-7 9-4-1.4-7-4.5-7-9V6z"/>',
   home: '<path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/>',
   dumbbell: '<path d="M6.5 7v10M3.5 9.5v5M17.5 7v10M20.5 9.5v5M6.5 12h11"/>',
@@ -1462,6 +1549,7 @@ function beltSwatch(b, w = 58) {
 const heroBelt = () => { const b = beltOf(P.tkd.belt); return `<div class="hbelt" style="--b1:${b[3]};--b2:${b[4] || b[3]}" title="Ta ceinture : ${beltWord()}"><u></u><u></u><i></i></div>`; };
 const beltRibbon = () => `<div class="ribbon" aria-hidden="true">${BELTS.filter(b => !b[4]).map(b => `<i style="background:${b[3]}"></i>`).join("")}</div>`;
 const LEGS = [["R", "Droite"], ["L", "Gauche"], ["?", "Je ne sais pas"]];
+const FLOOR_SHORT = { mat: "tapis", carpet: "moquette", wood: "parquet", tile: "carrelage", grass: "herbe", unk: "je ne sais pas" };
 const FLOORS = [["mat", "Tapis ou tatami"], ["carpet", "Moquette"], ["wood", "Parquet ou lino"], ["tile", "Carrelage ou béton"], ["grass", "Herbe"], ["unk", "Je ne sais pas"]];
 // plusieurs sols possibles (Jonas, 16/12/2026 : « tapis et moquette chez moi ») : P.tkd.floor est une liste ; « Je ne sais pas » est exclusif.
 // Une ancienne valeur simple (lot 1-2) est lue comme une liste d'un élément.
@@ -1666,7 +1754,7 @@ P.tkd.leg ??= "?"; P.tkd.floor ??= []; P.tkd.space ??= false; P.tkd.club ??= [];
 if (!Array.isArray(P.tkd.floor)) P.tkd.floor = P.tkd.floor ? [P.tkd.floor] : [];   // lot 2b : un ancien sol simple devient une liste
 { const pr = P.profile; pr.steps ??= 0; pr.chestsOpened ??= 0; pr.items ??= []; pr.equipped ??= []; pr.weekBonus ??= -1; pr.trainDays ??= []; pr.clubDays ??= []; pr.themes ??= ["night"]; pr.theme ??= "night"; pr.prestige ??= 0; P.settings.sound ??= true; P.settings.tips ??= true; P.settings.dumbbells ??= false; P.tipShown ??= -1; }
 const S = {
-  lib: { q: "", group: "all", eq: "all" }, get now() { return VNOW != null ? new Date(VNOW) : APP ? new Date() : new Date(P.now); }, tour: null, introFrom: null, tab: 0, mini: false, view: "front", notif: null, dialog: null, sheet: null, player: null, finish: null };
+  lib: { q: "", group: "all", eq: "all" }, get now() { return VNOW != null ? new Date(VNOW) : APP ? new Date() : new Date(P.now); }, tour: null, introFrom: null, tab: 0, mini: false, view: "front", fold: {}, stab: null, stabK: null, notif: null, dialog: null, sheet: null, player: null, finish: null };
 function save() { try { localStorage.setItem(STORE, JSON.stringify(P)); } catch (e) {} if (APP) syncNative(); }
 function log(txt) { P.log.unshift({ t: P.now, txt }); P.log = P.log.slice(0, 80); }
 
@@ -2016,11 +2104,16 @@ function bodySvg(view, opts = {}) {
   return `<svg viewBox="0 0 200 368" style="${opts.style || "width:100%;max-height:330px;display:block"}">${shapes}</svg>`;
 }
 const diffBars = d => `<span class="diff" title="Difficulté ${d}/3">${[1,2,3].map(i => `<i class="${i <= d ? "on" : ""}"></i>`).join("")}</span>`;
-function coachBubble(text, mood = "happy", plain = false, size = 78, pose = "flex") {
-  return `<div class="coach ${plain ? "plain" : ""}"><div class="m">${mascot(size, mood, pose)}</div><div class="bub">${text}</div></div>`;
+function coachBubble(text, mood = "happy", plain = false, size = 78, pose = "flex", cls = "") {
+  return `<div class="coach ${plain ? "plain" : ""} ${cls}"><div class="m">${mascot(size, mood, pose)}</div><div class="bub">${text}</div></div>`;
 }
 
 // =============================================================== écrans
+// Interface simplifiée (23/12/2026, « il faut beaucoup scroller ») : blocs repliables, ouverts ou fermés d'un toucher.
+// Le contenu replié reste dans la page (attribut hidden) : rien ne disparaît, tout est à un toucher. État dans S.fold (non sauvegardé).
+const isOpen = (key, def = false) => S.fold[key] ?? def;
+const fold = (key, head, body, def = false, cls = "") => { const o = isOpen(key, def);
+  return `<div class="fold ${cls}${o ? " on" : ""}"><button class="foldh" data-fold="${key}" data-def="${def ? 1 : 0}" aria-expanded="${o}"><span class="grow">${head}</span>${ico("down")}</button><div class="foldb"${o ? "" : " hidden"}>${body}</div></div>`; };
 const screen = document.getElementById("screen");
 function render() {
   const now = S.now;
@@ -2052,7 +2145,9 @@ function render() {
   if (S.keepScroll) { document.getElementById("content").scrollTop = sc; S.keepScroll = false; }
   S.shown = [S.test && "test:" + S.test.id, S.goalsOpen && "goals", S.bilan && "bilan"].filter(Boolean);
   for (const id of ["testsc", "goalsc", "bilansc"]) { const el = document.getElementById(id); if (el && S["sc_" + id] != null && el.style.animation === "none") el.scrollTop = S["sc_" + id]; }
-  if (S.step != null) { const el = document.getElementById("stepsc"); if (S.stepAnim === S.step) el.scrollTop = ssc; S.stepAnim = S.step; } else S.stepAnim = null;
+  if (S.step != null) { const el = document.getElementById("stepsc"); if (S.stepAnim === S.step) el.scrollTop = ssc; S.stepAnim = S.step;
+    if (S.stabTop) { const tb = el.querySelector(".stabs"); if (tb && el.scrollTop > tb.offsetTop - 10) el.scrollTop = tb.offsetTop - 10; } } else S.stepAnim = null;
+  S.stabTop = false;
   animateIntro();
   animateFinish();
   positionTour();
@@ -2097,10 +2192,9 @@ function qualRows(rows, dark = false) {
 function qualCard() {
   const t = epochDay(S.now), rows = weekQual(mondayOf(t));
   const low = rows.filter(x => !x.off && x.of && x.r < 0.5 && dowE(t) >= 5).map(x => x.name.toLowerCase());
-  return `<div class="sec">Qualités de la semaine</div>
-    <div class="card"><div class="small" style="margin-bottom:8px;line-height:1.45">Le taekwondo demande de la force, du gainage, de la souplesse, de l'équilibre, de l'explosivité et du cardio par à-coups. Chaque barre compte les séries faites sur celles prévues cette semaine.</div>
+  return `<div class="small" style="margin-bottom:8px;line-height:1.45">Séries faites sur séries prévues cette semaine.</div>
     ${qualRows(rows)}
-    ${low.length ? `<p class="small" style="color:#A30D26;margin-top:8px">Un peu oubliés cette semaine : ${low.join(", ")}. Une séance bonus peut aider.</p>` : ""}</div>`;
+    ${low.length ? `<p class="small" style="color:#A30D26;margin-top:8px">Un peu oubliés cette semaine : ${low.join(", ")}.<br>Une séance bonus peut aider.</p>` : ""}`;
 }
 const NO_JUMP_MSG = "Pas de sauts dans tes séances pour l'instant : ils viendront après l'étape 0, si ton sol amortit.";
 // séance du jour : sauts du bloc technique (seulement sur tapis, tatami ou herbe) ou message sans saut
@@ -2172,7 +2266,7 @@ function todayView() {
         : training ? pickMsg(n >= 10 ? [`${n} entraînements au compteur. Ton taekwondo va le sentir.`, "Encore une de faite. C'est comme ça qu'on construit une habitude."]
                           : [st > 1 ? `Bravo ! ${st} jours de suite. On se retrouve au prochain entraînement.` : "Séance faite, bravo ! Le plus dur, c'était de commencer.", "Bien joué. Chaque séance compte, même les petites."])
         : "Récup faite. Ton corps te dit merci.")
-    : club ? "Aujourd'hui, c'est club ! Pas de séance à la maison : garde tes forces. En rentrant, valide ta journée."
+    : club ? "Aujourd'hui, c'est club ! Pas de séance à la maison : garde tes forces."
     : !training ? (P.tipShown === e ? `Conseil du jour : ${tipFor(e)}` : "Aujourd'hui, c'est repos : ton corps se reconstruit. Si tu veux, 4 étirements doux te rapportent un peu d'XP.")
     : back ? "Tu as raté ta dernière séance ? Ça arrive à tout le monde. La règle : ne jamais en rater deux de suite. Aujourd'hui, bonus de retour."
     : isBusy(S.now) ? `Tu es occupé pour l'instant. Je te ferai signe dès que tu seras libre.`
@@ -2185,30 +2279,30 @@ function todayView() {
       ${done ? `<div class="done-banner">${ico("check")}Entraînement au club validé</div>` : ""}
       <div class="kind">Jour de club</div>
       <h2>Entraînement au club</h2>
-      <p class="small" style="line-height:1.5;margin:8px 0 12px">Ton club fait le travail technique et le combat. Pas de rappel aujourd'hui : quand tu rentres, valide ta journée pour garder ta série.</p>
-      ${done ? "" : `<button class="cta" style="font-size:16px" data-act="clubDone">${ico("check")}J'ai fait mon entraînement au club</button>`}
+      <p class="small sline">Ton club fait la technique et le combat.<br>Pas de rappel aujourd'hui.<br>En rentrant, valide ta journée pour garder ta série.</p>
+      ${done ? "" : `<button class="cta" style="font-size:15px" data-act="clubDone">${ico("check")}J'ai fait mon entraînement au club</button>`}
     </div>`
     : `<div class="sess">
       ${done ? `<div class="done-banner">${ico("check")}${training ? "Séance du jour terminée" : "Récupération terminée"}</div>` : ""}
-      <div class="kind">${training ? "Séance du jour · préparation taekwondo" : "Jour de repos"}</div>
-      ${training ? `<button class="prep" data-act="openPath">${ico("stairs")}Prépare l'étape ${P.path.step} · ${esc(PATH[P.path.step].name)}</button>` : ""}
-      ${training && toVerifyList().length ? (() => { const tv = toVerifyList(); return `<button class="verif" data-act="openStepK" data-k="${tv[0].k}">${ico("video")}<span>À vérifier pendant ta séance : ${tv.length} critère${tv.length > 1 ? "s" : ""} déclaré${tv.length > 1 ? "s" : ""} (${esc(tv[0].c.text)}${tv.length > 1 ? "…" : ""}). Fais l'auto-test à la fin, en 2 minutes.</span></button>`; })() : ""}
+      <div class="row" style="gap:8px;align-items:baseline"><span class="kind grow">${training ? "Séance du jour" : "Jour de repos"}</span><span class="meta" style="margin:0"><span>${ico("clock")}${w.minutes} min</span>${training ? `<span>${ico("refresh")}${w.rounds} tour${w.rounds > 1 ? "s" : ""}</span><span>${diffBars(w.maxDiff)}</span>` : ""}</span></div>
       <h2>${S.mini && training ? `${w.name} · courte` : w.name}</h2>
-      <div class="meta"><span>${ico("clock")}${w.minutes} min</span>${training ? `<span>${ico("refresh")}${w.rounds} tour${w.rounds > 1 ? "s" : ""}</span><span>${diffBars(w.maxDiff)}</span>` : ""}</div>
+      ${training && toVerifyList().length ? (() => { const tv = toVerifyList(); return `<button class="verif" data-act="openStepK" data-k="${tv[0].k}">${ico("video")}<span>À vérifier : ${tv.length} critère${tv.length > 1 ? "s" : ""} (${esc(tv[0].c.text)}${tv.length > 1 ? "…" : ""}). Auto-test à la fin, 2 min.</span></button>`; })() : ""}
       ${training ? `<div class="seg"><button class="${!S.mini ? "on" : ""}" data-mini="0">Complète</button><button class="${S.mini ? "on" : ""}" data-mini="1">Courte</button></div>` : ""}
       ${per.young && training ? `<div class="tonemsg" style="margin:0 0 8px">Volumes adaptés à ton âge : moins de répétitions et de tours.</div>` : ""}
-      ${sessRows(w)}
-      ${training ? `<div class="safety">${esc(sessJumpMsg(w))}${floorTip() ? `<br>${esc(floorTip())}` : ""}</div>` : ""}
+      <button class="cta ${!training ? "ink" : ""}" data-act="start">${ico("play", "fill")}${done ? (training ? "Refaire une séance bonus" : "Refaire la récup") : training ? "Commencer la séance" : "Faire la récup (6 min)"}</button>
+      ${training ? `<div class="safety slim">${sessSafeLines(w).map(esc).join("<br>")}</div>` : ""}
+      ${fold("sess", `<b>Contenu de la séance</b><span class="small">${esc(sessParts(w))}</span>`, sessRows(w), false, "sessfold")}
     </div>`;
+  const nxt = levelReward(level + 1), sessLeft = Math.max(1, Math.ceil((need - inL) / 70));
   return `
     <div class="hero">
       <div class="top">
-        <div class="streak ${st ? "" : "cold"}">${ico("flame", "fill")}<div><div class="num">${st}</div></div><div class="lbl">jour${st > 1 ? "s" : ""}<br>de suite</div></div>
+        <div class="streak ${st ? "" : "cold"}">${ico("flame", "fill")}<div class="num">${st}</div><div class="lbl">jour${st > 1 ? "s" : ""}<br>de suite</div></div>
         <div class="pills"><span class="pill xp">${ico("bolt", "fill")}${p.xp} XP</span><span class="pill jk">${ico("shield", "fill")}${p.jokers} joker${p.jokers > 1 ? "s" : ""}</span></div>
       </div>
-      <div class="lvl"><span>Niveau ${level} · ${Game.levelTitle(level)}</span><span>${inL}/${need} XP</span></div>
-      <div class="bar"><div style="width:${Math.round(Game.levelProgress(p.xp) * 100)}%"></div></div>
-      <button class="nextrw" data-act="openLevels">${rewardIcon(levelReward(level + 1), 26)}<span>Niveau ${level + 1} : <b>${esc(levelRewardLabel(levelReward(level + 1)))}</b><br><small>encore ${need - inL} XP, environ ${Math.max(1, Math.ceil((need - inL) / 70))} entraînement${Math.ceil((need - inL) / 70) > 1 ? "s" : ""}</small></span>${ico("right")}</button>
+      <button class="lvlbtn nextrw" data-act="openLevels" aria-label="Niveaux et récompenses"><span class="lvl"><span>Niveau ${level} · ${Game.levelTitle(level)}</span><span>${inL}/${need} XP</span></span>
+        <span class="bar"><span style="width:${Math.round(Game.levelProgress(p.xp) * 100)}%"></span></span>
+        <small>Niveau ${level + 1} : ${esc(levelRewardLabel(nxt))}, environ ${sessLeft} entraînement${sessLeft > 1 ? "s" : ""}</small></button>
       <div class="week">${DAY_LETTERS.map((L, i) => { const d = monday + i, dn = Game.done(d), jk = p.jokerDays.includes(d), tr = isTraining(d), cl = isClub(d);
         return `<div class="wd ${d === e ? "today" : ""}">${L}<div class="dot ${cl ? "club" : ""} ${dn ? "done" : jk ? "joker" : tr ? "" : "rest"}" title="${cl ? "Club" : tr ? "Séance maison" : "Repos"}">${dn ? ico("check") : jk ? ico("shield", "fill") : ""}</div></div>`; }).join("")}</div>
       ${heroBelt()}
@@ -2216,17 +2310,22 @@ function todayView() {
     ${goalCard()}
     ${k3dCard("today")}
     ${recapCard()}
-    ${coachBubble(line, done ? "cheer" : "happy", false, 78, done ? "cheer" : !training ? "rest" : isBusy(S.now) ? "wave" : "flex")}
+    ${coachBubble(line, done ? "cheer" : "happy", false, 50, done ? "cheer" : !training ? "rest" : isBusy(S.now) ? "wave" : "flex", "slim")}
     ${card}
-    ${club ? "" : `<div class="pad" style="padding-top:0">
-      <button class="cta ${!training ? "ink" : ""}" data-act="start">${ico("play", "fill")}${done ? (training ? "Refaire une séance bonus" : "Refaire la récup") : training ? "Commencer la séance" : "Faire la récup (6 min)"}</button>
-    </div>`}
-    <p class="note">${P.scheduled ? `Prochain rappel ${fmtDateTime(new Date(P.scheduled))}` : home && !done ? "Aucun créneau libre aujourd'hui pour un rappel" : ""}</p>
-    <div class="goals">
-      <button class="gcard" data-act="openMap"><div class="gt">Prochain coffre</div><div class="chestrow">${Array.from({ length: 5 }, (_, i) => `<i class="${i < p.steps % 5 ? "on" : ""}"></i>`).join("")}${chestIcon(28)}</div><div class="small">${toChest === 1 ? "Plus qu'un entraînement" : `Encore ${toChest} entraînements`} · voir le chemin</div></button>
-      <div class="gcard"><div class="gt">Cette semaine</div><div class="ringw">${ringSvg(Math.min(wk, planned) / Math.max(1, planned))}<b>${Math.min(wk, planned)}/${planned}</b></div><div class="small">${wk >= planned ? "Semaine complète" : "maison + club"}</div></div>
-    </div>`;
+    <button class="chestline" data-act="openMap"><span class="chestrow">${Array.from({ length: 5 }, (_, i) => `<i class="${i < p.steps % 5 ? "on" : ""}"></i>`).join("")}${chestIcon(24)}</span><span class="grow">${toChest === 1 ? "Plus qu'un entraînement avant le coffre" : `Coffre dans ${toChest} entraînements`}</span><b>Semaine ${Math.min(wk, planned)}/${planned}</b>${ico("right")}</button>
+    <p class="note">${P.scheduled ? `Prochain rappel ${fmtDateTime(new Date(P.scheduled))}` : home && !done ? "Aucun créneau libre aujourd'hui pour un rappel" : ""}</p>`;
 }
+// consignes de sécurité de la séance du jour, une idée par ligne (le détail est dans la liste de l'échauffement et les fiches)
+function sessSafeLines(w) {
+  const l = [(w.tech || []).some(x => x.jump) ? `Sauts : ${hasFloor("mat") ? "sur le tapis" : "sur l'herbe"}, sur place, sans élan.`
+    : (w.tech || []).some(x => x.swap) ? "Ton sol n'amortit pas : versions sans impact." : "Pas de saut dans cette séance."];
+  if (hasFloor("carpet")) l.push(hasFloor("mat") ? "Pivots sur le tapis, pas sur la moquette." : "Pivots hors de la moquette (le pied accroche).");
+  if (hasFloor("wood") || hasFloor("tile") || hasFloor("unk")) l.push("Pivots pieds nus, jamais en chaussettes.");
+  if (hasFloor("grass")) l.push("Herbe : un endroit plat, sans trous.");
+  l.push("Douleur : tu arrêtes l'exercice.");
+  return l;
+}
+const sessParts = w => [w.warmup.length && "échauffement", (w.tech || []).length && `technique ${w.techMin} min`, w.exercises.length && `${w.exercises.length} exercices`, w.stretches.length && "étirements"].filter(Boolean).join(", ");
 
 // =============================================================== lot 2 : mon parcours vers les coups sautés
 // Données : dev/data/parcours.py (dev/recherche/ceintures-noires.md, « Parcours proposé », §3.2 désaccords, §3.4 maison ou club).
@@ -2282,7 +2381,8 @@ function placeFromBilan() {
 const jumpsOk = () => softFloor() && !personal().noJump;
 const stepHasJump = st => st.home.some(l => l.jump);
 function pathLine(l) {
-  if (l.where === "club") return `<div class="pl club"><div class="pn"><span>${esc(l.ex)}</span><span class="clubtag">au club</span></div><div class="pt">Pourquoi au club : <b>${l.needs.map(esc).join(", ")}</b>${l.note ? `<br>${esc(l.note)}` : ""}</div></div>`;
+  if (l.where === "club") return `<div class="pl club"><div class="pn"><span>${esc(l.ex)}</span><span class="clubtag">au club</span></div><div class="pt">Pourquoi au club : <b>${l.needs.map(esc).join(", ")}</b>${l.note && l.note.length <= 140 ? `<br>${esc(l.note)}` : ""}</div>
+    ${l.note && l.note.length > 140 ? `<details class="emore"><summary>En savoir plus</summary><div class="pt">${esc(l.note)}</div></details>` : ""}</div>`;
   const swap = l.jump && !jumpsOk(), src = swap ? l.noimpact : l, x = exById(src.ex);
   const link = x ? `<button class="lnk" data-libdemo="${x.id}">${hasDemo(x) ? "Voir la démo" : "Voir la fiche"}</button>` : "";
   return `<div class="pl ${swap ? "noimp" : l.jump ? "jump" : ""}"><div class="pn"><span>${esc(x ? x.name : src.ex)}${swap ? ` <span class="nitag">sans impact</span>` : ""}</span>${link}</div>
@@ -2329,14 +2429,19 @@ function validateBlock(st, k) {
 // Démos 3D des coups de pied (dev/3d/kick) : un bouton par coup qui a sa démo, jambe forte du profil par défaut
 const K3D = window.Kick3D || null;
 const kickLeg = () => (P.tkd.leg === "L" ? "L" : "R");
-function kick3dButtons(names) {
+function kick3dButtons(names, withSrc = true) {
   if (!K3D || K3D.ok === false) return "";
   const list = names.filter(n => K3D.has(n));
   if (!list.length) return "";
   // lot 3D-3 : figures avancées (360 tolyo sauté, 540, 540 momdolyo, cheat 720, butterfly twist) = démos pour comprendre, au club seulement
   const club = list.map(n => kick3dInfo(n)).filter(k => k && k.club);
   return `<div class="k3dbtns">${list.map(n => { const k = kick3dInfo(n); return `<button class="k3dbtn${k && k.club ? " club" : ""}" data-act="kick3d" data-kick="${esc(n)}"><i><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></i><span>Voir le coup en 3D<small>${esc(n)}${koTag(n)}</small>${k && k.club ? `<em class="k3club">au club seulement</em>` : ""}</span></button>`; }).join("")}</div>`
-    + (club.length ? `<details class="k3dsrc"><summary>Démos 3D pour comprendre le geste, au club seulement : sources</summary>${club.map(k => `<p><b>${esc(k.name)}</b>${k.ko ? ` <span lang="ko">${esc(k.ko)}</span>` : ""} : ${esc(k.club)} D'après : ${esc(k.src)} ${esc(k.est)}</p>`).join("")}</details>` : "");
+    + (club.length && withSrc ? kick3dSrc(names) : "");
+}
+function kick3dSrc(names) {
+  if (!K3D || K3D.ok === false) return "";
+  const club = names.filter(n => K3D.has(n)).map(n => kick3dInfo(n)).filter(k => k && k.club);
+  return (club.length ? `<details class="k3dsrc"><summary>Démos 3D pour comprendre le geste, au club seulement : sources</summary>${club.map(k => `<p><b>${esc(k.name)}</b>${k.ko ? ` <span lang="ko">${esc(k.ko)}</span>` : ""} : ${esc(k.club)} D'après : ${esc(k.src)} ${esc(k.est)}</p>`).join("")}</details>` : "");
 }
 const kick3dInfo = n => { const id = K3D && K3D.idOf(n); return id ? K3D.kicks.find(k => k.id === id) : null; };
 // coups qui ont une démo 3D sans être dans la liste de l'étape (étape 6 : le « 540 » coréen à côté du 540 de l'appli)
@@ -2394,9 +2499,10 @@ function eduRow(x) {
     <div class="pt"><b>${esc(eduAmount(x))}</b>${x.side ? ` · ${esc(eduSideTxt(x))}` : ""}</div>
     <div class="pt">${esc(x.swap ? x.note : x.cues[0])}</div>
     ${x.jump ? `<div class="land">${esc(x.land)}</div>` : ""}${x.pivot && hasFloor("carpet") ? `<div class="pt ecarp">${esc(carpetEdu())}</div>` : ""}${x.space && !P.tkd.space ? `<div class="pt ecarp">Espace réduit : jambe pas complètement tendue, vérifie la place autour de toi.</div>` : ""}
-    ${x.aside ? `<div class="pt easide">${esc(x.aside)}</div>` : ""}
+    <details class="emore"><summary>Réussi quand${x.aside ? ", remarque" : ""}${x.src ? ", sources" : ""}</summary>
     <div class="eok">${ico("check")}<span>Réussi quand : ${esc(x.success)}${x.swap && x.prep ? `<i>Prépare : ${esc(x.prep)}</i>` : r ? `<i>Prépare : ${esc(r.c.text)}</i>` : ""}</span></div>
-    ${x.src ? `<div class="esrc">D'après : ${esc(x.src)}</div>` : ""}</div>`;
+    ${x.aside ? `<div class="pt easide">${esc(x.aside)}</div>` : ""}
+    ${x.src ? `<div class="esrc">D'après : ${esc(x.src)}</div>` : ""}</details></div>`;
 }
 // « Coups en 3D » : tous les coups qui ont leur démo + les éducatifs 3D de l'étape en cours ; ouvert sur le coup de l'étape
 function open3dList() {
@@ -2410,6 +2516,8 @@ function k3dCard(where) {
   if (!K3D || K3D.ok === false) return "";
   const st = PATH[P.path.step], o = open3dList(), nE = o.list.filter(id => id.startsWith("d_")).length;
   const own = st.kicks.filter(n => K3D.has(n)), pl = (n, w) => `${n} ${w}${n > 1 ? "s" : ""}`;
+  if (where === "today") return `<button class="k3dcard slim" data-act="open3d"><span class="k3i"><svg viewBox="0 0 24 24"><path d="M12 2.5 3.5 7v10L12 21.5 20.5 17V7z M3.5 7 12 11.5 20.5 7 M12 11.5v10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span>
+    <span class="grow"><b>Coups en 3D</b><small>Étape ${st.id} : ${own.length ? pl(own.length, "coup") + (nE ? ", " : "") : ""}${nE ? pl(nE, "éducatif") : ""}${own.some(n => (kick3dInfo(n) || {}).club) ? ". Sautés : au club seulement" : ""}</small></span>${ico("play", "fill")}</button>`;
   return `<button class="k3dcard ${where}" data-act="open3d"><span class="k3i"><svg viewBox="0 0 24 24"><path d="M12 2.5 3.5 7v10L12 21.5 20.5 17V7z M3.5 7 12 11.5 20.5 7 M12 11.5v10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span>
     <span class="grow"><b>Coups en 3D</b><small>Étape ${st.id} : ${own.length ? pl(own.length, "coup") + (nE ? " et " : "") : ""}${nE ? pl(nE, "éducatif") : ""}, au ralenti et sous tous les angles${own.some(n => (kick3dInfo(n) || {}).club) ? ". Coups sautés : au club seulement" : ""}</small></span>${ico("play", "fill")}</button>`;
 }
@@ -2450,35 +2558,41 @@ function mountKickMini() {
   K3D.mini(slot, { kick: slot.dataset.k3d, leg: slot.dataset.k3leg, sex: P.sex === "f" ? "f" : "m", speed: +slot.dataset.speed || 0.5 });
 }
 
+// fiche d'une étape : en-tête court (coups, 3D, but), puis onglets Exercices · Maison · Club · Réussir · Sources ;
+// le plus utile est ouvert (éducatifs, sinon maison, sinon club). Les autres onglets restent dans la page (hidden), à un toucher.
 function stepView() {
   if (S.step == null) return "";
   const k = S.step, st = PATH[k], s = stepState(k), per = personal(), ok = jumpsOk();
   let jn = "";
   if (stepHasJump(st)) {
     jn += `<div class="small" style="margin:2px 0 4px">Mon sol (plusieurs choix possibles)</div><div class="chips">${FLOORS.map(([f, l]) => `<button class="chip ${hasFloor(f) ? "on" : ""}" data-floor="${f}" aria-pressed="${hasFloor(f)}">${l}</button>`).join("")}</div>`;
-    if (per.noJump) jn += `<div class="safety" style="margin-top:0">À partir de 50 ans, on garde les versions sans impact, quel que soit le sol, pour ménager tes articulations.</div>`;
-    else if (!ok) jn += `<div class="safety" style="margin-top:0">Les sauts sur place demandent un sol qui amortit (tapis, tatami, herbe). Sur ton sol, on garde les versions sans impact.</div>`;
-    else jn += `<div class="safety" style="margin-top:0">${JUMP_WHERE()} Sur place seulement, sol sec et plafond assez haut : jamais de bond en longueur ni de saut en contrebas à la maison. ${eduOf(k).some(e => e.jump) ? "Les éducatifs sautés de l'étape sont dans le bloc « Technique » de tes séances quand l'étape est en cours ; les autres sauts ci-dessous ne sont pas encore dans tes séances." : "Ces sauts ne sont pas encore dans tes séances."}</div>`;
-    if (per.young) jn += `<div class="tonemsg">Volumes adaptés à ton âge : peu de répétitions, toujours en début de séance, frais.</div>`;
+    if (per.noJump) jn += `<div class="safety" style="margin-top:0">À partir de 50 ans : versions sans impact, quel que soit le sol.<br>On ménage tes articulations.</div>`;
+    else if (!ok) jn += `<div class="safety" style="margin-top:0">Sauts : seulement sur un sol qui amortit (tapis, tatami, herbe).<br>Sur ton sol : versions sans impact.</div>`;
+    else jn += `<div class="safety" style="margin-top:0">${JUMP_WHERE()}<br>Sur place, sol sec, plafond assez haut.<br>Jamais de bond en longueur ni de saut en contrebas.${eduOf(k).some(e => e.jump) ? "<br>Les éducatifs sautés sont dans tes séances quand l'étape est en cours ; les autres sauts, pas encore." : "<br>Ces sauts ne sont pas encore dans tes séances."}</div>`;
+    if (per.young) jn += `<div class="tonemsg">Volumes adaptés à ton âge : peu de répétitions, en début de séance, frais.</div>`;
   }
   if (st.home.length && hasFloor("carpet")) jn += `<div class="safety carpet" style="margin-top:6px">${esc(CARPET_PIVOT())}</div>`;
-  if (!P.tkd.space && (k === 1 || k === 4)) jn += `<div class="safety" style="margin-top:6px">Espace réduit : jambe pas complètement tendue, et vérifie la place derrière toi.</div>`;
-  const gl = goalsAt(k);
+  if (!P.tkd.space && (k === 1 || k === 4)) jn += `<div class="safety" style="margin-top:6px">Espace réduit : jambe pas complètement tendue.<br>Vérifie la place derrière toi.</div>`;
+  const gl = goalsAt(k), edu = eduOf(k), pr = stepProgress(k);
+  const panes = [
+    edu.length && ["edu", "Exercices", `<p class="pintro">Sur place, côté faible d'abord.<br>Ils sont dans le bloc « Technique » de tes séances.</p><div class="plist">${edu.map(eduRes).map(eduRow).join("")}</div>`],
+    st.home.length && ["home", "Maison", `${jn}<div class="plist">${st.home.map(pathLine).join("")}</div>`],
+    ["club", "Club", `<div class="plist">${st.club.map(pathLine).join("")}</div>`],
+    ["crit", "Réussir", st.crit.length ? `<p class="pintro">Pour passer à l'étape ${k + 1} : ${pr.n} sur ${pr.of} critère${pr.of > 1 ? "s" : ""} ${needLv(k) === 2 ? "vérifié" : "validé"}${pr.n > 1 ? "s" : ""}.</p>${fold("lvleg", "<b>Les trois niveaux</b>", lvLegend())}${st.crit.map(c => critRow(c, st, k)).join("")}${validateBlock(st, k)}`
+      : `<p class="small" style="line-height:1.45;margin-top:4px">Aucun critère à cocher à la maison.<br>Ces coups se travaillent et se valident au club, avec ton prof.</p>`],
+    ["src", "Sources", `${(st.settled || []).map(settledBox).join("")}${st.prof.map(profBox).join("")}${kick3dSrc(stepKicks3d(k))}<p class="small stsrc" style="margin-top:12px;line-height:1.45">D'après : ${esc(st.source)}</p>`],
+  ].filter(Boolean);
+  const cur = S.stabK === k && panes.some(p => p[0] === S.stab) ? S.stab : panes[0][0];
   return `<div class="overlay" data-bg="1"><div class="sheet stsheet" id="stepsc"${S.stepAnim === k ? ' style="animation:none"' : ""}><div class="grab"></div>
     <div class="sth">${stepBadge(k, s)}<h3 class="grow">Étape ${k} · ${esc(st.name)}</h3></div>
     <div class="small">${kickNames(st.kicks)} <span class="ststate ${s}">${STATE_LBL[s]}</span>${onWay(k) ? ` <span class="waytag">sur ton chemin</span>` : ""}</div>
-    ${kick3dButtons(stepKicks3d(k))}
+    ${kick3dButtons(stepKicks3d(k), false)}
     ${gl.length ? `<div class="goalat">${ico("target")}<span>Ton but : ${gl.map(g => esc(g.name)).join(", ")}</span></div>` : ""}
     <p class="goaltxt">${esc(st.goal)}</p>
     ${k >= 3 ? `<div class="safety">${esc(NO_RUNUP)}</div>` : ""}
-    ${eduOf(k).length ? `<div class="psec" data-part="edu">${ico("play")}Éducatifs de l'étape</div><p class="small" style="line-height:1.45;margin:0 0 6px">Exercices spécifiques des figures, sur place : côté faible d'abord. Ils reviennent dans le bloc « Technique » de tes séances quand l'étape est en cours.</p><div class="plist">${eduOf(k).map(eduRes).map(eduRow).join("")}</div>` : ""}
-    ${st.home.length ? `<div class="psec" data-part="home">${ico("home")}À la maison</div>${jn}<div class="plist">${st.home.map(pathLine).join("")}</div>` : ""}
-    <div class="psec" data-part="club">${ico("shield")}Au club</div><div class="plist">${st.club.map(pathLine).join("")}</div>
-    ${st.crit.length ? `<div class="psec" data-part="crit">${ico("stairs")}Pour passer à l'étape suivante</div>${lvLegend()}${st.crit.map(c => critRow(c, st, k)).join("")}${validateBlock(st, k)}` : `<p class="small" style="line-height:1.45;margin-top:10px">Aucun critère à cocher à la maison : ces coups se travaillent et se valident seulement au club, avec ton prof.</p>`}
-    ${(st.settled || []).map(settledBox).join("")}
-    ${st.prof.map(profBox).join("")}
-    <p class="small" style="margin-top:12px;line-height:1.45">D'après : ${esc(st.source)}</p>
-    <button class="cta ghost" style="margin-top:10px" data-act="closeStep">Fermer</button>
+    <div class="stabs" role="tablist">${panes.map(([id, l]) => `<button class="${id === cur ? "on" : ""}" data-stab="${id}" role="tab" aria-selected="${id === cur}">${l}</button>`).join("")}</div>
+    ${panes.map(([id, , h]) => `<div class="stpane" data-part="${id}" role="tabpanel"${id === cur ? "" : " hidden"}>${h}</div>`).join("")}
+    <button class="cta ghost" style="margin-top:12px" data-act="closeStep">Fermer</button>
   </div></div>`;
 }
 const lvLegend = () => `<div class="lvlegend"><b>Trois niveaux :</b> <span class="lv l1 on">${ico("check")}<span>Déclaré</span></span> tu l'as coché ; <span class="lv l2 on">${ico("video")}<span>Vérifié</span></span> tu as fait l'auto-test (tous les points vus) ; <span class="lv l3 on">${ico("shield")}<span>Validé par ton prof</span></span> avec la date.</div>`;
@@ -2558,51 +2672,47 @@ function bilanView() {
     <p class="small" style="line-height:1.45;margin:-4px 0 6px">Coche ce que tu réussis déjà : je te place tout de suite à la bonne étape.</p>
     ${bilanList()}<button class="cta" style="margin-top:12px" data-act="closeBilan">Terminé</button></div></div>`;
 }
-// carte « Mon but » de l'accueil : coups choisis, étape où chacun devient accessible, étapes restantes
+// carte « Mon but » de l'accueil, sur une ligne : le premier coup visé, l'étape en cours et ses critères (le détail est dans le parcours)
 function goalCard() {
-  const k = P.path.step, st = PATH[k], pr = stepProgress(k), gs = myGoals();
-  const status = st.validate ? `${pr.n} sur ${pr.of} critères ${st.validate === "self" ? "vérifiés" : "validés par ton prof"}${pr.tv ? ` · ${pr.tv} à vérifier` : ""}` : "au club, avec ton prof";
-  return `<button class="goal" data-act="openPath"><div class="gl1">${ico("target")}Mon but${ico("right")}</div>
-    <div class="gk">${gs.map(g => `<div class="gline"><span class="gn">${esc(g.name)}</span><span class="gw">étape ${g.step} · ${goalLeft(g)}</span></div>`).join("")}${P.goals.includes("540") ? "" : `<small>Plus tard : le 540, au club</small>`}</div>
-    <div class="gst">${stepBadge(k, "cur")}<span class="grow">Étape ${k} · ${esc(st.name)}<span class="small">${status}</span></span>${st.validate ? `<span class="gdots">${st.crit.map(c => `<i class="${critDone(c) ? "on" : critTop(c) ? "half" : ""}"></i>`).join("")}</span>` : ""}</div></button>`;
+  const k = P.path.step, st = PATH[k], pr = stepProgress(k), gs = myGoals(), g0 = gs[0];
+  const status = st.validate ? `${pr.n}/${pr.of} ${st.validate === "self" ? "vérifiés" : "validés par ton prof"}${pr.tv ? ` · ${pr.tv} à vérifier` : ""}` : "au club";
+  return `<button class="goal slim" data-act="openPath">${stepBadge(k, "cur")}<span class="grow"><small>Mon but</small><b>${esc(g0.name)}${gs.length > 1 ? ` <i>et ${gs.length - 1} autre${gs.length > 2 ? "s" : ""}</i>` : ""}</b>
+    <small>Étape ${k} en cours · ${status}</small></span>${st.validate ? `<span class="gdots">${st.crit.map(c => `<i class="${critDone(c) ? "on" : critTop(c) ? "half" : ""}"></i>`).join("")}</span>` : ""}${ico("right")}</button>`;
 }
 function pathView() {
   const gs = myGoals();
   return `<div class="pad">
     <h1 class="t">Mon parcours</h1>
-    <p class="lead">${goalsLead(gs)} Touche une étape : ce qui se fait à la maison, au club, et ce qu'il faut réussir pour passer.</p>
+    <p class="lead one">${goalsLead(gs)}</p>
     ${k3dCard("path")}
-    <div class="profnote"><div class="m">${mascot(46, "happy", "point")}</div><div>Ces étapes viennent d'instructeurs ceinture noire. Montre-les à ton prof : c'est lui qui a le dernier mot.</div></div>
+    <div class="steps">${PATH.map(st => { const s = stepState(st.id), gl = goalsAt(st.id);
+      return `<button class="stp ${s}${onWay(st.id) ? " way" : ""}" data-step="${st.id}">${stepBadge(st.id, s)}<span class="grow"><span class="stn">Étape ${st.id} · ${esc(st.name)} <span class="ststate ${s}">${STATE_LBL[s]}</span></span><span class="stk" style="display:block">${esc(st.kicks.join(", "))}</span>${onWay(st.id) ? `<span class="waytag">sur ton chemin</span>` : ""}${gl.length ? `<span class="goaltag">${ico("target")}ton but</span>` : ""}${st.id === 6 ? `<span class="clubtag" style="margin-top:3px">au club</span>` : ""}</span>${ico("right")}</button>`; }).join("")}</div>
     <div class="card wayto"><div class="row"><b class="grow">Où veux-tu aller ?</b><button class="lnk" data-act="openGoals">Changer</button></div>
       <div class="gchips">${gs.map(g => `<span class="gchip">${ico("target")}${esc(g.name)}<small>étape ${g.step}</small></span>`).join("")}</div></div>
-    <button class="card row lvcard" data-act="openBilan"><span class="rwi jk" style="width:40px;height:40px">${ico("check")}</span><span class="grow"><b>Ce que je sais déjà faire</b><span class="small">Coche ce que tu réussis : je te place à la bonne étape</span></span>${ico("right")}</button>
-    ${profBox(PATH_PROF)}
-    <div class="steps" style="margin-top:14px">${PATH.map(st => { const s = stepState(st.id), gl = goalsAt(st.id);
-      return `<button class="stp ${s}${onWay(st.id) ? " way" : ""}" data-step="${st.id}">${stepBadge(st.id, s)}<span class="grow"><span class="stn">Étape ${st.id} · ${esc(st.name)} <span class="ststate ${s}">${STATE_LBL[s]}</span></span><span class="stk" style="display:block">${esc(st.kicks.join(", "))}</span>${onWay(st.id) ? `<span class="waytag">sur ton chemin</span>` : ""}${gl.length ? `<span class="goaltag">${ico("target")}ton but</span>` : ""}${st.id === 6 ? `<span class="clubtag" style="margin-top:3px">au club</span>` : ""}</span>${ico("right")}</button>`; }).join("")}</div>
-    ${programView()}
+    <button class="card row lvcard" data-act="openBilan"><span class="rwi jk" style="width:40px;height:40px">${ico("check")}</span><span class="grow"><b>Ce que je sais déjà faire</b><span class="small">Je te place à la bonne étape</span></span>${ico("right")}</button>
+    ${fold("pprof", `<b>D'où viennent ces étapes ?</b><span class="small">Instructeurs ceinture noire. Ton prof a le dernier mot.</span>`,
+      `<div class="profnote"><div class="m">${mascot(46, "happy", "point")}</div><div>Ces étapes viennent d'instructeurs ceinture noire.<br>Montre-les à ton prof : c'est lui qui a le dernier mot.</div></div>${profBox(PATH_PROF)}`)}
+    <button class="card row lvcard" data-act="goTab" data-k="2"><span class="rwi jk" style="width:40px;height:40px">${ico("calendar")}</span><span class="grow"><b>Ma semaine type</b><span class="small">Séances, jours de club, qualités travaillées</span></span>${ico("right")}</button>
   </div>`;
 }
 
+// semaine type (onglet Planning) : le plan de la semaine visible, le reste replié
 function programView() {
-  const today = epochDay(S.now), monday = today - (dowE(today) - 1), b = beltOf(P.tkd.belt);
+  const today = epochDay(S.now), monday = today - (dowE(today) - 1);
   return `
-    <div class="sec">Ma semaine type</div>
-    <p class="lead">Préparation physique taekwondo : ${P.days.length} séance${P.days.length > 1 ? "s" : ""} à la maison${P.tkd.club.length ? ` et ${P.tkd.club.length} jour${P.tkd.club.length > 1 ? "s" : ""} de club` : ""} par semaine. Ceinture ${esc(beltWord())}.</p>
-    <div class="sec" style="margin-top:6px">Mes jours de club</div>
-    <div class="daybtns">${DAY_LETTERS.map((L, i) => `<button class="${P.tkd.club.includes(i + 1) ? "on" : ""}" data-club="${i + 1}" aria-label="Club le ${DAYS_FULL[i].toLowerCase()}">${L}</button>`).join("")}</div>
-    <div class="sec">Mes séances à la maison</div>
-    <div class="daybtns">${DAY_LETTERS.map((L, i) => `<button class="${P.days.includes(i + 1) ? "on" : ""}" data-tday="${i + 1}" aria-label="Maison le ${DAYS_FULL[i].toLowerCase()}">${L}</button>`).join("")}</div>
-    <div class="sec">Cette semaine</div>
     <div class="plan">${DAYS_FULL.map((n, i) => { const e = monday + i, pl = planFor(e);
-      return pl ? `<div class="pd"><b>${DAY_SHORT[i]}</b><div class="grow"><div style="font-weight:800">${esc(pl.name)}</div><div class="small">${pl.fams.map(famName).join(" + ")}, échauffement, étirements</div></div>${Game.done(e) ? `<span style="color:var(--mint)">${ico("check")}</span>` : ""}</div>`
-        : isClub(e) ? `<div class="pd" style="border:2px solid var(--volt)"><b>${DAY_SHORT[i]}</b><div class="grow"><div style="font-weight:800">Club</div><div class="small">Entraînement avec ton professeur</div></div>${Game.done(e) ? `<span style="color:var(--mint)">${ico("check")}</span>` : ""}</div>`
+      return pl ? `<div class="pd"><b>${DAY_SHORT[i]}</b><div class="grow"><div style="font-weight:800">${esc(pl.name)}</div><div class="small">${pl.fams.map(famName).join(" + ")}</div></div>${Game.done(e) ? `<span style="color:var(--mint)">${ico("check")}</span>` : ""}</div>`
+        : isClub(e) ? `<div class="pd" style="border:2px solid var(--volt)"><b>${DAY_SHORT[i]}</b><div class="grow"><div style="font-weight:800">Club</div><div class="small">Avec ton professeur</div></div>${Game.done(e) ? `<span style="color:var(--mint)">${ico("check")}</span>` : ""}</div>`
         : `<div class="pd rest"><b>${DAY_SHORT[i]}</b><div class="grow">Repos</div></div>`; }).join("")}</div>
-    <div class="why"><b>Pourquoi ce programme ?</b><br>${whyText()}</div>
-    <div class="safety">${esc(NO_JUMP_MSG)}</div>
-    ${qualCard()}
-    <div class="card row" style="margin-top:12px"><div class="grow"><b>J'ai des haltères</b><div class="small">Sinon, uniquement des exercices au poids du corps</div></div><button class="switch ${P.settings.dumbbells ? "on" : ""}" data-act="dumbbells" aria-label="Haltères"></button></div>
-    ${P.disliked.length ? `<div class="sec">Exercices écartés</div><div class="card">${P.disliked.map(n => `<div class="slot" style="background:var(--chalk)"><span class="grow" style="font-weight:700">${esc(n)}</span><button class="lnk" data-undis="${esc(n)}">Remettre</button></div>`).join("")}</div>` : ""}
-    <button class="card row lvcard" data-tab="4"><span class="rwi jk" style="width:40px;height:40px">${ico("search")}</span><span class="grow"><b>Chercher des exercices</b><span class="small">${P.liked.length ? `${P.liked.length} favori${P.liked.length > 1 ? "s" : ""} : ils reviennent plus souvent dans tes séances` : "Mets un cœur à ceux que tu aimes : ils reviendront plus souvent"}</span></span>${ico("right")}</button>`;
+    <div style="height:10px"></div>
+    ${fold("pdays", `<b>Changer mes jours</b><span class="small">Club et séances à la maison</span>`,
+      `<b>Mes jours de club</b><div style="height:6px"></div>${clubPicker()}<div style="height:12px"></div><b>Mes séances à la maison</b><div style="height:6px"></div>${homePicker()}`)}
+    ${fold("pwhy", `<b>Pourquoi ce programme ?</b><span class="small">Échauffement, 48 h entre deux séances de force</span>`, `<div class="why" style="margin-top:0">${whyText()}</div><div class="safety">${esc(NO_JUMP_MSG)}</div>`)}
+    ${fold("pqual", `<b>Qualités de la semaine</b><span class="small">Force, gainage, souplesse, équilibre…</span>`, qualCard())}
+    ${fold("pgear", `<b>Matériel et exercices écartés</b><span class="small">${P.settings.dumbbells ? "Avec haltères" : "Poids du corps"}${P.disliked.length ? ` · ${P.disliked.length} écarté${P.disliked.length > 1 ? "s" : ""}` : ""}</span>`,
+      `<div class="card row" style="margin:0"><div class="grow"><b>J'ai des haltères</b><div class="small">Sinon, poids du corps seulement</div></div><button class="switch ${P.settings.dumbbells ? "on" : ""}" data-act="dumbbells" aria-label="Haltères"></button></div>
+      ${P.disliked.length ? `<div class="sec">Exercices écartés</div>${P.disliked.map(n => `<div class="slot"><span class="grow" style="font-weight:700">${esc(n)}</span><button class="lnk" data-undis="${esc(n)}">Remettre</button></div>`).join("")}` : ""}
+      <button class="card row lvcard" style="margin-top:8px" data-act="goTab" data-k="4"><span class="rwi jk" style="width:40px;height:40px">${ico("search")}</span><span class="grow"><b>Chercher des exercices</b><span class="small">${P.liked.length ? `${P.liked.length} favori${P.liked.length > 1 ? "s" : ""}` : "Mets un cœur à ceux que tu aimes"}</span></span>${ico("right")}</button>`)}`;
 }
 // ------------------------------------------------ recherche d'exercices
 const LIB_GROUPS = [["all", "Tous"], ["T", "Coups et éducatifs 3D"], ["fav", "Favoris"], ["E", null], ["F", null], ["G", null], ["H", null], ["W", "Échauffement"], ["S", "Étirements"]];
@@ -2649,10 +2759,14 @@ function libResults() {
   if (q.length) items = items.filter(x => { const hay = norm(`${x.name} ${famName(x.fam)} ${SYN[x.fam] || ""} ${SYN_X[x.id] || ""} ${x.eq === "D" ? "haltere halteres" : "poids du corps sans materiel"}`); return q.every(w => hay.includes(w)); });
   items.sort((a, b) => (P.liked.includes(b.name) - P.liked.includes(a.name)) || ("EFGHWS".indexOf(a.fam) - "EFGHWS".indexOf(b.fam)) || (a.diff - b.diff));
   if (!items.length) return `<div class="libempty">${mascot(80, "sad", "rest")}<p><b>Aucun exercice ne correspond.</b><br>Essaie un autre mot ou retire un filtre.</p><button class="cta ghost" style="height:44px;font-size:15px" data-act="libClear">Tout afficher</button></div>`;
-  return `<div class="small" style="margin:4px 0 6px">${items.length} exercice${items.length > 1 ? "s" : ""}</div>` + items.map(x => {
+  const libRow = x => {
     const liked = P.liked.includes(x.name), off = P.disliked.includes(x.name), noDb = x.eq === "D" && !P.settings.dumbbells, noSp = x.space && !P.tkd.space;
     return `<div class="libr ${off ? "off" : ""}" data-libdemo="${x.id}"><div class="mb an">${demoThumb(x)}</div><div class="grow"><div class="n">${esc(x.name)}</div><div class="small">${esc(famName(x.fam))} · ${x.eq === "D" ? "haltères" : "poids du corps"}${hasDemo(x) ? " · démo 3D" : ""}${off ? " · écarté" : noDb ? " · active les haltères" : noSp ? " · demande plus d'espace" : x.kind === "ex" && upgradedAway(x) ? ` · remplacé par ${esc(P.upg[x.name].toLowerCase())}` : ""}</div>${x.kind === "ex" ? diffBars(x.diff) : ""}</div><button class="heart ${liked ? "on" : ""}" data-like="${esc(x.name)}" aria-label="${liked ? "Retirer des favoris" : "Ajouter aux favoris"}" aria-pressed="${liked}">${ico("heart", liked ? "fill" : "")}</button></div>`;
-  }).join("");
+  };
+  // « Tous », sans recherche : une ligne repliée par famille (moins de défilement) ; recherche ou filtre : la liste directe
+  if (L.group === "all" && !q.length) return `<div class="small" style="margin:4px 0 6px">${items.length} exercices, rangés par famille</div>`
+    + [..."EFGHWS"].map(f => { const l = items.filter(x => x.fam === f); return l.length ? fold("lib" + f, `<b>${esc(f === "W" ? "Échauffement" : f === "S" ? "Étirements" : famName(f))}</b><span class="small">${l.length} exercice${l.length > 1 ? "s" : ""}</span>`, l.map(libRow).join("")) : ""; }).join("");
+  return `<div class="small" style="margin:4px 0 6px">${items.length} exercice${items.length > 1 ? "s" : ""}</div>` + items.map(libRow).join("");
 }
 function libraryView() {
   const L = S.lib;
@@ -2698,22 +2812,23 @@ function shareView() {
   </div></div>`;
 }
 function planningView() {
-  const s = P.settings, today = dow(S.now);
-  return `<div class="pad">
-    <h1 class="t">Mes disponibilités</h1>
-    <p class="lead">Aucun rappel ne sera envoyé pendant ces heures.</p>
-    <div class="card row"><span style="color:var(--flame)">${ico("sun")}</span><div class="grow"><b>Mode vacances</b><div class="small">Met en pause tes heures habituelles</div></div><button class="switch ${s.vacation ? "on" : ""}" data-act="vacation" aria-label="Mode vacances"></button></div>
-    <div class="sec">Chaque semaine</div>
+  const s = P.settings, today = dow(S.now), nSlots = P.recurring.length + P.oneOff.length;
+  const dispo = `<div class="card row" style="margin:0 0 8px"><span style="color:var(--flame)">${ico("sun")}</span><div class="grow"><b>Mode vacances</b><div class="small">Met en pause tes heures habituelles</div></div><button class="switch ${s.vacation ? "on" : ""}" data-act="vacation" aria-label="Mode vacances"></button></div>
     ${DAYS_FULL.map((name, i) => { const d = i + 1;
       const slots = P.recurring.filter(b => b.days.includes(d)).sort((a, b) => a.startMin - b.startMin);
-      return `<div class="card ${s.vacation ? "paused" : ""}" style="padding:12px 14px">
-        <div class="row"><b class="grow" style="font-size:15.5px">${name}${d === today ? '<span class="tag">aujourd\'hui</span>' : ""}</b><button class="lnk" data-addday="${d}">Ajouter</button></div>
-        ${slots.length ? slots.map(b => `<div class="slot"><span class="hrs">${fmtMin(b.startMin)}–${fmtMin(b.endMin)}</span><span class="grow small">${esc(b.label || "Indisponible")}</span><button class="x" data-delslot="${b.id}" data-dday="${d}" aria-label="Supprimer">${ico("x")}</button></div>`).join("") : `<div class="small" style="padding-top:4px">Libre toute la journée</div>`}
+      return `<div class="card ${s.vacation ? "paused" : ""}" style="padding:10px 12px;margin-bottom:6px">
+        <div class="row"><b class="grow" style="font-size:15px">${name}${d === today ? '<span class="tag">aujourd\'hui</span>' : ""}</b><button class="lnk" data-addday="${d}">Ajouter</button></div>
+        ${slots.length ? slots.map(b => `<div class="slot" style="background:#fff"><span class="hrs">${fmtMin(b.startMin)}–${fmtMin(b.endMin)}</span><span class="grow small">${esc(b.label || "Indisponible")}</span><button class="x" data-delslot="${b.id}" data-dday="${d}" aria-label="Supprimer">${ico("x")}</button></div>`).join("") : `<div class="small" style="padding-top:2px">Libre toute la journée</div>`}
       </div>`; }).join("")}
-    <div class="sec">Ponctuellement</div>
+    <div class="sec" style="font-size:19px;margin-top:12px">Ponctuellement</div>
     ${P.oneOff.length ? "" : `<p class="small">Rien de prévu. Ajoute un rendez-vous, une sortie…</p>`}
     ${P.oneOff.map(b => { const a = new Date(b.start), z = new Date(b.end); return `<div class="slot" style="background:#fff;box-shadow:0 1px 0 var(--line)"><span class="hrs">${dayFmt(a)} · ${hm(a)}–${hm(z)}</span><span class="grow small">${esc(b.label || "")}</span><button class="x" data-delone="${b.id}" aria-label="Supprimer">${ico("x")}</button></div>`; }).join("")}
-    <button class="cta ghost" style="margin-top:12px" data-act="addone">${ico("plus")}Ajouter une indisponibilité</button>
+    <button class="cta ghost" style="margin-top:10px" data-act="addone">${ico("plus")}Ajouter une indisponibilité</button>`;
+  return `<div class="pad">
+    <h1 class="t">Ma semaine</h1>
+    <p class="lead one">${P.days.length} séance${P.days.length > 1 ? "s" : ""} à la maison${P.tkd.club.length ? `, ${P.tkd.club.length} jour${P.tkd.club.length > 1 ? "s" : ""} de club` : ""}. Ceinture ${esc(beltWord())}.</p>
+    ${programView()}
+    ${fold("dispo", `<b>Mes heures occupées</b><span class="small">${s.vacation ? "Mode vacances : rappels en pause" : `Pas de rappel pendant ces heures · ${nSlots} créneau${nSlots > 1 ? "x" : ""}`}</span>`, dispo)}
   </div>`;
 }
 
@@ -2728,44 +2843,42 @@ const spacePicker = () => `<div class="optrow">${[[1, "Oui", "au moins 2 m déga
 const clubPicker = () => `<div class="daybtns">${DAY_LETTERS.map((L, i) => `<button class="${P.tkd.club.includes(i + 1) ? "on" : ""}" data-club="${i + 1}" aria-label="Club le ${DAYS_FULL[i].toLowerCase()}">${L}</button>`).join("")}</div>`;
 const homePicker = () => `<div class="daybtns">${DAY_LETTERS.map((L, i) => `<button class="${P.days.includes(i + 1) ? "on" : ""}" data-tday="${i + 1}" aria-label="Maison le ${DAYS_FULL[i].toLowerCase()}"${P.tkd.club.includes(i + 1) ? ' style="opacity:.45"' : ""}>${L}</button>`).join("")}</div>`;
 const spaceNote = () => P.tkd.space ? "" : `<p class="small" style="margin:-6px 0 12px;line-height:1.45">Espace réduit : je ne te propose pas d'exercices où la jambe tendue tourne autour de toi. Les coups tournés complets se travaillent au club.</p>`;
+// Profil : réglages groupés et repliés ; chaque ligne montre la valeur actuelle, le choix s'ouvre d'un toucher
 function profileView() {
-  const s = P.settings, p = P.profile;
+  const s = P.settings, p = P.profile, lv = Game.levelForXp(p.xp), b = beltOf(P.tkd.belt);
+  const days = a => a.length ? a.slice().sort().map(d => DAY_SHORT[d - 1].toLowerCase()).join(", ") : "aucun";
+  const row = (key, title, val, body) => fold(key, `<span class="pfset"><b>${title}</b><span class="small">${esc(val)}</span></span>`, body);
   return `<div class="pad">
     <h1 class="t">Profil</h1>
-    <div class="card row" style="margin-top:12px"><div style="width:64px">${mascot(64)}</div><div class="grow"><b style="font-size:16px">${coach().full}</b><div class="small">Niveau ${Game.levelForXp(p.xp)} · ${p.totalSessions} entraînement${p.totalSessions > 1 ? "s" : ""} · record ${p.bestStreak} jour${p.bestStreak > 1 ? "s" : ""}</div></div></div>
-    <button class="card row lvcard" data-act="openLevels"><span class="lvb big">${Game.levelForXp(p.xp)}</span><span class="grow"><b>${Game.levelTitle(Game.levelForXp(p.xp))}${p.prestige ? ` · ${p.prestige} ★` : ""}</b><span class="small">Voir les récompenses de niveau</span></span>${ico("right")}</button>
-    <div class="sec">Mon taekwondo</div>
-    <div class="card" id="tkdset">
-      <b>Ma ceinture</b><div class="small" style="margin:2px 0 4px;line-height:1.45">Ta vraie ceinture, donnée par ton club. ${BELT_NOTE}</div>
-      ${beltPicker()}
-      <b>Ma jambe forte</b>${legPicker()}
-      <b>Mon sol</b>${floorPicker()}
-      <b>Je peux tendre la jambe en tournant sur moi</b>${spacePicker()}${spaceNote()}
-      <b>Mes jours de club</b><div class="small" style="margin:2px 0 6px">Ils comptent pour ta série, et je ne t'envoie pas de rappel ces jours-là.</div>${clubPicker()}
-      <div style="height:12px"></div><b>Mes séances à la maison</b><div class="small" style="margin:2px 0 6px">${P.days.length} par semaine</div>${homePicker()}
+    <button class="card row lvcard" style="margin-top:10px" data-act="openLevels"><div style="width:58px">${mascot(58)}</div><span class="grow"><b style="font-size:16px">${coach().full}</b><span class="small">Niveau ${lv} · ${Game.levelTitle(lv)}${p.prestige ? ` · ${p.prestige} ★` : ""}</span><span class="small">${p.totalSessions} entraînement${p.totalSessions > 1 ? "s" : ""} · record ${p.bestStreak} jour${p.bestStreak > 1 ? "s" : ""} · récompenses</span></span>${ico("right")}</button>
+    <div class="sec" style="margin-top:14px">Mon taekwondo</div>
+    <div id="tkdset">
+      ${row("pbelt", "Ma ceinture", P.tkd.belt === "x" ? "grille de ton club" : `${b[1]} · ${b[2].split(" · ")[0]}`, `<div class="small" style="margin:0 0 4px;line-height:1.45">Ta vraie ceinture, donnée par ton club. ${BELT_NOTE}</div>${beltPicker()}`)}
+      ${row("pleg", "Ma jambe forte", (LEGS.find(l => l[0] === P.tkd.leg) || LEGS[2])[1], legPicker())}
+      ${row("pfloor", "Mon sol", floors().map(f => FLOOR_SHORT[f] || f).join(" + ") || "à choisir", floorPicker())}
+      ${row("pspace", "Place pour tourner", P.tkd.space ? "au moins 2 m" : "moins de 2 m", spacePicker() + spaceNote())}
+      ${row("pclub", "Jours de club", days(P.tkd.club), `<div class="small" style="margin:0 0 6px">Ils comptent pour ta série.<br>Pas de rappel ces jours-là.</div>${clubPicker()}`)}
+      ${row("phome", "Séances maison", `${P.days.length} : ${days(P.days)}`, `<div class="small" style="margin:0 0 6px">${P.days.length} par semaine.</div>${homePicker()}`)}
     </div>
-    ${p.themes.length > 1 ? `<div class="sec">Thème de l'accueil</div><div class="chips">${p.themes.map(t => `<button class="chip themechip ${p.theme === t ? "on" : ""}" data-theme="${t}"><i style="background:${THEMES[t].bg}"></i>${THEMES[t].name}</button>`).join("")}</div>` : ""}
-    <div class="sec">Tenue de ${coach().name}</div>
-    ${P.profile.items.length ? `<div class="chips">${P.profile.items.map(it => `<button class="chip ${P.profile.equipped.includes(it) ? "on" : ""}" data-equip="${it}">${ITEMS[it].name}</button>`).join("")}</div>` : `<p class="small">Monte de niveau et ouvre des coffres pour débloquer des accessoires. Le premier arrive au niveau 2.</p>`}
-    <div class="sec">Coach</div>
-    ${APP ? `<p class="small" style="margin:-4px 0 8px">L'icône de l'appli prend la tête de ton coach. Elle peut mettre quelques secondes à changer.</p>` : ""}
-    <div class="coachpick">${Object.entries(MASCOTS).map(([k, m]) => `<button class="pickc ${P.mascot === k ? "on" : ""}" data-mascot="${k}" aria-label="${m.full}">${mascotSvg(k, 62, "happy", "flex", mBelt())}<b>${m.name}</b><span class="small">${m.animal}</span></button>`).join("")}</div>
-    <div class="sec">Je suis</div>
-    <div class="chips">${[["m","Un homme"],["f","Une femme"]].map(([k, l]) => `<button class="chip ${P.sex === k ? "on" : ""}" data-sex="${k}">${l}</button>`).join("")}</div>
-    <button class="card row lvcard" data-act="openShare"><span class="rwi jk" style="width:40px;height:40px">${ico("share")}</span><span class="grow"><b>Partager l'application</b><span class="small">Un QR code à faire scanner à tes amis du club</span></span>${ico("right")}</button>
-    <div class="sec">Mon âge</div>
-    <div class="card">${bodyForm("pf")}</div>
-    <div class="card row" style="margin-top:14px"><div class="grow"><b>Sons et vibrations</b><div class="small">Bruitages de fin de séance, chrono, coffres</div></div><button class="switch ${P.settings.sound ? "on" : ""}" data-act="sound" aria-label="Sons"></button></div>
-    <div class="card row"><div class="grow"><b>Conseils les jours de repos</b><div class="small">Un petit conseil santé certains jours sans entraînement : marcher, boire, bien dormir…</div></div><button class="switch ${P.settings.tips ? "on" : ""}" data-act="tips" aria-label="Conseils"></button></div>
-    <div class="sec">Rappels</div>
-    <div class="card row"><div class="grow"><b>Rappels activés</b><div class="small">Seulement les jours de séance à la maison, quand tu es libre</div></div><button class="switch ${s.remindersOn ? "on" : ""}" data-act="reminders" aria-label="Rappels"></button></div>
-    <div class="card"><div class="small" style="margin-bottom:6px">Plage horaire des rappels</div>
+    <div class="sec">Moi et mon coach</div>
+    ${row("pme", "Âge et sexe", `${P.body.age ? P.body.age + " ans" : "âge à remplir"} · ${P.sex === "f" ? "femme" : "homme"}`, `<div class="small" style="margin:0 0 6px">Ils règlent tes volumes.</div>${bodyForm("pf")}<div style="height:10px"></div><div class="chips" style="margin:0">${[["m","Un homme"],["f","Une femme"]].map(([k, l]) => `<button class="chip ${P.sex === k ? "on" : ""}" data-sex="${k}">${l}</button>`).join("")}</div>`)}
+    ${row("pcoach", "Mon coach", coach().name + (p.themes.length > 1 ? ` · thème ${THEMES[p.theme].name.toLowerCase()}` : ""), `${APP ? `<p class="small" style="margin:0 0 8px">L'icône de l'appli prend la tête de ton coach.<br>Elle peut mettre quelques secondes à changer.</p>` : ""}
+      <div class="coachpick">${Object.entries(MASCOTS).map(([k, m]) => `<button class="pickc ${P.mascot === k ? "on" : ""}" data-mascot="${k}" aria-label="${m.full}">${mascotSvg(k, 62, "happy", "flex", mBelt())}<b>${m.name}</b><span class="small">${m.animal}</span></button>`).join("")}</div>
+      <b>Tenue de ${coach().name}</b><div style="height:6px"></div>
+      ${P.profile.items.length ? `<div class="chips">${P.profile.items.map(it => `<button class="chip ${P.profile.equipped.includes(it) ? "on" : ""}" data-equip="${it}">${ITEMS[it].name}</button>`).join("")}</div>` : `<p class="small" style="margin:0 0 8px">Monte de niveau et ouvre des coffres pour débloquer des accessoires.<br>Le premier arrive au niveau 2.</p>`}
+      ${p.themes.length > 1 ? `<b>Thème de l'accueil</b><div style="height:6px"></div><div class="chips">${p.themes.map(t => `<button class="chip themechip ${p.theme === t ? "on" : ""}" data-theme="${t}"><i style="background:${THEMES[t].bg}"></i>${THEMES[t].name}</button>`).join("")}</div>` : ""}`)}
+    <button class="card row lvcard" data-act="openShare"><span class="rwi jk" style="width:40px;height:40px">${ico("share")}</span><span class="grow"><b>Partager l'application</b><span class="small">Un QR code pour tes amis du club</span></span>${ico("right")}</button>
+    <div class="sec">Réglages</div>
+    ${row("prem", "Rappels", s.remindersOn ? `${fmtMin(s.windowStartMin)}–${fmtMin(s.windowEndMin)}` : "désactivés", `<div class="card row" style="margin:0 0 8px"><div class="grow"><b>Rappels activés</b><div class="small">Les jours de séance à la maison, quand tu es libre</div></div><button class="switch ${s.remindersOn ? "on" : ""}" data-act="reminders" aria-label="Rappels"></button></div>
+      <div class="small" style="margin-bottom:6px">Plage horaire des rappels</div>
       <div class="row fld"><input type="time" id="ws" value="${fmtMin(s.windowStartMin)}" aria-label="Début"><span class="small">à</span><input type="time" id="we" value="${fmtMin(s.windowEndMin)}" aria-label="Fin"></div>
       <div class="small" style="margin:12px 0 6px">Relancer toutes les</div>
-      <div class="chips" style="margin:0">${[[30,"30 min"],[60,"1 h"],[90,"1 h 30"],[120,"2 h"]].map(([m, l]) => `<button class="chip ${s.repeatEveryMin === m ? "on" : ""}" data-rep="${m}">${l}</button>`).join("")}</div></div>
-    <button class="cta ghost" data-act="test">${ico("bell")}Tester une notification</button>
-    <button class="cta ghost" style="margin-top:12px" data-act="replayTour">${ico("play", "fill")}Revoir la visite guidée</button>
-    <button class="cta ghost" style="margin-top:12px;color:var(--red)" data-act="resetAll">${ico("refresh")}Recommencer depuis le début</button>
+      <div class="chips">${[[30,"30 min"],[60,"1 h"],[90,"1 h 30"],[120,"2 h"]].map(([m, l]) => `<button class="chip ${s.repeatEveryMin === m ? "on" : ""}" data-rep="${m}">${l}</button>`).join("")}</div>
+      <button class="cta ghost" style="height:46px;font-size:15px" data-act="test">${ico("bell")}Tester une notification</button>`)}
+    ${row("psound", "Sons et conseils", [s.sound ? "sons" : "", s.tips ? "conseils" : ""].filter(Boolean).join(" + ") || "désactivés", `<div class="card row" style="margin:0 0 8px"><div class="grow"><b>Sons et vibrations</b><div class="small">Fin de séance, chrono, coffres</div></div><button class="switch ${P.settings.sound ? "on" : ""}" data-act="sound" aria-label="Sons"></button></div>
+      <div class="card row" style="margin:0"><div class="grow"><b>Conseils les jours de repos</b><div class="small">Marcher, boire, bien dormir…</div></div><button class="switch ${P.settings.tips ? "on" : ""}" data-act="tips" aria-label="Conseils"></button></div>`)}
+    ${row("pmore", "Visite guidée, tout effacer", "", `<button class="cta ghost" style="height:46px;font-size:15px" data-act="replayTour">${ico("play", "fill")}Revoir la visite guidée</button>
+      <button class="cta ghost" style="margin-top:10px;height:46px;font-size:15px;color:var(--red)" data-act="resetAll">${ico("refresh")}Recommencer depuis le début</button>`)}
   </div>`;
 }
 
@@ -2859,12 +2972,12 @@ const TOUR = [
   { sel: ".streak", mood: "happy", text: "Ta série : les jours où tu as tenu ton programme. Les jours de club et de repos comptent aussi." },
   { sel: ".pills", mood: "happy", text: "Chaque entraînement rapporte des XP. Un joker par semaine sauve ta série si tu rates un jour." },
   { sel: ".week", mood: "happy", text: "Cercle plein : séance à la maison. Cercle doré : club. Pointillés : repos. En bas, ta ceinture." },
-  { sel: ".goal", mood: "happy", text: "Ton but : les coups que tu as choisis, l'étape où chacun t'attend et ce qu'il reste. Touche cette carte pour voir ton étape, cocher ce que tu sais faire et le vérifier." },
+  { sel: ".goal", mood: "happy", text: "Ton but et ton étape en cours. Touche pour voir ton parcours." },
   { sel: ".seg", mood: "happy", text: "Pas le temps ? La séance courte compte aussi." },
-  { sel: ".exr", mood: "happy", text: "Chaque séance commence par l'échauffement. Touche un exercice pour voir sa démo ou sa fiche." },
-  { sel: "[data-tab='1']", mood: "happy", text: "Ton parcours en 7 étapes vers les coups sautés, puis ta semaine type et les qualités travaillées." },
+  { sel: ".sessfold .foldh", mood: "happy", text: "Touche ici pour voir chaque exercice de la séance, sa démo ou sa fiche." },
+  { sel: "[data-tab='1']", mood: "happy", text: "Ton parcours en 7 étapes vers les coups sautés." },
   { sel: "[data-tab='4']", mood: "happy", text: "Cherche des exercices et mets un cœur à ceux que tu aimes : ils reviendront plus souvent." },
-  { sel: "[data-tab='2']", mood: "happy", text: "Dis-moi quand tu es occupé : je ne te dérangerai pas." },
+  { sel: "[data-tab='2']", mood: "happy", text: "Ta semaine type, et tes heures occupées : je ne te dérangerai pas." },
   { sel: null, mood: "cheer", text: "C'est parti ! Je te fais signe au bon moment." },
 ];
 function positionTour() {
@@ -3273,13 +3386,15 @@ screen.addEventListener("click", e => {
   if (e.target.matches("[data-bg]")) { const bg = e.target.dataset.bg;
     if (bg === "test") S.test = null; else if (bg === "goals") S.goalsOpen = false; else if (bg === "bilan") S.bilan = false;
     else if (S.sheet) S.sheet = null; else if (S.group) S.group = null; else S.step = null; S.keepScroll = true; return render(); }
-  const t = e.target.closest("[data-tab],[data-mini],[data-act],[data-demo],[data-group],[data-gdemo],[data-libdemo],[data-pdemo],[data-mascot],[data-sex],[data-belt],[data-leg],[data-floor],[data-space],[data-club],[data-tday],[data-addday],[data-delslot],[data-delone],[data-rep],[data-day],[data-undis],[data-equip],[data-theme],[data-like],[data-libg],[data-libeq],[data-fb],[data-step],[data-chk],#notif");
+  const t = e.target.closest("[data-tab],[data-fold],[data-stab],[data-mini],[data-act],[data-demo],[data-group],[data-gdemo],[data-libdemo],[data-pdemo],[data-mascot],[data-sex],[data-belt],[data-leg],[data-floor],[data-space],[data-club],[data-tday],[data-addday],[data-delslot],[data-delone],[data-rep],[data-day],[data-undis],[data-equip],[data-theme],[data-like],[data-libg],[data-libeq],[data-fb],[data-step],[data-chk],#notif");
   if (!t) return;
   const ds = t.dataset; S.keepScroll = true;
   if (ds.act === "start" || ds.act === "obNext" || ds.tab) sfx("tap");
   const touch = () => { save(); render(); };
   if (t.id === "notif") { S.notif = null; S.tab = 0; S.keepScroll = false; return render(); }
   if (ds.tab) { S.tab = +ds.tab; S.step = null; S.keepScroll = false; return render(); }
+  if (ds.fold) { S.fold[ds.fold] = !isOpen(ds.fold, ds.def === "1"); return render(); }
+  if (ds.stab) { S.stab = ds.stab; S.stabK = S.step; S.stabTop = true; return render(); }
   if (ds.step !== undefined) { S.step = +ds.step; return render(); }
   if (ds.chk) {   // « Je sais le faire » dans la fiche : étapes ouvertes seulement (en cours ou passées), niveau « déclaré »
     if (S.step == null || !editable(S.step) || !PATH[S.step].crit.some(c => c.id === ds.chk)) return;
@@ -3371,7 +3486,8 @@ screen.addEventListener("click", e => {
     case "decl": if (toggleDecl(ds.c, ds.side)) { placeFromBilan(); sfx("tap"); touch(); } break;
     case "openBilan": S.bilan = true; render(); break;
     case "closeBilan": S.bilan = false; touch(); break;
-    case "openStepK": S.tab = 1; S.step = +ds.k; S.keepScroll = false; render(); break;
+    case "goTab": S.tab = +ds.k; S.step = null; S.keepScroll = false; render(); break;
+    case "openStepK": S.tab = 1; S.step = +ds.k; S.stab = "crit"; S.stabK = +ds.k; S.keepScroll = false; render(); break;
     case "reopenStep": if (S.step === P.path.step - 1) { P.path.step--; log(`Parcours : étape ${P.path.step} rouverte`); touch(); } break;
     case "closeGroup": S.group = null; render(); break;
     case "skipRest": { stopTick(); const pl = S.player; pl.phase = "work"; pl.k++; pl.left = null; pl.running = false; render(); break; }
@@ -3507,7 +3623,7 @@ window.onBack = () => {
 window.onAppResume = () => { if (!S.player) { appRefresh(); save(); S.keepScroll = true; render(); } };
 function doReset() {
   stopTick(); P = fresh();
-  Object.assign(S, { test: null, goalsOpen: false, bilan: false, step: null, map: false, chest: null, tour: null, introFrom: null, tab: 0, mini: false, view: "front", notif: null, dialog: null, sheet: null, group: null, homeTouched: false, player: null, finish: null });
+  Object.assign(S, { test: null, goalsOpen: false, bilan: false, step: null, map: false, chest: null, tour: null, introFrom: null, tab: 0, mini: false, view: "front", fold: {}, stab: null, stabK: null, notif: null, dialog: null, sheet: null, group: null, homeTouched: false, player: null, finish: null });
   log("Simulation réinitialisée"); save(); render();
   document.getElementById("content").scrollTop = 0; window.scrollTo(0, 0);
 }
