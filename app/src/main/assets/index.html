@@ -695,6 +695,71 @@
   .player .pland{margin-top:6px;padding:4px 9px}
   .player .foot{padding:10px 16px calc(16px + var(--sab,0px))}
   .player .safety{padding:7px 10px;margin-top:4px}
+  /* ---------------- lot Ergonomie (23/12/2026) ---------------- */
+  /* lecteur : commandes de 48 px, texte lisible de loin (fitPlayer ajoute t1, t2, t3 si l'écran déborde) */
+  .player .ph,body.app .player .ph{display:block;padding:38px 12px 4px}body.app .player .ph{padding-top:calc(var(--sat,24px) + 6px)}
+  .player .prog{margin-bottom:6px}.player .prog i.cur{background:var(--ink)}.player.rest .prog i{background:var(--ink-2)}.player.rest .prog i.on{background:var(--flame)}.player.rest .prog i.cur{background:#fff}
+  .pctl{display:flex;align-items:center;gap:6px}
+  .pctl button,.player .pctl .close{height:48px;min-width:48px;border:0;border-radius:14px;background:var(--chalk);color:var(--ink);font:inherit;font-weight:800;font-size:14.5px;padding:0 10px;display:inline-flex;align-items:center;justify-content:center;gap:5px;cursor:pointer}
+  .pctl button.on{background:var(--ink);color:#fff}.pctl button:disabled{opacity:.35;cursor:default}
+  .pctl .stepn{flex:1;text-align:center;font-weight:800;font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
+  .player.rest .pctl button,.player.rest .pctl .close{background:var(--ink-2);color:#fff}.player.rest .pctl button.on{background:#fff;color:var(--ink)}.player.rest .stepn{color:#A9ADB7}
+  .player .body,.player.tech .body{overflow-y:auto;justify-content:flex-start;padding:4px 16px}
+  .player .body>*{flex-shrink:0}.player .body>:first-child{margin-top:auto}.player .body>:last-child{margin-bottom:auto}
+  .phl{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}.phl .phase{margin:0}
+  .pside{font-size:30px;font-weight:800;line-height:1.1;color:var(--chung);margin-top:6px}.pside.two{font-size:24px}
+  .player.rest .pside{color:#9DC0F2}
+  .player h2,.player.tech h2{font-size:32px;line-height:1.05;margin:4px 0 0}
+  .player .pcue{font-size:21px;line-height:1.3;font-weight:700;color:var(--ink);max-width:none;margin-top:8px}
+  .player .amt{font-size:92px;line-height:.95;margin-top:6px}.player .amt small{font-size:32px}
+  .player.tech .amt{font-size:68px}.player.tech .amt small{font-size:26px}
+  .player .bigfig{height:150px;width:100%}.player.tech .bigfig.k3fig{height:210px}
+  .player .bigfig.txt{min-height:0}
+  .player .tcard{max-width:none;width:100%;margin-top:8px}.player .tcard ol{font-size:19px;line-height:1.3;margin:0;padding-left:24px}.player .tcard li+li{margin-top:4px}.player .tcard .errf{font-size:15px}
+  .player .pland{font-size:14.5px;max-width:none}
+  .player .safety{font-size:14px;line-height:1.35}
+  .player.check .pcue{font-size:17px;font-weight:600}.player.check .tcrit{font-size:16px}
+  .plinks{display:flex;justify-content:center;gap:22px;margin-top:4px}.plinks .lnk{min-height:44px;font-size:14.5px;color:var(--mute)}
+  .prow{display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap}.prow .lnk{font-size:14.5px;color:var(--mute)}
+  .ppause,.pstate{font-family:var(--display);font-weight:800;font-size:26px;line-height:1.1;color:var(--flame);min-height:29px}
+  .player.effort h2{font-size:36px}.player.effort .pside{font-size:38px}.player.effort .pcue{font-size:26px;line-height:1.25}
+  .player.effort .amt{font-size:140px;line-height:.95}.player.effort .amt.cd{color:var(--flame)}.player.effort .amt small{font-size:44px}
+  .player.rest .ring{width:200px;height:200px;margin:6px 0}.player.rest .ring svg{width:100%;height:100%}.player.rest .ring .v{font-size:104px}
+  .player.rest .count{font-size:18px}.ramt{font-size:26px;font-weight:800;margin-top:4px}
+  .player .fbq{font-size:15px;line-height:1.25;margin:0}.player.rest .fbq{color:#C9CDD6}
+  .player .fb3 button{color:var(--ink)}.player .fb3 button.main{color:#fff}
+  .player.t1 .bigfig{height:110px}.player.tech.t1 .bigfig.k3fig{height:185px}.player.t1 .amt{font-size:72px}.player.tech.t1 .amt{font-size:54px}.player.effort.t1 .amt{font-size:120px}.player.rest.t1 .ring{width:160px;height:160px}.player.rest.t1 .ring .v{font-size:84px}
+  .player.t1 .pcheer{display:none}
+  .player.t2 .bigfig{height:90px}.player.tech.t2 .bigfig.k3fig{height:165px}.player.t2 h2,.player.tech.t2 h2{font-size:28px}.player.t2 .pside,.player.effort.t2 .pside{font-size:26px}.player.t2 .pside.two{font-size:21px}.player.t2 .pcue{font-size:19px}.player.effort.t2 .pcue{font-size:22px}.player.t2 .tcard ol{font-size:17px}.player.t2 .amt{font-size:60px}.player.effort.t2 .amt{font-size:100px}.player.rest.t2 .ring{width:130px;height:130px}.player.rest.t2 .ring .v{font-size:70px}
+  .player.t3 .pcue{font-size:17px}.player.effort.t3 .pcue{font-size:19px}.player.t3 .tcard ol{font-size:16px}.player.t3 h2,.player.tech.t3 h2{font-size:25px}.player.t3 .plinks{margin-top:0}.player.tech.t3 .amt{font-size:46px}.player.tech.t3 .bigfig.k3fig{height:140px}
+  .player~.toast{bottom:auto;top:calc(var(--sat,34px) + 66px)}
+  .resnote{text-align:center;margin:8px 0 10px;line-height:1.4}
+  .bilask{margin:0 16px 10px}.bilask p{margin:4px 0 0;line-height:1.4}
+  .belts.two{display:grid;grid-template-columns:1fr 1fr}.belts.two .belt{flex-wrap:wrap;gap:2px 8px;padding:6px 8px;min-height:52px}.belts.two .belt .small{margin:0;white-space:normal;font-size:12px;line-height:1.2}.belts.two>div{grid-column:span 2}
+  .skick{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;border:0;background:#fff;border-radius:14px;padding:8px 12px;margin-bottom:6px;font:inherit;color:var(--ink);text-align:left;cursor:pointer;box-shadow:0 1px 0 var(--line)}
+  .skick i{width:34px;height:34px;border-radius:10px;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0}.skick b{display:block;font-size:15px}.skick small{display:block;font-size:12.5px;font-weight:700;color:var(--mute)}.skick:disabled{cursor:default;box-shadow:none;background:none}.skick>.ico{color:var(--mute);width:18px}
+  /* zones tactiles de 44 px au moins */
+  .seg button,.stabs button,.cbtn,.chk,.chip,.e3d,.back,.emore>summary,.k3dsrc>summary,.lvlbtn,.belt,.optrow .opt,.daybtns button,.verif,.toast button,.tnav .cta{min-height:44px}
+  .lnk{min-height:44px;display:inline-flex;align-items:center}.chip,.e3d{display:inline-flex;align-items:center}.chip{min-width:44px;justify-content:center}.e3d{min-width:44px;justify-content:center}
+  .emore>summary,.k3dsrc>summary{display:flex;align-items:center}.emore>summary{margin:-6px 0 -8px}.pl .pn .lnk,.pl .pn .e3d{margin:-6px 0}
+  .cbtn.ghost{padding:7px 8px}.toast button{display:inline-flex;align-items:center;padding:0 6px}
+  .x{width:44px;height:44px}.x[hidden]{display:none}.maphd .close{width:48px;height:48px}
+  .switch{box-sizing:border-box;width:64px;height:44px;border:8px solid transparent;border-radius:22px;background-clip:padding-box}
+  .tnav .lnk{min-width:44px}
+  .k3d .k3d-x{width:48px;height:48px}.k3d .k3d-step{width:44px;height:44px}
+  .k3d .k3d-tabs button,.k3d .k3d-views button,.k3d .k3d-seg button,.k3d .k3d-opts button{min-height:44px;min-width:44px;flex-shrink:0}.k3d .k3d-tabs button{min-width:max-content}
+  /* contrastes AA */
+  .lv{color:#5F6472}.ko{opacity:1}.esrc{color:var(--mute);font-size:12px}
+  .daybtns button.other{background:var(--chalk);border-style:dashed;color:var(--mute)}
+  /* texte agrandi (body.big, réglage du téléphone) */
+  .nav button{flex:1 1 auto;min-width:0}
+  .big .nav button{letter-spacing:-.3px}.big .pctl button>span{display:none}.big .pctl button{flex:1}
+  .big .daybtns button{min-width:0;padding:0}.big .goal.slim small{white-space:normal}
+  .big .hero .week,.big .lvlbtn small{display:none}
+  .big .pfset{flex-wrap:wrap;gap:0 8px}.big .pfset .small{white-space:normal;margin-left:0}.big .belt .small{white-space:normal}.big .chestline{flex-wrap:wrap}.plan .pd b{width:auto;min-width:34px}
+  .big .stabs{overflow-x:auto}.big .stabs button{overflow:visible;padding:8px 8px}
+  .big .cta{height:auto;min-height:56px;padding:6px 10px;line-height:1.15}.big .fb3 button{height:auto;min-height:56px;font-size:13px;padding:4px}
+  .big .sess h2{font-size:26px}.big .optrow.opt3{grid-template-columns:1fr 1fr}
 </style>
 </head>
 <body>
@@ -9297,6 +9362,9 @@ three/build/three.module.js:
 const APP = !!window.Android || location.hash === "#app";
 const NATIVE = window.Android || null;
 if (APP) document.body.classList.add("app");
+// texte agrandi (réglage d'Android) : body.big adapte l'accueil et le lecteur
+const textScale = () => { const p = document.createElement("div"); p.style.cssText = "position:absolute;visibility:hidden;line-height:1;font-size:100px"; p.textContent = "X"; document.body.append(p); const h = p.offsetHeight; p.remove(); document.body.classList.toggle("big", h >= 115); };
+textScale();
 let VNOW = null;   // horloge virtuelle utilisée pour calculer les notifications à venir
 const MUSCLES = [{"id": "chest", "name": "Pectoraux", "views": ["front"]}, {"id": "shoulders", "name": "Épaules", "views": ["front", "back"]}, {"id": "biceps", "name": "Biceps", "views": ["front"]}, {"id": "forearms", "name": "Avant-bras", "views": ["front", "back"]}, {"id": "abs", "name": "Abdominaux", "views": ["front"]}, {"id": "obliques", "name": "Obliques", "views": ["front"]}, {"id": "quads", "name": "Quadriceps", "views": ["front"]}, {"id": "calves", "name": "Mollets", "views": ["front", "back"]}, {"id": "traps", "name": "Trapèzes", "views": ["back"]}, {"id": "lats", "name": "Dos (dorsaux)", "views": ["back"]}, {"id": "lowerback", "name": "Lombaires", "views": ["back"]}, {"id": "triceps", "name": "Triceps", "views": ["back"]}, {"id": "glutes", "name": "Fessiers", "views": ["back"]}, {"id": "hamstrings", "name": "Ischio-jambiers", "views": ["back"]}];
 const EXERCISES = [{"id": "squat", "fam": "E", "name": "Squats", "d3": "bodyweight squat", "eq": "B", "base": 12, "sec": false, "suf": "", "diff": 1, "uni": "", "space": false, "cues": ["Pieds largeur d'épaules, descends comme pour t'asseoir, poids sur tout le pied.", "Dos droit, poitrine ouverte, remonte en poussant le sol."], "err": "Laisser les genoux rentrer vers l'intérieur : garde-les dans l'axe des pieds.", "next": "lunge"}, {"id": "lunge", "fam": "E", "name": "Fentes avant", "d3": "forward lunge", "eq": "B", "base": 8, "sec": false, "suf": " par jambe", "diff": 1, "uni": "jambe", "space": false, "cues": ["Grand pas en avant, descends le genou arrière près du sol.", "Buste droit, repousse avec le talon avant pour revenir."], "err": "Le genou avant qui part vers l'intérieur pendant la descente.", "next": "bulgarian"}, {"id": "bulgarian", "fam": "E", "name": "Fente bulgare", "d3": "", "eq": "B", "base": 6, "sec": false, "suf": " par jambe", "diff": 2, "uni": "jambe", "space": false, "cues": ["Pied arrière posé sur une chaise stable, pied avant un grand pas devant.", "Descends droit et lentement, jusqu'à ce que la cuisse avant soit presque horizontale."], "err": "Se pencher en avant et pousser avec la jambe arrière : c'est la jambe avant qui travaille.", "next": ""}, {"id": "stepup", "fam": "E", "name": "Montées sur une chaise", "d3": "step up", "eq": "B", "base": 8, "sec": false, "suf": " par jambe", "diff": 1, "uni": "jambe", "space": false, "cues": ["Monte sur une chaise stable en poussant avec la jambe du dessus.", "Redescends lentement, en contrôlant le genou."], "err": "Pousser avec le pied resté au sol : il doit seulement suivre.", "next": ""}, {"id": "goodmorning", "fam": "E", "name": "Good morning", "d3": "bodyweight good morning", "eq": "B", "base": 12, "sec": false, "suf": "", "diff": 1, "uni": "", "space": false, "cues": ["Mains derrière la tête, pousse les fesses en arrière en penchant le buste.", "Genoux légèrement fléchis, tu dois sentir l'arrière des cuisses."], "err": "Arrondir le dos : c'est la hanche qui plie, pas le dos.", "next": "slrdl"}, {"id": "slrdl", "fam": "E", "name": "Soulevé de terre sur une jambe", "d3": "single leg romanian deadlift", "eq": "B", "base": 6, "sec": false, "suf": " par jambe", "diff": 2, "uni": "jambe", "space": false, "cues": ["Sur une jambe, genou un peu fléchi, penche le buste et tends l'autre jambe derrière.", "Bassin bien de face, dos droit, remonte lentement."], "err": "Le bassin qui s'ouvre sur le côté : la hanche de la jambe libre ne doit pas monter.", "next": ""}, {"id": "bridge", "fam": "E", "name": "Pont fessier", "d3": "glute bridge", "eq": "B", "base": 12, "sec": false, "suf": "", "diff": 1, "uni": "", "space": false, "cues": ["Sur le dos, pieds au sol, monte les hanches.", "Serre les fessiers en haut et marque un temps."], "err": "Cambrer le bas du dos au lieu de serrer les fessiers.", "next": "slbridge"}, {"id": "slbridge", "fam": "E", "name": "Pont fessier sur une jambe", "d3": "", "eq": "B", "base": 8, "sec": false, "suf": " par jambe", "diff": 2, "uni": "jambe", "space": false, "cues": ["Une jambe tendue en l'air, monte les hanches en poussant sur l'autre pied.", "Hanches bien à l'horizontale, descends lentement."], "err": "Le bassin qui penche du côté de la jambe levée.", "next": ""}, {"eq": "B", "sec": false, "space": false, "d3": "", "id": "glutemed", "fam": "E", "name": "Abduction sur le côté (moyen fessier)", "base": 12, "suf": " par jambe", "diff": 1, "uni": "jambe", "cues": ["Sur le côté, jambe du dessous pliée, monte la jambe du dessus tendue, pointe du pied vers l'avant.", "Monte jusqu'à environ 40 cm, redescends lentement. Le moyen fessier protège la réception des sauts (Ryu 2020)."], "err": "Rouler le bassin vers l'arrière et monter la jambe en avant : elle monte sur le côté, dans l'axe du corps.", "next": "latwalk"}, {"eq": "B", "sec": false, "space": false, "d3": "", "id": "latwalk", "fam": "E", "name": "Marche latérale en position basse", "base": 10, "suf": " pas par côté", "diff": 2, "uni": "", "cues": ["En demi-squat, fais 10 petits pas sur le côté, puis 10 pas pour revenir. Moins de 2 m suffisent.", "Pieds parallèles, genoux dans l'axe des pieds, buste droit (moyen fessier : Ryu 2020, Park 2021)."], "err": "Se redresser entre les pas, ou laisser les genoux rentrer vers l'intérieur.", "next": ""}, {"id": "legcurl", "fam": "E", "name": "Glissé de talons (leg curl)", "d3": "sliding leg curl", "eq": "B", "base": 8, "sec": false, "suf": "", "diff": 3, "uni": "", "space": false, "cues": ["Talons sur une serviette, hanches levées, ramène les pieds vers toi.", "Repousse lentement : c'est l'arrière des cuisses qui freine."], "err": "Laisser retomber les hanches pendant que les pieds repartent.", "next": ""}, {"id": "calf", "fam": "E", "name": "Mollets debout", "d3": "calf raise", "eq": "B", "base": 15, "sec": false, "suf": "", "diff": 1, "uni": "", "space": false, "cues": ["Monte sur la pointe des pieds, puis redescends doucement.", "Marque un temps en haut, chevilles bien droites."], "err": "Rebondir en bas : descends lentement jusqu'au bout.", "next": "slcalf"}, {"id": "slcalf", "fam": "E", "name": "Mollets sur une jambe", "d3": "single leg calf raise", "eq": "B", "base": 10, "sec": false, "suf": " par jambe", "diff": 2, "uni": "jambe", "space": false, "cues": ["Sur un pied, monte sur la pointe, une main au mur pour l'équilibre.", "Descends lentement, talon jusqu'en bas."], "err": "Laisser la cheville partir vers l'extérieur en haut.", "next": ""}, {"eq": "B", "sec": false, "space": false, "d3": "", "id": "calftib", "fam": "E", "name": "Mollets et relevés de pointe (tibial)", "base": 12, "suf": "", "diff": 1, "uni": "", "cues": ["Monte sur la pointe des pieds, redescends lentement, puis bascule sur les talons en relevant les pointes : c'est une répétition.", "Une main au mur, chevilles droites, sans élan. Ces muscles font l'impulsion des sauts tournés (étude coréenne Son 2015)."], "err": "Rebondir ou aller vite : chaque position se contrôle.", "next": ""}, {"id": "goblet", "fam": "E", "name": "Goblet squat", "d3": "dumbbell goblet squat", "eq": "D", "base": 10, "sec": false, "suf": "", "diff": 2, "uni": "", "space": false, "cues": ["Haltère contre la poitrine, descends en squat.", "Coudes entre les genoux en bas du mouvement, dos droit."], "err": "Laisser les genoux rentrer en remontant.", "next": ""}, {"id": "dbrdl", "fam": "E", "name": "Soulevé de terre jambes tendues", "d3": "dumbbell romanian deadlift", "eq": "D", "base": 10, "sec": false, "suf": "", "diff": 2, "uni": "", "space": false, "cues": ["Jambes presque tendues, descends les haltères le long des jambes.", "Dos droit, remonte en poussant les hanches vers l'avant."], "err": "Arrondir le dos pour descendre plus bas.", "next": ""}, {"id": "deadbug", "fam": "F", "name": "Dead bug", "d3": "dead bug", "eq": "B", "base": 8, "sec": false, "suf": " par côté", "diff": 1, "uni": "", "space": false, "cues": ["Sur le dos, bras et genoux en l'air, dos plaqué au sol.", "Tends un bras et la jambe opposée, lentement, en soufflant."], "err": "Le bas du dos qui se décolle du sol quand la jambe descend.", "next": "hollow"}, {"id": "hollow", "fam": "F", "name": "Position creuse (hollow)", "d3": "", "eq": "B", "base": 20, "sec": true, "suf": "", "diff": 2, "uni": "", "space": false, "cues": ["Sur le dos, bas du dos plaqué au sol, décolle épaules et jambes.", "Commence genoux pliés : plus bras et jambes sont loin, plus c'est dur."], "err": "Le bas du dos qui se décolle : remonte un peu les jambes.", "next": ""}, {"id": "plank", "fam": "F", "name": "Gainage (planche)", "d3": "plank", "eq": "B", "base": 30, "sec": true, "suf": "", "diff": 1, "uni": "", "space": false, "cues": ["Coudes sous les épaules, corps droit de la tête aux pieds.", "Ventre serré, respire normalement."], "err": "Les fesses en l'air ou le dos creusé.", "next": "shtap"}, {"id": "shtap", "fam": "F", "name": "Planche + touches d'épaule", "d3": "plank shoulder tap", "eq": "B", "base": 16, "sec": false, "suf": "", "diff": 2, "uni": "", "space": false, "cues": ["En planche haute, touche l'épaule opposée avec une main.", "Pieds un peu écartés pour garder les hanches immobiles."], "err": "Les hanches qui se balancent à chaque touche.", "next": ""}, {"id": "kneeside", "fam": "F", "name": "Gainage latéral sur les genoux", "d3": "knee side plank", "eq": "B", "base": 20, "sec": true, "suf": " par côté", "diff": 1, "uni": "cote", "space": false, "cues": ["Sur le côté, coude sous l'épaule, genoux pliés au sol.", "Monte les hanches pour former une ligne droite."], "err": "Laisser les hanches retomber vers le sol.", "next": "threadneedle"}, {"id": "threadneedle", "fam": "F", "name": "Planche latérale avec rotation", "d3": "", "eq": "B", "base": 8, "sec": false, "suf": " par côté", "diff": 2, "uni": "cote", "space": false, "cues": ["En planche latérale, bras du dessus tendu vers le plafond.", "Passe la main sous ton buste en tournant, puis rouvre lentement (« enfiler l'aiguille »)."], "err": "Laisser tomber les hanches pendant la rotation.", "next": ""}, {"id": "twist", "fam": "F", "name": "Russian twist contrôlé", "d3": "russian twist", "eq": "B", "base": 16, "sec": false, "suf": "", "diff": 2, "uni": "", "space": false, "cues": ["Fesses au sol, buste incliné en arrière, tourne d'un côté à l'autre.", "Lentement : le dos reste droit et c'est le buste qui tourne."], "err": "Tourner seulement les bras au lieu du buste.", "next": ""}, {"id": "birddog", "fam": "F", "name": "Bird dog", "d3": "bird dog", "eq": "B", "base": 8, "sec": false, "suf": " par côté", "diff": 1, "uni": "", "space": false, "cues": ["À quatre pattes, tends un bras et la jambe opposée.", "Dos plat comme une table, tiens 2 s en haut."], "err": "Le bassin qui tourne quand la jambe monte.", "next": ""}, {"eq": "B", "sec": true, "space": false, "d3": "", "id": "kcore", "fam": "F", "name": "Circuit de gainage coréen", "base": 150, "fixed": true, "amt": "10 × 12 s", "suf": "", "diff": 1, "uni": "", "cues": ["10 positions tenues 12 s, enchaînées en boucle : dead bug, pont fessier, bird dog, « nageur » (sur le ventre, bras et jambe opposés levés).", "Une série à chaque tour de la séance (l'étude en faisait 2 à 3). Dos neutre, respire normalement (programme de Kang 2021 avec de jeunes taekwondoïstes coréens)."], "err": "Tenir en apnée ou creuser le bas du dos : relâche et recommence plus court.", "next": ""}, {"id": "legraise", "fam": "F", "name": "Relevés de jambes", "d3": "lying leg raise", "eq": "B", "base": 10, "sec": false, "suf": "", "diff": 2, "uni": "", "space": false, "cues": ["Sur le dos, monte les jambes tendues vers le plafond.", "Redescends lentement, bas du dos collé au sol."], "err": "Le dos qui se cambre quand les jambes descendent.", "next": ""}, {"id": "kneepushup", "fam": "F", "name": "Pompes sur les genoux", "d3": "knee push up", "eq": "B", "base": 10, "sec": false, "suf": "", "diff": 1, "uni": "", "space": false, "cues": ["Genoux au sol, corps aligné des genoux à la tête.", "Descends la poitrine près du sol, coudes à 45°."], "err": "Lever les fesses : contracte le ventre.", "next": "pushup"}, {"id": "pushup", "fam": "F", "name": "Pompes", "d3": "push up", "eq": "B", "base": 10, "sec": false, "suf": "", "diff": 2, "uni": "", "space": false, "cues": ["Mains sous les épaules, corps gainé de la tête aux pieds.", "Descends la poitrine près du sol, remonte d'un bloc."], "err": "Creuser le bas du dos en descendant.", "next": ""}, {"id": "frontraise", "fam": "G", "name": "Montées de jambe tendue devant", "d3": "", "eq": "B", "base": 8, "sec": false, "suf": " par jambe", "diff": 1, "uni": "jambe", "space": false, "cues": ["Debout, une main au mur, monte la jambe tendue devant toi sans élan.", "Monte jusqu'où tu contrôles, redescends lentement."], "err": "Lancer la jambe et arrondir le dos pour monter plus haut.", "next": "sideraise"}, {"id": "sideraise", "fam": "G", "name": "Montées de jambe tendue sur le côté", "d3": "", "eq": "B", "base": 8, "sec": false, "suf": " par jambe", "diff": 2, "uni": "jambe", "space": false, "cues": ["Main au mur, monte la jambe tendue sur le côté, pointe de pied vers l'avant.", "Buste droit : la hanche ne remonte pas vers l'épaule."], "err": "Pencher le buste de l'autre côté pour gagner de la hauteur.", "next": ""}, {"id": "chamber", "fam": "G", "name": "Armé tenu 3 s", "d3": "", "eq": "B", "base": 6, "sec": false, "suf": " par jambe", "diff": 1, "uni": "jambe", "space": false, "cues": ["Monte le genou haut devant toi, pied replié sous la cuisse, comme avant un coup de pied.", "Tiens 3 s sans bouger le pied d'appui, puis repose doucement."], "err": "Se pencher en arrière pour monter le genou.", "next": "chamberext"}, {"id": "chamberext", "fam": "G", "name": "Armé et extension lente", "d3": "", "eq": "B", "base": 6, "sec": false, "suf": " par jambe", "diff": 2, "uni": "jambe", "space": true, "cues": ["Depuis l'armé, tends lentement la jambe devant toi (ap tchagui au ralenti), à hauteur de hanche.", "Replie avant de reposer le pied : armé, extension, armé, pose."], "err": "Verrouiller le genou d'un coup en fin d'extension.", "next": ""}, {"id": "hipcircle", "fam": "G", "name": "Cercles de hanche (ouvrir la barrière)", "d3": "", "eq": "B", "base": 6, "sec": false, "suf": " par jambe", "diff": 1, "uni": "jambe", "space": false, "cues": ["Main au mur, monte le genou devant puis ouvre-le sur le côté en faisant un grand cercle.", "Fais aussi le cercle dans l'autre sens, lentement."], "err": "Tourner le bassin avec la jambe : il reste face à l'avant.", "next": "cossack"}, {"id": "cossack", "fam": "G", "name": "Cossack squat", "d3": "", "eq": "B", "base": 6, "sec": false, "suf": " par côté", "diff": 2, "uni": "cote", "space": false, "cues": ["Pieds très écartés, descends sur une jambe en gardant l'autre tendue, pointe vers le haut.", "Talon de la jambe pliée au sol, dos droit, puis passe de l'autre côté."], "err": "Décoller le talon de la jambe pliée.", "next": ""}, {"id": "lowlunge", "fam": "G", "name": "Fente basse dynamique", "d3": "", "eq": "B", "base": 6, "sec": false, "suf": " par jambe", "diff": 1, "uni": "jambe", "space": false, "cues": ["Grand pas en avant, pose le genou arrière, avance doucement le bassin.", "Reviens et recommence, un peu plus loin à chaque fois."], "err": "Cambrer le dos au lieu d'avancer le bassin.", "next": ""}, {"id": "crescent", "fam": "G", "name": "Croissant de jambe lent", "d3": "", "eq": "B", "base": 6, "sec": false, "suf": " par jambe", "diff": 2, "uni": "jambe", "space": true, "cues": ["Jambe presque tendue, dessine un arc de l'extérieur vers l'intérieur devant toi.", "Lentement, à hauteur de hanche, buste droit."], "err": "Monter trop haut à froid : garde une hauteur que tu contrôles.", "next": ""}, {"id": "balance", "fam": "H", "name": "Équilibre sur une jambe", "d3": "", "eq": "B", "base": 30, "sec": true, "suf": " par jambe", "diff": 1, "uni": "jambe", "space": false, "cues": ["Sur une jambe, genou d'appui un peu fléchi, regarde un point fixe.", "Bras en garde, respire calmement."], "err": "Bloquer le genou d'appui complètement tendu.", "next": "balanceeyes"}, {"id": "balanceeyes", "fam": "H", "name": "Équilibre sur une jambe, yeux fermés", "d3": "", "eq": "B", "base": 20, "sec": true, "suf": " par jambe", "diff": 2, "uni": "jambe", "space": false, "cues": ["Même position, ferme les yeux quelques secondes, puis plus longtemps.", "Reste près d'un mur pour te rattraper."], "err": "Continuer en vacillant : rouvre les yeux, stabilise-toi, puis recommence.", "next": ""}, {"id": "chamberball", "fam": "H", "name": "Armé tenu sur la plante", "d3": "", "eq": "B", "base": 20, "sec": true, "suf": " par jambe", "diff": 2, "uni": "jambe", "space": false, "cues": ["Monte sur la plante du pied d'appui, talon décollé, genou armé sur le côté comme pour tolyo tchagui.", "Tiens la position, garde en haut, sans te pencher."], "err": "Laisser retomber le talon d'appui.", "next": ""}, {"id": "pivot90", "fam": "H", "name": "Pivots sur la plante (90°)", "d3": "", "eq": "B", "base": 10, "sec": false, "suf": " par côté", "diff": 1, "uni": "cote", "space": false, "cues": ["En garde, tourne sur la plante du pied avant, talon décollé.", "Commence petit (30°), puis va jusqu'à 90° quand tu es stable."], "err": "Pivoter talon au sol : c'est le genou qui se tord.", "next": "pivot180"}, {"id": "pivot180", "fam": "H", "name": "Pivots 180° avec regard", "d3": "", "eq": "B", "base": 8, "sec": false, "suf": " par côté", "diff": 2, "uni": "cote", "space": false, "cues": ["Pivote sur la plante jusqu'à tourner le dos, regarde par-dessus l'épaule.", "Arrête-toi stable, garde en place, puis reviens."], "err": "Tourner la tête en dernier : le regard part en premier.", "next": ""}];
@@ -10327,7 +10395,7 @@ function fresh() {
     v: 1,
     profile: { xp: 0, bestStreak: 0, jokers: 1, lastJokerRefillWeek: -1, totalSessions: 0, history: [], jokerDays: [], lastEval: epochDay(now) - 1,
                steps: 0, chestsOpened: 0, items: [], equipped: [], weekBonus: -1, trainDays: [], clubDays: [], themes: ["night"], theme: "night", prestige: 0 },
-    settings: { windowStartMin: 17 * 60, windowEndMin: 22 * 60, repeatEveryMin: 60, vacation: false, remindersOn: true, dumbbells: false, sound: true, tips: true },
+    settings: { windowStartMin: 17 * 60, windowEndMin: 22 * 60, repeatEveryMin: 60, vacation: false, remindersOn: true, dumbbells: false, sound: true, tips: true, auto: true },
     mascot: DEFAULT_MASCOT, sex: APP ? "x" : "m", days: [1, 3, 5], disliked: [], liked: [],
     // lot Inclusif : apparence de l'avatar 3D, indépendante du profil pour les réglages (silhouette, teinte de peau 0-1, cheveux)
     avatar: { body: "m", skin: 0.3, hair: 0 },
@@ -10336,12 +10404,14 @@ function fresh() {
     tkd: { belt: "4k", grid: "fftda", leg: "?", floor: APP ? [] : ["mat", "carpet"], space: false, club: [] },
     // parcours vers les coups sautés (lot 2) : étape en cours, cases cochées par critère ({ g, d } ou { o }), étapes dont l'XP a été donnée
     path: { step: 0, checks: {}, done: [] },
+    // lot Ergonomie : séance interrompue (voir keepSession), séances partielles { jour: [étapes faites, étapes prévues] }, bilan proposé après la 1re séance
+    resume: null, partial: {}, bilanAsk: false,
     // lot 2b : coups visés (« Où veux-tu aller ? », 1 à 3 ids de GOALS)
     goals: [...DEFAULT_GOALS],
     body: { age: null }, prog: {}, mlvl: {}, qsets: {}, upg: {}, records: [], xpDays: {}, recapSeen: -1, recapNotif: -1,
     recurring: APP ? [] : [1,2,3,4,5].map(d => ({ id: d, days: [d], startMin: 8 * 60, endMin: 17 * 60, label: "Travail (exemple)" })),
     oneOff: [], remind: { day: -1, count: 0 },
-    now: now.getTime(), scheduled: null, log: [], onboarded: false, obStep: 0, obIntro: 0,
+    now: now.getTime(), scheduled: null, log: [], onboarded: false, obStep: 0, obV: 2,
   };
 }
 let P;
@@ -10365,9 +10435,12 @@ P.tkd ??= {}; P.tkd.belt ??= "4k";
 P.tkd.grid ??= (P.tkd.belt = BELT_MIG[P.tkd.belt] || P.tkd.belt, "fftda");
 P.tkd.leg ??= "?"; P.tkd.floor ??= []; P.tkd.space ??= false; P.tkd.club ??= [];
 if (!Array.isArray(P.tkd.floor)) P.tkd.floor = P.tkd.floor ? [P.tkd.floor] : [];   // lot 2b : un ancien sol simple devient une liste
-{ const pr = P.profile; pr.steps ??= 0; pr.chestsOpened ??= 0; pr.items ??= []; pr.equipped ??= []; pr.weekBonus ??= -1; pr.trainDays ??= []; pr.clubDays ??= []; pr.themes ??= ["night"]; pr.theme ??= "night"; pr.prestige ??= 0; P.settings.sound ??= true; P.settings.tips ??= true; P.settings.dumbbells ??= false; P.tipShown ??= -1; }
+{ const pr = P.profile; pr.steps ??= 0; pr.chestsOpened ??= 0; pr.items ??= []; pr.equipped ??= []; pr.weekBonus ??= -1; pr.trainDays ??= []; pr.clubDays ??= []; pr.themes ??= ["night"]; pr.theme ??= "night"; pr.prestige ??= 0; P.settings.sound ??= true; P.settings.tips ??= true; P.settings.dumbbells ??= false; P.settings.auto ??= true; P.tipShown ??= -1; }
+// lot Ergonomie : séance à reprendre ; présentation en 6 écrans (une présentation commencée avec les anciens écrans repart du début, pour ne sauter ni l'âge ni le sol)
+P.resume ??= null; P.partial ??= {}; P.bilanAsk ??= false;
+if (P.obV !== 2) { if (!P.onboarded) P.obStep = 0; P.obV = 2; }
 const S = {
-  lib: { q: "", group: "all", eq: "all" }, get now() { return VNOW != null ? new Date(VNOW) : APP ? new Date() : new Date(P.now); }, tour: null, introFrom: null, tab: 0, mini: false, view: "front", fold: {}, stab: null, stabK: null, notif: null, dialog: null, sheet: null, player: null, finish: null };
+  lib: { q: "", group: "all", eq: "all" }, get now() { return VNOW != null ? new Date(VNOW) : APP ? new Date() : new Date(P.now); }, tour: null, tab: 0, mini: false, view: "front", fold: {}, stab: null, stabK: null, notif: null, dialog: null, sheet: null, player: null, finish: null };
 function save() { try { localStorage.setItem(STORE, JSON.stringify(P)); } catch (e) {} if (APP) syncNative(); }
 function log(txt) { P.log.unshift({ t: P.now, txt }); P.log = P.log.slice(0, 80); }
 
@@ -10476,7 +10549,7 @@ const Game = {
     const warmSec = warmup.reduce((a, x) => a + setSec(x) + 5, 0), coolSec = stretches.reduce((a, x) => a + setSec(x) + 5, 0);
     const mainSec = rounds * exercises.reduce((a, x) => a + setSec(x), 0) + Math.max(0, rounds * exercises.length - 1) * rest;
     const { tech, techMin } = techFor(e, mini);   // lot 3D-2 : bloc « Technique de ton étape » juste après l'échauffement
-    return { type, name: plan.name, rounds, warmup, tech, techMin, exercises, stretches, rest, warmMin: Math.round(warmSec / 60), mainMin: Math.round(mainSec / 60),
+    return { type, name: plan.name, rounds, warmup, tech, techMin, exercises, stretches, rest, scale, warmMin: Math.round(warmSec / 60), mainMin: Math.round(mainSec / 60),
              minutes: Math.round((warmSec + mainSec + coolSec) / 60) + techMin, maxDiff, fams: [...new Set(picked.map(x => x.fam))] };
   },
   /** Dernière séance prévue avant aujourd'hui ratée (sans joker) ? -> message bienveillant + bonus de retour */
@@ -10487,16 +10560,19 @@ const Game = {
   },
   weekCount(t) { const w = weekOf(t); return P.profile.trainDays.filter(e => weekOf(e) === w).length; },
   /** Séance terminée, ou entraînement au club validé (club = true) : XP, série, coffre. */
-  complete(day, mini, nRec = 0, club = false) {
+  // part = [étapes faites, étapes prévues] si des étapes ont été passées : XP au prorata, jamais « Séance complète »
+  complete(day, mini, nRec = 0, club = false, part = null) {
     const p = P.profile, e = epochDay(day), already = Game.done(e), rest = !isTraining(e);
     const lvl0 = Game.levelForXp(p.xp), back = !rest && !already && Game.comeback(e);
     if (!already) p.history.push(e);
     const st = Game.streak(e);
     const lines = [];
-    if (rest) lines.push(["Récupération active", already ? 5 : 15]);
-    else if (already) lines.push(["Séance bonus", mini ? 10 : 25]);
+    const xpOf = v => part ? Math.max(5, Math.round(v * part[0] / part[1] / 5) * 5) : v, of = part ? ` (${part[0]} étapes sur ${part[1]})` : "";
+    if (part) { if (!already) P.partial[e] = part; } else delete P.partial[e];
+    if (rest) lines.push([part ? "Récupération partielle" + of : "Récupération active", xpOf(already ? 5 : 15)]);
+    else if (already) lines.push([part ? "Séance bonus partielle" + of : "Séance bonus", xpOf(mini ? 10 : 25)]);
     else {
-      lines.push(club ? ["Entraînement au club", 50] : [mini ? "Séance courte" : "Séance complète", mini ? 30 : 50]);
+      lines.push(club ? ["Entraînement au club", 50] : [part ? "Séance partielle" + of : mini ? "Séance courte" : "Séance complète", xpOf(mini ? 30 : 50)]);
       if (club && !p.clubDays.includes(e)) p.clubDays.push(e);
       if (st > 1) lines.push([`Série de ${st} jours`, Math.min(st * 5, 50)]);
       if (back) lines.push(["Retour en force", 20]);
@@ -10761,12 +10837,12 @@ function render() {
   if (S.step != null) { const el = document.getElementById("stepsc"); if (S.stepAnim === S.step) el.scrollTop = ssc; S.stepAnim = S.step;
     if (S.stabTop) { const tb = el.querySelector(".stabs"); if (tb && el.scrollTop > tb.offsetTop - 10) el.scrollTop = tb.offsetTop - 10; } } else S.stepAnim = null;
   S.stabTop = false;
-  animateIntro();
   animateFinish();
   positionTour();
   if (S.map && S.mapScroll) { const m = document.getElementById("mapsc"); if (m) { const me = m.querySelector(".mapme"); m.scrollTop = me.offsetTop - m.clientHeight / 2; } S.mapScroll = false; }
   if (use3d()) D3.sync();
   mountKickMini();
+  fitPlayer();
 }
 
 // ------------------------------------------------ bilan du dimanche
@@ -10875,7 +10951,10 @@ function todayView() {
   const toChest = 5 - (p.steps % 5), wk = Game.weekCount(e), back = home && !done && Game.comeback(e), planned = plannedPerWeek();
   const freshStart = home && !done && dowE(e) === 1 && p.history.length > 0;
   const n = p.trainDays.length;
-  const line = done ? (club ? "Entraînement au club validé. Bravo, récupère bien ce soir."
+  const partial = done && P.partial[e], resu = resumable();
+  const line = resu ? "Ta séance est gardée : tu peux la reprendre là où elle s'est arrêtée."
+    : partial ? "Une séance partielle compte pour ta série. La prochaine, on va au bout ?"
+    : done ? (club ? "Entraînement au club validé. Bravo, récupère bien ce soir."
         : training ? pickMsg(n >= 10 ? [`${n} entraînements au compteur. Ton taekwondo va le sentir.`, "Encore une de faite. C'est comme ça qu'on construit une habitude."]
                           : [st > 1 ? `Bravo ! ${st} jours de suite. On se retrouve au prochain entraînement.` : "Séance faite, bravo ! Le plus dur, c'était de commencer.", "Bien joué. Chaque séance compte, même les petites."])
         : "Récup faite. Ton corps te dit merci.")
@@ -10896,17 +10975,21 @@ function todayView() {
       ${done ? "" : `<button class="cta" style="font-size:15px" data-act="clubDone">${ico("check")}J'ai fait mon entraînement au club</button>`}
     </div>`
     : `<div class="sess">
-      ${done ? `<div class="done-banner">${ico("check")}${training ? "Séance du jour terminée" : "Récupération terminée"}</div>` : ""}
+      ${done ? `<div class="done-banner">${ico("check")}${partial ? `Séance partielle : ${partial[0]} étapes sur ${partial[1]}` : training ? "Séance du jour terminée" : "Récupération terminée"}</div>` : ""}
       <div class="row" style="gap:8px;align-items:baseline"><span class="kind grow">${training ? "Séance du jour" : "Jour de repos"}</span><span class="meta" style="margin:0"><span>${ico("clock")}${w.minutes} min</span>${training ? `<span>${ico("refresh")}${w.rounds} tour${w.rounds > 1 ? "s" : ""}</span><span>${diffBars(w.maxDiff)}</span>` : ""}</span></div>
       <h2>${S.mini && training ? `${w.name} · courte` : w.name}</h2>
       ${training && toVerifyList().length ? (() => { const tv = toVerifyList(); return `<button class="verif" data-act="openStepK" data-k="${tv[0].k}">${ico("video")}<span>À vérifier : ${tv.length} critère${tv.length > 1 ? "s" : ""} (${esc(tv[0].c.text)}${tv.length > 1 ? "…" : ""}). Auto-test à la fin, 2 min.</span></button>`; })() : ""}
       ${training ? `<div class="seg"><button class="${!S.mini ? "on" : ""}" data-mini="0">Complète</button><button class="${S.mini ? "on" : ""}" data-mini="1">Courte</button></div>` : ""}
       ${per.young && training ? `<div class="tonemsg" style="margin:0 0 8px">Volumes adaptés à ton âge : moins de répétitions et de tours.</div>` : ""}
-      <button class="cta ${!training ? "ink" : ""}" data-act="start">${ico("play", "fill")}${done ? (training ? "Refaire une séance bonus" : "Refaire la récup") : training ? "Commencer la séance" : "Faire la récup (6 min)"}</button>
+      ${resu ? `<button class="cta" data-act="resume">${ico("play", "fill")}Reprendre (étape ${resu.k + 1} sur ${resu.steps.length})</button>
+      <p class="small resnote">${resu.cold || coldGap(resu) ? "Plus de 30 min d'arrêt : on refait d'abord l'échauffement." : "Gardée jusqu'à ce soir."}</p>` : P.resume && P.resume.e === e ? `<p class="small resnote" style="margin-top:0">Ton sol, ta place ou ton profil a changé : la séance repart du début, avec les bonnes consignes.</p>` : ""}
+      <button class="cta ${resu ? "ghost" : !training ? "ink" : ""}" data-act="start">${resu ? ico("refresh") : ico("play", "fill")}${resu ? "Recommencer du début" : done ? (training ? "Refaire une séance bonus" : "Refaire la récup") : training ? "Commencer la séance" : "Faire la récup (6 min)"}</button>
       ${training ? `<div class="safety slim">${sessSafeLines(w).map(esc).join("<br>")}</div>` : ""}
       ${fold("sess", `<b>Contenu de la séance</b><span class="small">${esc(sessParts(w))}</span>`, sessRows(w), false, "sessfold")}
     </div>`;
   const nxt = levelReward(level + 1), sessLeft = Math.max(1, Math.ceil((need - inL) / 70));
+  // texte agrandi (réglage du téléphone) : la séance passe avant « Mon but » et « Coups en 3D », pour que son bouton reste à l'écran
+  const goals = goalCard() + k3dCard("today"), bigT = document.body.classList.contains("big");
   return `
     <div class="hero">
       <div class="top">
@@ -10920,11 +11003,12 @@ function todayView() {
         return `<div class="wd ${d === e ? "today" : ""}">${L}<div class="dot ${cl ? "club" : ""} ${dn ? "done" : jk ? "joker" : tr ? "" : "rest"}" title="${cl ? "Club" : tr ? "Séance maison" : "Repos"}">${dn ? ico("check") : jk ? ico("shield", "fill") : ""}</div></div>`; }).join("")}</div>
       ${heroBelt()}
     </div>
-    ${goalCard()}
-    ${k3dCard("today")}
+    ${bigT ? "" : goals}
     ${recapCard()}
     ${coachBubble(line, done ? "cheer" : "happy", false, 50, done ? "cheer" : !training ? "rest" : isBusy(S.now) ? "wave" : "flex", "slim")}
     ${card}
+    ${P.bilanAsk && P.profile.totalSessions ? `<div class="card bilask"><b>Ce que tu sais déjà faire</b><p class="small">Première séance faite ! Coche ce que tu réussis déjà : je te place à la bonne étape (2 min).</p><div class="acts" style="margin-top:8px"><button class="cta ghost" data-act="bilanLater">Plus tard</button><button class="cta ink" data-act="openBilan">Faire le bilan</button></div></div>` : ""}
+    ${bigT ? goals : ""}
     <button class="chestline" data-act="openMap"><span class="chestrow">${Array.from({ length: 5 }, (_, i) => `<i class="${i < p.steps % 5 ? "on" : ""}"></i>`).join("")}${chestIcon(24)}</span><span class="grow">${toChest === 1 ? "Plus qu'un entraînement avant le coffre" : `Coffre dans ${toChest} entraînements`}</span><b>Semaine ${Math.min(wk, planned)}/${planned}</b>${ico("right")}</button>
     <p class="note">${P.scheduled ? `Prochain rappel ${fmtDateTime(new Date(P.scheduled))}` : home && !done ? "Aucun créneau libre aujourd'hui pour un rappel" : ""}</p>`;
 }
@@ -11135,32 +11219,33 @@ function k3dCard(where) {
     <span class="grow"><b>Coups en 3D</b><small>Étape ${st.id} : ${own.length ? pl(own.length, "coup") + (nE ? " et " : "") : ""}${nE ? pl(nE, "éducatif") : ""}, au ralenti et sous tous les angles${own.some(n => (kick3dInfo(n) || {}).club) ? ". Coups sautés : au club seulement" : ""}</small></span>${ico("play", "fill")}</button>`;
 }
 // lecteur : un éducatif du bloc technique, avec la 3D en boucle (côté du pas en cours)
-function techStepView(pl, s, prog) {
+function techStepView(pl, s) {
   const x = s.x, last = pl.k === pl.steps.length - 1, d3 = has3d(x.k3d) && K3D.ok;
   const fig = d3 ? `<div class="bigfig k3fig"><div class="pk3d" data-k3d="${x.k3d}" data-k3leg="${s.leg}" data-speed="${x.speed || 0.5}"></div></div>`
     : `<div class="bigfig txt"><div class="tcard"><div class="lbl">Fiche</div><ol>${x.cues.map(c => `<li>${esc(c)}</li>`).join("")}</ol><div class="errf"><b>Erreur fréquente :</b> ${esc(x.err)}</div></div></div>`;
   const warn = x.jump ? `<div class="pland">${esc(JUMP_WHERE())} ${esc(x.land)}</div>` : x.swap ? `<div class="pland ni">Sans impact : ${esc(x.note)}</div>` : x.pivot && hasFloor("carpet") ? `<div class="pland">${esc(carpetEdu())}</div>` : "";
-  return `<div class="player tech"><div class="ph"><button class="close" data-act="quit" aria-label="Quitter">${ico("x")}</button>${prog}</div>
+  return `<div class="player tech">${pHead(pl)}
     <div class="body">
-      <span class="phase tech">Technique de l'étape ${P.path.step}</span><div class="count">Éducatif ${s.i + 1} sur ${s.n}</div>
+      <div class="phl"><span class="phase tech">Technique de l'étape ${P.path.step}</span><span class="count">Éducatif ${s.i + 1} sur ${s.n}</span></div>
+      ${pl.paused ? PAUSED : ""}
       ${fig}
       <h2>${esc(x.name)}</h2>
-      ${s.sideLbl ? `<div class="sidetag">${esc(s.sideLbl)}${s.first ? " d'abord" : ""}</div>` : ""}
+      ${s.sideLbl ? `<div class="pside">${esc(s.sideLbl)}</div>` : ""}
       <div class="pcue">${esc(d3 ? x.cues[0] : x.success)}</div>
       ${warn}
-      <div class="amt">${x.sets} × ${eduReps(x)}<small>${x.unit === "s" ? " s" : ""}${x.hold ? `, tenu ${x.hold} s` : ""}</small></div>
-      <div class="row" style="gap:18px;margin-top:10px;justify-content:center">${d3 ? `<button class="lnk" data-act="edu3d" data-id="${x.k3d}" data-k3leg="${s.leg}">Voir en grand, au ralenti</button>` : ""}</div>
+      <div class="prow"><div class="amt">${x.sets} × ${eduReps(x)}<small>${x.unit === "s" ? " s" : ""}${x.hold ? `, tenu ${x.hold} s` : ""}</small></div>
+      ${d3 ? `<button class="lnk" data-act="edu3d" data-id="${x.k3d}" data-k3leg="${s.leg}">Voir en grand</button>` : ""}</div>
     </div>
-    <div class="foot"><button class="cta" data-act="doneStep">${ico("check")}${s.first ? "Côté suivant" : last ? "Terminer" : "C'est fait"}</button></div></div>`;
+    <div class="foot">${pl.paused ? RESUME : `<button class="cta" data-act="doneStep">${ico("check")}${s.first ? "Côté suivant" : last ? "Terminer" : "C'est fait"}</button>`}</div></div>`;
 }
 // fin du bloc technique : les critères à vérifier (auto-test)
-function checkStepView(pl, s, prog) {
-  return `<div class="player tech"><div class="ph"><button class="close" data-act="quit" aria-label="Quitter">${ico("x")}</button>${prog}</div>
+function checkStepView(pl, s) {
+  return `<div class="player tech check">${pHead(pl)}
     <div class="body"><span class="phase tech">Fin du bloc technique</span><h2 style="font-size:28px">À vérifier</h2>
       <p class="pcue" style="margin-top:4px">Tu viens de préparer ces critères de l'étape ${P.path.step}. Tu te sens à l'aise ? Fais l'auto-test maintenant (2 minutes), sinon continue la séance.</p>
       <div class="tchk">${s.crits.map(c => `<div class="tcrit"><span class="grow">${esc(c.text)}${critToVerify(c) ? ` <span class="tvtag">à vérifier</span>` : ""}</span><button class="cbtn" data-act="openTest" data-c="${c.id}">${ico("video")}Auto-test</button></div>`).join("")}</div>
     </div>
-    <div class="foot"><button class="cta" data-act="doneStep">${ico("right")}Continuer la séance</button></div></div>`;
+    <div class="foot">${pl.paused ? RESUME : `<button class="cta" data-act="doneStep">${ico("right")}Continuer la séance</button>`}</div></div>`;
 }
 // vue 3D du lecteur : replacée après chaque rendu (l'élément et sa boucle survivent au innerHTML)
 function mountKickMini() {
@@ -11329,7 +11414,7 @@ function programView() {
 }
 // ------------------------------------------------ recherche d'exercices
 const LIB_GROUPS = [["all", "Tous"], ["T", "Coups et éducatifs 3D"], ["fav", "Favoris"], ["E", null], ["F", null], ["G", null], ["H", null], ["W", "Échauffement"], ["S", "Étirements"]];
-const norm = t => (t || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9 ]/g, " ");
+const norm = t => (t || "").toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9\u1100-\u11ff ]/g, " ");   // hangeul gardé (décomposé en jamo : « 차 » trouve déjà 차기)
 // mots que les gens tapent souvent, en plus du nom et de la famille
 const SYN = { E: "jambes cuisses fessiers mollets force squat fente", F: "gainage abdos ventre tronc rotation pompes", G: "souplesse hanches mobilite jambe tendue arme", H: "equilibre pivot cheville appui une jambe", W: "echauffement", S: "etirement souplesse etirements" };
 // par exercice : nom FFTDA, anciennes écritures et traductions françaises des coups qu'il prépare (terminologie-fftda.md),
@@ -11362,16 +11447,40 @@ function libTech(q) {
     if (l.length) h += `<div class="exh">Étape ${st.id} · ${esc(st.name)}${st.id === P.path.step ? " · en cours" : ""}</div><div class="plist">${l.map(eduRow).join("")}</div>`; }
   return h || `<div class="libempty">${mascot(80, "sad", "rest")}<p><b>Aucun coup ni éducatif ne correspond.</b></p></div>`;
 }
+// recherche commune (lot Ergonomie) : coups, éducatifs et exercices dans la même liste, quel que soit le filtre (sauf « Favoris »)
+const KICK_SYN = [[/^tuit/i, "dwit chagi chagui back kick"], [/^tolyo/i, "dollyo chagi chagui roundhouse"], [/momdolyo/i, "dwi huryeo dwihuryeo chagi chagui crochet hook"],
+  [/tuyo/i, "twio ttwieo saute sautes"], [/360 tolyo|^540$|720/i, "tornado dolgae"], [/^360 tolyo/i, "circulaire 360"], [/crescent|^an |bakat/i, "croissant crescent"], [/^yop/i, "yeop chagi side"], [/^ap /i, "chagi front"],
+  [/nelyo/i, "naeryo hache marteau axe"], [/furyeu/i, "huryeo crochet"], [/^mireu/i, "push pousse"], [/butterfly/i, "papillon vrille btwist"], [/720/, "cheat 720"]];
+const kickHay = (n, fr = "") => { const ko = KO[n] || ""; return norm([n, fr, TERM_TR[n.toLowerCase()] || "", ko, ko.replace(/ /g, ""), ...KICK_SYN.filter(([re]) => re.test(n)).map(k => k[1])].join(" ")); };
+// tous les coups : ceux qui ont une démo 3D, puis ceux du parcours sans démo (ils ouvrent leur étape)
+function searchKicks(q) {
+  const l = (K3D && K3D.ok !== false ? K3D.kicks : []).filter(k => (k.strike || k.club) && !k.id.startsWith("d_")).map(k => ({ name: k.name, fr: k.fr, ko: k.ko, club: !!k.club, d3: true }));
+  PATH.forEach(st => st.kicks.forEach(n => { const e = l.find(k => k.name === n || (K3D && K3D.idOf(n) && K3D.idOf(n) === K3D.idOf(k.name))); if (e) e.step ??= st.id; else l.push({ name: n, fr: TERM_TR[n.toLowerCase()] || "", step: st.id, club: st.id === 6 }); }));
+  // les autres coups de l'affiche FFTDA, sans démo pour l'instant : la recherche le dit au lieu de ne rien montrer
+  TERMS.forEach(([n, fr]) => { if (!l.some(k => k.name.toLowerCase() === n.toLowerCase())) l.push({ name: n, fr }); });
+  return l.map(k => ({ ...k, hay: kickHay(k.name, k.fr) + " " + norm(k.ko) + " " + norm((k.ko || "").replace(/ /g, "")) })).filter(k => q.every(w => k.hay.includes(w)));
+}
+const kickRow = k => `<button class="skick" ${!k.d3 && k.step == null ? "disabled" : k.d3 ? `data-act="kick3d" data-kick="${esc(k.name)}"` : `data-step="${k.step}"`}><i>${ico(k.d3 ? "play" : "stairs", k.d3 ? "fill" : "")}</i><span class="grow"><b>${esc(k.name)}</b><small>${[k.fr && k.fr.toLowerCase() !== k.name.toLowerCase() ? esc(k.fr) : "", KO[k.name] || k.ko ? `<span lang="ko">${KO[k.name] || esc(k.ko)}</span>` : "", k.d3 ? "démo 3D" : `${k.step == null ? "" : `étape ${k.step}, `}démo 3D à venir`].filter(Boolean).join(" · ")}</small>${k.club ? `<span class="clubtag">au club seulement</span>` : ""}</span>${k.d3 || k.step != null ? ico("right") : ""}</button>`;
+function searchTech(q) {
+  const kicks = searchKicks(q);
+  const edus = PATH.flatMap(st => eduOf(st.id).map(eduRes)).filter(x => { const hay = norm([x.name, x.orig, x.cues.join(" ")].join(" ")) + " " + kickHay(x.orig) + " " + PATH[x.step].kicks.map(n => kickHay(n)).join(" "); return q.every(w => hay.includes(w)); });
+  const direct = x => q.every(w => norm(x.name + " " + x.orig).includes(w)) ? 0 : 1;
+  edus.sort((a, b) => direct(a) - direct(b));
+  return { n: kicks.length + edus.length, html: (kicks.length ? `<div class="exh">Coups de pied</div>${kicks.map(kickRow).join("")}` : "")
+    + (edus.length ? `<div class="exh">Éducatifs</div><div class="plist">${edus.slice(0, 3).map(eduRow).join("")}</div>${edus.length > 3 ? fold("sedu", `<b>${edus.length - 3} autre${edus.length > 4 ? "s" : ""} éducatif${edus.length > 4 ? "s" : ""}</b>`, `<div class="plist">${edus.slice(3).map(eduRow).join("")}</div>`) : ""}` : "") };
+}
 function libResults() {
   const L = S.lib, q = norm(L.q).trim().split(/\s+/).filter(Boolean);
-  if (L.group === "T") return libTech(q);
+  if (L.group === "T" && !q.length) return libTech(q);
+  const tech = q.length && L.group !== "fav" ? searchTech(q) : { n: 0, html: "" };
   let items = libItems();
   if (L.group === "fav") items = items.filter(x => P.liked.includes(x.name));
-  else if (L.group !== "all") items = items.filter(x => x.fam === L.group);
+  else if (L.group !== "all" && L.group !== "T") items = items.filter(x => x.fam === L.group);
   if (L.eq !== "all") items = items.filter(x => x.eq === L.eq);
   if (q.length) items = items.filter(x => { const hay = norm(`${x.name} ${famName(x.fam)} ${SYN[x.fam] || ""} ${SYN_X[x.id] || ""} ${x.eq === "D" ? "haltere halteres" : "poids du corps sans materiel"}`); return q.every(w => hay.includes(w)); });
   items.sort((a, b) => (P.liked.includes(b.name) - P.liked.includes(a.name)) || ("EFGHWS".indexOf(a.fam) - "EFGHWS".indexOf(b.fam)) || (a.diff - b.diff));
-  if (!items.length) return `<div class="libempty">${mascot(80, "sad", "rest")}<p><b>Aucun exercice ne correspond.</b><br>Essaie un autre mot ou retire un filtre.</p><button class="cta ghost" style="height:44px;font-size:15px" data-act="libClear">Tout afficher</button></div>`;
+  if (!items.length && tech.n) return tech.html;
+  if (!items.length) return `<div class="libempty">${mascot(80, "sad", "rest")}<p><b>Rien ne correspond.</b><br>Essaie un autre mot ou retire un filtre.</p><button class="cta ghost" style="height:44px;font-size:15px" data-act="libClear">Tout afficher</button></div>`;
   const libRow = x => {
     const liked = P.liked.includes(x.name), off = P.disliked.includes(x.name), noDb = x.eq === "D" && !P.settings.dumbbells, noSp = x.space && !P.tkd.space;
     return `<div class="libr ${off ? "off" : ""}" data-libdemo="${x.id}"><div class="mb an">${demoThumb(x)}</div><div class="grow"><div class="n">${esc(x.name)}</div><div class="small">${esc(famName(x.fam))} · ${x.eq === "D" ? "haltères" : "poids du corps"}${hasDemo(x) ? " · démo 3D" : ""}${off ? " · écarté" : noDb ? " · active les haltères" : noSp ? " · demande plus d'espace" : x.kind === "ex" && upgradedAway(x) ? ` · remplacé par ${esc(P.upg[x.name].toLowerCase())}` : ""}</div>${x.kind === "ex" ? diffBars(x.diff) : ""}</div><button class="heart ${liked ? "on" : ""}" data-like="${esc(x.name)}" aria-label="${liked ? "Retirer des favoris" : "Ajouter aux favoris"}" aria-pressed="${liked}">${ico("heart", liked ? "fill" : "")}</button></div>`;
@@ -11379,13 +11488,14 @@ function libResults() {
   // « Tous », sans recherche : une ligne repliée par famille (moins de défilement) ; recherche ou filtre : la liste directe
   if (L.group === "all" && !q.length) return `<div class="small" style="margin:4px 0 6px">${items.length} exercices, rangés par famille</div>`
     + [..."EFGHWS"].map(f => { const l = items.filter(x => x.fam === f); return l.length ? fold("lib" + f, `<b>${esc(f === "W" ? "Échauffement" : f === "S" ? "Étirements" : famName(f))}</b><span class="small">${l.length} exercice${l.length > 1 ? "s" : ""}</span>`, l.map(libRow).join("")) : ""; }).join("");
-  return `<div class="small" style="margin:4px 0 6px">${items.length} exercice${items.length > 1 ? "s" : ""}</div>` + items.map(libRow).join("");
+  const ex = (q.length ? `<div class="exh">Exercices · ${items.length}</div>` : `<div class="small" style="margin:4px 0 6px">${items.length} exercice${items.length > 1 ? "s" : ""}</div>`) + items.map(libRow).join("");
+  return "all T".includes(L.group) ? tech.html + ex : ex + tech.html;
 }
 function libraryView() {
   const L = S.lib;
   return `<div class="pad">
     <h1 class="t">Exercices</h1>
-    <div class="search">${ico("search")}<input id="libq" type="search" placeholder="Fente, gainage, équilibre…" value="${esc(L.q)}" autocomplete="off" aria-label="Chercher un exercice">${L.q ? `<button class="x" data-act="libClearQ" aria-label="Effacer">${ico("x")}</button>` : ""}</div>
+    <div class="search">${ico("search")}<input id="libq" type="search" placeholder="540, tornado, planche…" value="${esc(L.q)}" autocomplete="off" aria-label="Chercher un coup, un éducatif ou un exercice"><button class="x" id="libx" data-act="libClearQ" aria-label="Effacer"${L.q ? "" : " hidden"}>${ico("x")}</button></div>
     <div class="chips libchips">${LIB_GROUPS.map(([k, l]) => `<button class="chip ${L.group === k ? "on" : ""}" data-libg="${k}">${k === "fav" ? ico("heart", "fill") : ""}${l || famName(k)}${k === "fav" && P.liked.length ? ` ${P.liked.length}` : ""}</button>`).join("")}</div>
     <div class="seg" style="margin:4px 0 6px">${[["all", "Tout"], ["B", "Sans matériel"], ["D", "Haltères"]].map(([k, l]) => `<button class="${L.eq === k ? "on" : ""}" data-libeq="${k}">${l}</button>`).join("")}</div>
     <div id="libres">${libResults()}</div>
@@ -11447,14 +11557,14 @@ function planningView() {
 
 // réglages du pratiquant, partagés par la présentation et le profil
 const BELT_NOTE = "Grille de l'affiche « Programme technique » de la FFTDA : blanche, jaune, bleue, rouge, puis noire ; les barrettes distinguent les keups de même couleur. Ce n'est pas un grade officiel, et le programme de ton club peut différer.";
-const beltPicker = () => `<div class="belts">${BELTS.map(b => `<button class="belt ${P.tkd.belt === b[0] ? "on" : ""}" data-belt="${b[0]}">${beltSwatch(b)}<b>${b[1]}</b><span class="small">${b[2]}</span></button>`).join("")}
+const beltPicker = (two = false) => `<div class="belts${two ? " two" : ""}">${BELTS.map(b => `<button class="belt ${P.tkd.belt === b[0] ? "on" : ""}" data-belt="${b[0]}">${beltSwatch(b)}<b>${b[1]}</b><span class="small">${b[2]}</span></button>`).join("")}
   <button class="belt ${P.tkd.belt === "x" ? "on" : ""}" data-belt="x" style="justify-content:center"><b style="font-size:13.5px">${BELT_OTHER[1]}</b></button>
   ${P.tkd.belt === "x" ? `<div class="small" style="line-height:1.45">Pas de souci : tout marche pareil. Ton coach porte une ceinture grise.</div>` : ""}</div>`;
 const legPicker = () => `<div class="optrow opt3">${LEGS.map(([k, l]) => `<button class="opt ${P.tkd.leg === k ? "on" : ""}" data-leg="${k}"><span class="grow"><b>${l}</b></span></button>`).join("")}</div>`;
 const floorPicker = () => `<div class="small" style="margin:2px 0 0">Plusieurs choix possibles (par exemple tapis et moquette).</div><div class="optrow">${FLOORS.map(([k, l]) => `<button class="opt ${hasFloor(k) ? "on" : ""}" data-floor="${k}" aria-pressed="${hasFloor(k)}"><span class="grow"><b>${l}</b></span></button>`).join("")}</div>`;
 const spacePicker = () => `<div class="optrow">${[[1, "Oui", "au moins 2 m dégagés"], [0, "Non", "moins de 2 m"]].map(([k, l, d]) => `<button class="opt ${(P.tkd.space ? 1 : 0) === k ? "on" : ""}" data-space="${k}"><span class="grow"><b>${l}</b><span class="small">${d}</span></span></button>`).join("")}</div>`;
 const clubPicker = () => `<div class="daybtns">${DAY_LETTERS.map((L, i) => `<button class="${P.tkd.club.includes(i + 1) ? "on" : ""}" data-club="${i + 1}" aria-label="Club le ${DAYS_FULL[i].toLowerCase()}">${L}</button>`).join("")}</div>`;
-const homePicker = () => `<div class="daybtns">${DAY_LETTERS.map((L, i) => `<button class="${P.days.includes(i + 1) ? "on" : ""}" data-tday="${i + 1}" aria-label="Maison le ${DAYS_FULL[i].toLowerCase()}"${P.tkd.club.includes(i + 1) ? ' style="opacity:.45"' : ""}>${L}</button>`).join("")}</div>`;
+const homePicker = () => `<div class="daybtns">${DAY_LETTERS.map((L, i) => `<button class="${P.days.includes(i + 1) ? "on" : P.tkd.club.includes(i + 1) ? "other" : ""}" data-tday="${i + 1}" aria-label="Maison le ${DAYS_FULL[i].toLowerCase()}">${L}</button>`).join("")}</div>`;
 const spaceNote = () => P.tkd.space ? "" : `<p class="small" style="margin:-6px 0 12px;line-height:1.45">Espace réduit : je ne te propose pas d'exercices où la jambe tendue tourne autour de toi. Les coups tournés complets se travaillent au club.</p>`;
 // profil pour les réglages : 3 choix et la phrase qui explique pourquoi (lot Inclusif)
 const sexPicker = (kind = "opt") => kind === "chips"
@@ -11503,6 +11613,7 @@ function profileView() {
       <div class="small" style="margin:12px 0 6px">Relancer toutes les</div>
       <div class="chips">${[[30,"30 min"],[60,"1 h"],[90,"1 h 30"],[120,"2 h"]].map(([m, l]) => `<button class="chip ${s.repeatEveryMin === m ? "on" : ""}" data-rep="${m}">${l}</button>`).join("")}</div>
       <button class="cta ghost" style="height:46px;font-size:15px" data-act="test">${ico("bell")}Tester une notification</button>`)}
+    ${row("pauto", "Pendant la séance", s.auto ? "enchaînement automatique" : "je lance chaque chrono", `<div class="card row" style="margin:0"><div class="grow"><b>Enchaîner tout seul</b><div class="small">Les étapes chronométrées se lancent et se suivent, avec un compte à rebours. Les répétitions attendent toujours ton bouton.</div></div><button class="switch ${s.auto ? "on" : ""}" data-act="auto" aria-label="Enchaîner tout seul" aria-pressed="${s.auto}"></button></div>`)}
     ${row("psound", "Sons et conseils", [s.sound ? "sons" : "", s.tips ? "conseils" : ""].filter(Boolean).join(" + ") || "désactivés", `<div class="card row" style="margin:0 0 8px"><div class="grow"><b>Sons et vibrations</b><div class="small">Fin de séance, chrono, coffres</div></div><button class="switch ${P.settings.sound ? "on" : ""}" data-act="sound" aria-label="Sons"></button></div>
       <div class="card row" style="margin:0"><div class="grow"><b>Conseils les jours de repos</b><div class="small">Marcher, boire, bien dormir…</div></div><button class="switch ${P.settings.tips ? "on" : ""}" data-act="tips" aria-label="Conseils"></button></div>`)}
     ${row("pmore", "Visite guidée, tout effacer", "", `<button class="cta ghost" style="height:46px;font-size:15px" data-act="replayTour">${ico("play", "fill")}Revoir la visite guidée</button>
@@ -11522,92 +11633,45 @@ function readBody(pre) {
   const age = g("Age", 10, 90);
   P.body = { ...P.body, age: age && Math.round(age) };
 }
-const OB_LAST = 10;
+// présentation en 6 écrans (lot Ergonomie) : l'essentiel pour une séance sûre et adaptée ; le reste se règle dans Profil,
+// le bilan « Ce que tu sais déjà faire » est proposé après la première séance (P.bilanAsk)
+const OB_LAST = 5;
 function onboardingView() {
-  const st = P.obStep, n = coach().name, N = OB_LAST + 1;
-  const dots = `<div class="dots">${Array.from({ length: N }, (_, i) => `<span class="${i <= st ? "on" : ""}"></span>`).join("")}</div>`;
+  const st = P.obStep, N = OB_LAST + 1;
+  const dots = `<div class="dots" role="img" aria-label="Écran ${st + 1} sur ${N}">${Array.from({ length: N }, (_, i) => `<span class="${i <= st ? "on" : ""}"></span>`).join("")}</div>`;
   const back = st > 0 ? `<button class="back" data-act="obBack">${ico("left")}Retour</button>` : "";
-  const next = (label = "Continuer", dis = false) => `<button class="cta" data-act="obNext" ${dis ? "disabled" : ""}>${label}</button>`;
+  const next = (dis = false, id = "") => `<button class="cta" data-act="obNext"${id ? ` id="${id}"` : ""} ${dis ? "disabled" : ""}>Continuer</button>`;
+  const say = t => coachBubble(t, "happy", true, 60, "point");
   let h = "";
-  if (st === 0) h = `<h1 class="t" style="font-size:40px">Bienvenue sur Coachy Taekwondo</h1>${beltRibbon()}<p class="lead">Ta préparation physique de taekwondo à la maison. Choisis le coach qui va te motiver.</p>
-    <div class="pick2 coaches">${Object.entries(MASCOTS).map(([k, m]) => `<button class="pickc ${P.mascot === k ? "on" : ""}" data-mascot="${k}">${mascotSvg(k, 96, "happy", P.mascot === k ? "wave" : "flex", mBelt())}<b>${m.name}</b><span class="small">${m.animal}</span></button>`).join("")}</div>
-    <p class="small" style="text-align:center;margin:-8px 0 16px">${coach().full} : ${coach().sub.toLowerCase()}.</p>${next()}`;
-  else if (st === 1) return `<div class="pad">${dots}${back}${introView()}</div>`;
-  else if (st === 2) h = `${coachBubble(`Maintenant, faisons connaissance. Pour bien régler tes séances, quel profil choisis-tu ?`, "happy", true, 78, "wave")}
-    ${sexPicker()}
-    <p class="small" style="margin:-6px 2px 14px;line-height:1.45">Ton avatar 3D (silhouette, teinte de peau) se règle à part, dans Profil, « Mon avatar ».</p>${next()}`;
-  else if (st === 3) h = `${coachBubble("Quel âge as-tu ? Ça m'aide à doser le travail et à garder tes séances sûres. Ça reste sur ton téléphone.", "happy", true, 78, "point")}
+  if (st === 0) h = `<h1 class="t" style="font-size:38px">Bienvenue sur Coachy Taekwondo</h1>${beltRibbon()}<p class="lead">Ta préparation physique à la maison. Ton prof reste ton prof. Qui va te motiver ?</p>
+    <div class="pick2 coaches">${Object.entries(MASCOTS).map(([k, m]) => `<button class="pickc ${P.mascot === k ? "on" : ""}" data-mascot="${k}" aria-label="${m.full}">${mascotSvg(k, 88, "happy", P.mascot === k ? "wave" : "flex", mBelt())}<b>${m.name}</b><span class="small">${m.animal}</span></button>`).join("")}</div>${next()}`;
+  else if (st === 1) h = `${say("Quel âge as-tu ? Ça dose le travail et garde tes séances sûres. Ça reste sur ton téléphone.")}
     ${bodyForm("ob")}
-    <div style="height:12px"></div><button class="cta" data-act="obNext" id="obBodyNext" ${Body.ok() ? "" : "disabled"}>Continuer</button>`;
-  else if (st === 4) h = `${coachBubble("Ma ceinture : choisis la couleur la plus proche de la tienne.", "happy", true, 78, "point")}
-    <p class="small" style="margin:-6px 0 6px;line-height:1.45">C'est ta vraie ceinture, celle de ton club : Coachy Taekwondo ne délivre pas de grade officiel et ne la change jamais sans toi. ${BELT_NOTE}</p>
-    ${beltPicker()}${next()}`;
-  else if (st === 5) h = `${coachBubble("Quelle est ta jambe forte, celle avec laquelle tu tapes le plus facilement ?", "happy", true, 78, "point")}
-    ${legPicker()}
-    <p class="small" style="margin:-6px 0 14px;line-height:1.45">Les exercices sur une jambe commenceront toujours par ton côté le plus faible, pour l'aider à rattraper l'autre.</p>${next()}`;
-  else if (st === 6) h = `${coachBubble("Où t'entraînes-tu à la maison ?", "happy", true, 78, "point")}
+    <div class="sec" style="font-size:20px;margin:16px 0 4px">Profil pour les réglages</div>${sexPicker()}
+    ${next(!Body.ok(), "obBodyNext")}`;
+  else if (st === 2) h = `${say("Ta ceinture et ta jambe forte ? On commencera par ton côté le plus faible.")}
+    <b>Ma jambe forte</b>${legPicker()}
+    <b>Ma ceinture</b>${beltPicker(true)}${next()}`;
+  else if (st === 3) h = `${say("Où t'entraînes-tu ? Les sauts demandent un sol qui amortit : je m'adapte.")}
     <b>Mon sol</b>${floorPicker()}
-    <b>Je peux tendre la jambe en tournant sur moi</b>${spacePicker()}${spaceNote()}
-    ${next("Continuer", !floors().length)}${!floors().length ? `<p class="note">Choisis ton sol</p>` : ""}`;
-  else if (st === 7) h = `${coachBubble("Quels jours vas-tu au club ? Ces jours-là, pas de séance à la maison et pas de rappel.", "happy", true, 78, "flex")}
-    ${clubPicker()}
-    <p class="small" style="margin:10px 0 14px;line-height:1.45">${P.tkd.club.length ? `${P.tkd.club.length} jour${P.tkd.club.length > 1 ? "s" : ""} de club : ${daysLabel(P.tkd.club)}.` : "Aucun jour choisi : touche les jours où tu as entraînement. Tu pourras les changer dans ton profil."}</p>${next()}`;
-  else if (st === 8) h = `${coachBubble(`Et à la maison ? Je te conseille ${suggestHome().length} séances courtes, avec 2 séances de force à 48 h d'écart.`, "cheer", true, 78, "cheer")}
-    ${homePicker()}
-    <div class="card" style="margin-top:12px"><b>${P.days.length} séance${P.days.length > 1 ? "s" : ""} à la maison${P.tkd.club.length ? ` + ${P.tkd.club.length} jour${P.tkd.club.length > 1 ? "s" : ""} de club` : ""}</b><div class="small" style="margin-top:4px;line-height:1.5">${P.days.length ? whyText() : "Choisis au moins un jour."}</div></div>
-    <div class="safety">${esc(NO_JUMP_MSG)}</div>
-    <div style="height:12px"></div>${next("Continuer", !P.days.length)}`;
-  // lot 2b : où veux-tu aller, puis ce que tu sais déjà faire
-  else if (st === 9) h = `${coachBubble("Où veux-tu aller ? Choisis 1 à 3 coups qui te font envie : je te montre le chemin.", "happy", true, 78, "point")}
-    ${goalPicker()}<div style="height:12px"></div>${next()}`;
-  else h = `${coachBubble("Ce que tu sais déjà faire : coche-le, et je te place tout de suite à la bonne étape.", "happy", true, 78, "flex")}
-    ${bilanList()}
-    <div style="height:12px"></div><button class="cta" data-act="onboardDone" ${P.days.length ? "" : "disabled"}>C'est parti</button>`;
+    <b>Place pour tourner, jambe tendue</b>${spacePicker()}
+    ${next(!floors().length)}${!floors().length ? `<p class="note">Choisis ton sol</p>` : ""}`;
+  else if (st === 4) h = `${say("Quels jours vas-tu au club ? Pas de séance ni de rappel ces jours-là.")}
+    <b>Club</b><div style="height:6px"></div>${clubPicker()}
+    <div style="height:16px"></div><b>À la maison</b><p class="small" style="margin:2px 0 6px">Je te propose ${suggestHome().length} séances courtes, change si tu veux.</p>${homePicker()}
+    <div class="safety" style="margin:16px 0">${esc(NO_JUMP_MSG)}<br>Douleur : tu arrêtes l'exercice.</div>${next(!P.days.length)}`;
+  else h = `${say("Où veux-tu aller ? Choisis 1 à 3 coups : je te montre le chemin.")}
+    ${goalPicker()}
+    <div style="height:12px"></div><button class="cta" data-act="onboardDone" ${P.days.length ? "" : "disabled"}>C'est parti</button>
+    <p class="note">Tout se change ensuite dans Profil.</p>`;
   return `<div class="pad">${dots}${back}${h}</div>`;
-}
-
-// ------------------------------------------------ présentation (après le choix de la mascotte)
-const INTRO = [
-  { pos: 26, mood: "happy", flip: false, pose: "wave",
-    title: () => `Salut, moi c'est ${coach().name} !`,
-    text: "Je t'accompagne pour ta préparation taekwondo à la maison : force, gainage, souplesse et équilibre, pour des coups de pied plus hauts et plus stables. Ton prof reste ton prof.",
-    art: () => "" },
-  { pos: 70, mood: "happy", flip: true, pose: "point",
-    title: () => "Je te rappelle au bon moment",
-    text: "Seulement les jours de séance à la maison, quand tu es libre. Les jours de club, je te laisse tranquille.",
-    art: () => `<div class="art" style="left:0;right:0"><div class="mock" style="align-items:flex-start">${mascot(34, "sad", "flex")}<div><div class="small" style="font-size:11.5px">Coachy Taekwondo · maintenant</div><div style="font-size:14px">${coach().name} te voit… encore sur ton téléphone ?</div></div></div></div>` },
-];
-function introView() {
-  const i = P.obIntro, sl = INTRO[i];
-  const from = S.introFrom ?? sl.pos;
-  const dotsI = `<div style="display:flex;gap:6px;justify-content:center;margin:2px 0 14px">${INTRO.map((_, k) => `<span style="width:8px;height:8px;border-radius:50%;background:${k === i ? "var(--ink)" : "var(--line)"}"></span>`).join("")}</div>`;
-  return `<div class="islide">
-    <div class="stage">${sl.art()}<div class="im ${sl.flip ? "flip" : ""}" id="introM" style="--from:${from}%" data-to="${sl.pos}">${mascot(i === 0 ? 170 : 140, sl.mood, sl.pose)}</div></div>
-    ${dotsI}
-    <h2>${sl.title()}</h2><p>${sl.text}</p>
-    <button class="cta" data-act="obNext">${i < INTRO.length - 1 ? "Suivant" : "Préparer mon programme"}</button>
-    ${i < INTRO.length - 1 ? `<p class="note"><button class="lnk" data-act="skipIntro" style="color:var(--mute)">Passer la présentation</button></p>` : ""}
-  </div>`;
-}
-function animateIntro() {
-  const m = document.getElementById("introM"); if (!m) return;
-  const to = m.dataset.to;
-  requestAnimationFrame(() => requestAnimationFrame(() => { m.style.setProperty("--from", to + "%"); m.classList.add("hop"); }));
-  S.introFrom = null;
 }
 
 // ------------------------------------------------ visite guidée de l'appli
 const TOUR = [
-  { sel: ".streak", mood: "happy", text: "Ta série : les jours où tu as tenu ton programme. Les jours de club et de repos comptent aussi." },
-  { sel: ".pills", mood: "happy", text: "Chaque entraînement rapporte des XP. Un joker par semaine sauve ta série si tu rates un jour." },
-  { sel: ".week", mood: "happy", text: "Cercle plein : séance à la maison. Cercle doré : club. Pointillés : repos. En bas, ta ceinture." },
-  { sel: ".goal", mood: "happy", text: "Ton but et ton étape en cours. Touche pour voir ton parcours." },
-  { sel: ".seg", mood: "happy", text: "Pas le temps ? La séance courte compte aussi." },
-  { sel: ".sessfold .foldh", mood: "happy", text: "Touche ici pour voir chaque exercice de la séance, sa démo ou sa fiche." },
+  { sel: ".sess .cta", mood: "happy", text: "Ici, ce qui est prévu aujourd'hui. Pas le temps ? La séance courte compte aussi." },
   { sel: "[data-tab='1']", mood: "happy", text: "Ton parcours en 7 étapes vers les coups sautés." },
-  { sel: "[data-tab='4']", mood: "happy", text: "Cherche des exercices et mets un cœur à ceux que tu aimes : ils reviendront plus souvent." },
-  { sel: "[data-tab='2']", mood: "happy", text: "Ta semaine type, et tes heures occupées : je ne te dérangerai pas." },
-  { sel: null, mood: "cheer", text: "C'est parti ! Je te fais signe au bon moment." },
+  { sel: "[data-tab='4']", mood: "cheer", text: "Cherche un coup ou un exercice, et mets un cœur à ceux que tu aimes. C'est parti !" },
 ];
 function positionTour() {
   const layer = document.getElementById("tour");
@@ -11657,7 +11721,7 @@ function positionTour() {
 }
 document.getElementById("tour").addEventListener("click", e => {
   const b = e.target.closest("[data-tour]"); if (!b) return;
-  if (b.dataset.tour === "skip" || S.tour >= TOUR.length - 1) { S.tour = null; log("Visite guidée terminée"); save(); }
+  if (b.dataset.tour === "skip" || S.tour >= TOUR.length - 1) { S.tour = null; log("Visite guidée terminée"); save(); document.getElementById("content").scrollTop = 0; }
   else S.tour++;
   positionTour();
 });
@@ -11770,6 +11834,14 @@ function dialogView() {
     return `<div class="overlay center"><div class="dlg" style="text-align:center"><div>${mascot(110, "cheer", "cheer")}</div><h3>Étape ${d.k} validée</h3>
       <p style="font-size:16px;font-weight:700;line-height:1.45">${d.gained ? `+${d.gained} XP. ` : "Tu avais déjà reçu l'XP de cette étape : elle n'est donnée qu'une fois. "}${nx && cur ? `L'étape ${nx.id}, « ${esc(nx.name)} », est ouverte.` : !cur ? "Ce que tu avais déclaré est maintenant vérifié." : ""}</p>
       ${nx && cur ? `<button class="cta" data-act="seeStep" data-k="${nx.id}">Voir l'étape ${nx.id}</button>` : ""}<button class="cta ghost" style="margin-top:10px" data-act="closeDlg">Fermer</button></div></div>`; }
+  if (d.kind === "missed") {
+    const n = d.left, ok = d.ok;
+    return `<div class="overlay center" style="z-index:15"><div class="dlg" style="text-align:center"><h3>${n} étape${n > 1 ? "s" : ""} passée${n > 1 ? "s" : ""}</h3>
+      <p style="font-size:16px;font-weight:700;line-height:1.45">${ok ? `Tu as fait ${d.did} étapes sur ${d.of}. Tu peux faire ce qui manque, ou terminer : la séance compte comme partielle (XP au prorata).`
+        : `Tu as fait ${d.did} étapes sur ${d.of}. Il en faut au moins la moitié (hors échauffement et étirements) pour valider ta journée.`}</p>
+      ${d.can ? `<button class="cta" data-act="catchUp">${ico("play", "fill")}Faire ce qui manque</button>` : ""}
+      ${ok ? `<button class="cta ghost" style="margin-top:12px" data-act="endPartial">Terminer : séance partielle</button>` : `<button class="cta ghost" style="margin-top:12px" data-act="quit">M'arrêter, reprendre plus tard</button>`}</div></div>`;
+  }
   if (d.kind === "info") return `<div class="overlay center"><div class="dlg" style="text-align:center"><div>${mascot(100, "happy", "wave")}</div><p style="font-size:16px;font-weight:700;line-height:1.45">${esc(d.text)}</p><button class="cta" data-act="closeDlg">D'accord</button></div></div>`;
   if (d.kind === "rec") {
     const ok = d.days.length > 0 && d.end > d.start;
@@ -11807,49 +11879,125 @@ function buildSteps(w) {
   w.stretches.forEach((x, i) => add(x, "cool", 0, i, w.stretches.length));
   return steps;
 }
-function startPlayer() {
-  const w = Game.workoutFor(startOfDay(S.now), S.mini);
-  S.player = { w, steps: buildSteps(w), k: 0, phase: "work", left: null, running: false, mini: S.mini };
-  render();
+// ------------------------------------------------ lecteur (lot Ergonomie)
+// S.player = { w, steps, k, phase, left, running, paused, await, did, ask, mini, miss, back, catchup }
+//   phase : "work" (étape à lire, chrono ou répétitions), "ready" (compte à rebours avant un chrono), "rest" (récupération)
+//   did   : étapes faites, par clé { stepKey: "ok" | "hard" | "good" | "easy" } ; une étape passée n'y est pas
+//   ask   : ressenti encore modifiable de l'exercice chronométré qui vient de finir (« Juste bien » si rien n'est touché)
+const stepKey = s => [s.part, s.r, s.i, s.x.name, s.sideLbl || ""].join("|");
+const isTimed = s => s.part !== "tech" && s.part !== "check" && s.x.sec > 0;
+const stepDone = (pl, s) => s.part === "check" || stepKey(s) in pl.did;
+const newPlayer = (w, mini) => ({ w, steps: buildSteps(w), k: 0, phase: "work", left: null, running: false, paused: false, await: false, mini, did: {}, ask: null, miss: 0, back: null });
+function startPlayer() { S.player = newPlayer(Game.workoutFor(startOfDay(S.now), S.mini), S.mini); keepAwake(true); render(); }
+
+// ---- séance gardée : écrite à chaque étape, à la pause et à la sortie ; reprise le jour même seulement.
+// Plus de 30 min d'arrêt : l'échauffement est refait d'abord. Sol, place, jambe forte ou âge changés : la séance repart du début (consignes de sécurité à jour).
+const COLD_MIN = 30;
+const resumeSig = () => JSON.stringify([floors(), P.tkd.space, P.tkd.leg, !!personal().noJump, !!personal().young]);
+const coldGap = r => S.now.getTime() - r.t > COLD_MIN * 60000;
+const resumable = () => { const r = P.resume; return r && r.e === epochDay(S.now) && r.sig === resumeSig() ? r : null; };
+function keepSession() {
+  const pl = S.player; if (!pl) return;
+  const at = pl.back ?? (pl.phase === "rest" ? pl.nx : pl.k);
+  if (at < 1 && !Object.keys(pl.did).length) return;   // rien de fait : une séance déjà gardée n'est pas écrasée
+  // une étape garde une référence à son exercice (partie + nom), pas une copie
+  P.resume = { e: epochDay(S.now), t: S.now.getTime(), sig: resumeSig(), w: pl.w, mini: pl.mini, did: pl.did, miss: pl.miss, catchup: !!pl.catchup, cold: pl.back != null, k: at,
+    steps: pl.steps.map(({ x, crits, ...s }) => ({ ...s, x: x.name, crits: crits && crits.map(c => c.id) })) };
 }
+function resumePlayer() {
+  const r = resumable(); if (!r) return startPlayer();
+  const w = JSON.parse(JSON.stringify(r.w)), lists = { warm: w.warmup, tech: w.tech || [], main: [...w.exercises, ...(w.old || [])], cool: w.stretches };
+  const steps = r.steps.map(s => s.part === "check" ? { ...s, x: { name: s.x, amount: "" }, crits: s.crits.map(id => critOf(id)).filter(Boolean).map(z => z.c) } : { ...s, x: lists[s.part].find(x => x.name === s.x) });
+  if (steps.some(s => !s.x) || !steps[r.k]) { P.resume = null; return startPlayer(); }
+  const pl = S.player = { ...newPlayer(w, r.mini), steps, did: { ...r.did }, miss: r.miss, catchup: r.catchup, k: r.k };
+  if ((r.cold || coldGap(r)) && steps[r.k].part !== "warm" && steps[0].part === "warm") { pl.back = r.k; pl.k = 0; }
+  keepAwake(true); render();
+}
+function quitPlayer() { stopTick(); keepSession(); S.player = null; S.dialog = null; S.sheet = null; keepAwake(false); save(); S.keepScroll = false; render(); }
+
+// ---- écran allumé pendant la séance : pont Android (FLAG_KEEP_SCREEN_ON), et Wake Lock si la page y a droit.
+// Rendu au système à la fin, à la sortie, et après 10 min de pause ou sans aucun geste hors chrono.
+let wakeLock = null, awake = false, awakeTimer = null;
+function keepAwake(on) {
+  clearTimeout(awakeTimer);
+  if (on) awakeTimer = setTimeout(() => { if (tick) keepAwake(true); else keepAwake(false); }, 10 * 60000);
+  if (on && document.hidden) return;
+  if (on !== awake) { awake = on; try { NATIVE && NATIVE.keepScreen && NATIVE.keepScreen(on); } catch (e) {} }
+  if (on && !wakeLock && navigator.wakeLock) navigator.wakeLock.request("screen").then(l => { if (!awake) return l.release(); wakeLock = l; l.addEventListener("release", () => { if (wakeLock === l) wakeLock = null; }); }).catch(() => {});
+  if (!on && wakeLock) { const l = wakeLock; wakeLock = null; l.release().catch(() => {}); }
+}
+
+// ---- affichage
+const PAUSED = `<div class="ppause">En pause</div>`;
+const RESUME = `<button class="cta" data-act="unpause">${ico("play", "fill")}Reprendre</button>`;
+const PAUSE_ICO = `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13M16 5.5v13" stroke-width="3.4"/></svg>`;
+function pHead(pl) {
+  const rest = pl.phase === "rest", at = rest ? pl.nx : pl.k;
+  return `<div class="ph"><div class="prog" role="img" aria-label="Étape ${at + 1} sur ${pl.steps.length}">${pl.steps.map((s, i) => `<i class="${s.part !== "check" && stepDone(pl, s) || s.part === "check" && i < at ? "on" : i === at ? "cur" : ""}"></i>`).join("")}</div>
+    <div class="pctl"><button class="close" data-act="quit" aria-label="Quitter, la séance est gardée">${ico("x")}</button><span class="stepn">${at + 1}/${pl.steps.length}</span>
+      <button data-act="prevStep" aria-label="Étape précédente" ${pl.k === 0 && !rest ? "disabled" : ""}>${ico("left")}</button>
+      ${pl.paused ? `<button data-act="unpause" class="on" aria-label="Reprendre">${ico("play", "fill")}</button>` : `<button data-act="pause">${PAUSE_ICO}<span>Pause</span></button>`}
+      <button data-act="${rest ? "skipRest" : "skipStep"}" aria-label="${rest ? "Passer le repos" : "Passer cet exercice"}"><span>Passer</span>${ico("right")}</button></div></div>`;
+}
+const pSide = s => s.sideLbl ? `<div class="pside">${esc(s.sideLbl)}</div>`
+  : s.x.uni ? `<div class="pside two">${esc(s.x.uni === "jambe" ? "Jambe" : "Côté")} ${sideWord(s.x.uni, sideOrder()[0])} d'abord, puis ${sideWord(s.x.uni, sideOrder()[1])}</div>` : "";
+const pAmt = x => x.sec ? `${x.sec}<small> s</small>` : `${esc(x.amount.split(" ")[0])}${x.amount.includes(" ") ? `<small> ${esc(x.amount.split(" ").slice(1).join(" "))}</small>` : ""}`;
+const fbButtons = (q, cur) => `<div class="fbq">${q}</div><div class="fb3">${[["hard", "Trop dur"], ["good", "Juste bien"], ["easy", "Facile"]].map(([k, l]) => `<button class="${k === cur ? "main" : ""}" data-fb="${k}" aria-pressed="${k === cur}">${k === cur ? ico("check") : ""}${l}</button>`).join("")}</div>`;
+const askFoot = pl => pl.ask ? fbButtons(`${esc(pl.ask.s.x.name)} : c'était comment ?`, pl.did[stepKey(pl.ask.s)]) : "";
 function playerView() {
   const pl = S.player; if (!pl) return "";
   const { w, steps, k } = pl, s = steps[k];
-  const prog = `<div class="prog">${steps.map((_, i) => `<i class="${i < k || (i === k && pl.phase === "rest") ? "on" : ""}"></i>`).join("")}</div>`;
   if (pl.phase === "rest") {
-    const nx = steps[k + 1].x, total = pl.restTotal || 30, left = pl.left ?? total, frac = left / total;
-    return `<div class="player rest"><div class="ph"><button class="close" data-act="quit" aria-label="Quitter">${ico("x")}</button>${prog}</div>
-      <div class="body"><div class="count">Récupération</div>
-        <div class="ring"><svg viewBox="0 0 100 100" width="190" height="190"><circle cx="50" cy="50" r="44" stroke="#2B2E36" stroke-width="8" fill="none"/><circle cx="50" cy="50" r="44" stroke="#E0B13A" stroke-width="8" fill="none" stroke-linecap="round" stroke-dasharray="${(276.5 * frac).toFixed(1)} 276.5"/></svg><div class="v">${left}</div></div>
-        <div class="count">Ensuite</div><h2 style="font-size:30px;margin-top:4px">${esc(nx.name)}</h2><div class="count" style="margin-top:4px">${esc(nx.amount)}</div></div>
-      <div class="foot"><button class="cta" data-act="skipRest">Passer le repos</button></div></div>`;
+    const ns = steps[pl.nx], total = pl.restTotal || 30, left = pl.left ?? total, frac = left / total;
+    return `<div class="player rest">${pHead(pl)}
+      <div class="body"><div class="count">${pl.paused ? "En pause" : "Récupération"}</div>
+        <div class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" stroke="#2B2E36" stroke-width="6" fill="none"/><circle cx="50" cy="50" r="45" stroke="#E0B13A" stroke-width="6" fill="none" stroke-linecap="round" stroke-dasharray="${(282.7 * frac).toFixed(1)} 282.7"/></svg><div class="v">${left}</div></div>
+        <div class="count">Ensuite</div><h2>${esc(ns.x.name)}</h2>${pSide(ns)}<div class="ramt">${esc(ns.x.amount)}</div></div>
+      <div class="foot">${askFoot(pl)}${pl.paused ? RESUME : `<button class="cta" data-act="skipRest">Passer le repos</button>`}</div></div>`;
   }
-  if (s.part === "tech") return techStepView(pl, s, prog);
-  if (s.part === "check") return checkStepView(pl, s, prog);
-  const x = s.x, timed = x.sec > 0, left = pl.left ?? x.sec, main = s.part === "main", last = k === steps.length - 1;
-  const head = s.part === "warm" ? `<span class="phase">Échauffement obligatoire</span><div class="count">Mouvement ${s.i + 1} sur ${s.n}</div>${s.i === 0 ? `<div class="small safety" style="margin-top:6px;line-height:1.4">${SAFETY}</div>` : ""}`
-    : s.part === "cool" ? `<span class="phase cool">Étirement tenu, sans rebond</span><div class="count">Étirement ${s.i + 1} sur ${s.n}</div>`
-    : `<div class="count">Exercice ${s.i + 1} sur ${s.n}${w.rounds > 1 ? ` · tour ${s.r + 1} sur ${w.rounds}` : ""}</div>`;
-  const sideLine = s.sideLbl ? `<div class="sidetag">${esc(s.sideLbl)}${s.first ? " d'abord" : ""}</div>`
-    : x.uni ? `<div class="sidetag">${esc(x.uni === "jambe" ? "Jambe" : "Côté")} ${sideWord(x.uni, sideOrder()[0])} d'abord, puis ${sideWord(x.uni, sideOrder()[1])}</div>` : "";
-  const fig = hasDemo(x) ? `<div class="bigfig">${demoBox(x, 200)}</div>`
-    : `<div class="bigfig txt"><div class="tcard"><div class="lbl">Fiche · démo animée à venir</div><ol>${x.cues.map(c => `<li>${esc(c)}</li>`).join("")}</ol><div class="errf"><b>Erreur fréquente :</b> ${esc(x.err)}</div></div></div>`;
+  if (s.part === "tech") return techStepView(pl, s);
+  if (s.part === "check") return checkStepView(pl, s);
+  const x = s.x, timed = isTimed(s), main = s.part === "main", last = k === steps.length - 1, live = pl.phase === "ready" || pl.running || (pl.paused && pl.left != null);
+  const count = s.part === "warm" ? `Mouvement ${s.i + 1} sur ${s.n}` : s.part === "cool" ? `Étirement ${s.i + 1} sur ${s.n}` : `Exercice ${s.i + 1} sur ${s.n}${w.rounds > 1 ? ` · tour ${s.r + 1} sur ${w.rounds}` : ""}`;
+  const tag = s.part === "warm" ? `<span class="phase">Échauffement obligatoire</span>` : s.part === "cool" ? `<span class="phase cool">Tenu, sans rebond</span>` : "";
+  const head = `<div class="phl">${tag}<span class="count">${count}</span></div>`;
+  const links = `<div class="plinks"><button class="lnk" data-pdemo="1">Conseils et démo</button>${main ? `<button class="lnk" data-act="dislikeP">Je n'aime pas</button>` : ""}</div>`;
+  const cheer = main && cheerLine(pl) ? `<div class="pcheer">${cheerLine(pl)}</div>` : "";
+  // chrono en marche, compte à rebours ou pause : écran de l'effort, lisible de loin (consignes de sécurité lues avant de lancer)
+  if (live) {
+    const ready = pl.phase === "ready", next = ready && pl.left > 5;
+    return `<div class="player effort${ready ? " ready" : ""}">${pHead(pl)}
+      <div class="body">${head}
+        <div class="pstate">${pl.paused ? "En pause" : next ? "Ensuite" : ready ? "Place-toi" : ""}</div>
+        <h2>${esc(x.name)}</h2>${pSide(s)}
+        <div class="amt${ready && !pl.paused ? " cd" : ""}" role="timer">${pl.left}${ready ? "" : "<small> s</small>"}</div>
+        <div class="pcue">${esc(x.cues[0])}</div>${ready ? cheer : ""}${links}</div>
+      <div class="foot">${ready ? askFoot(pl) : ""}${pl.paused ? RESUME : ready ? `<button class="cta ghost" data-act="startNow">${ico("timer")}Lancer tout de suite</button>` : `<button class="cta ghost" data-act="stopEarly">${ico("check")}J'ai fini</button>`}</div></div>`;
+  }
+  const fig = hasDemo(x) ? `<div class="bigfig">${demoBox(x, 150)}</div>` : "";
+  const cues = fig ? `<div class="pcue">${esc(x.cues[0])}</div>` : `<div class="tcard"><ol>${x.cues.map(c => `<li>${esc(c)}</li>`).join("")}</ol><div class="errf"><b>Erreur fréquente :</b> ${esc(x.err)}</div></div>`;
+  const cold = pl.back != null && k === 0 ? `<div class="small safety">Plus de 30 min d'arrêt : on refait l'échauffement, puis tu reprends à l'étape ${pl.back + 1}.</div>` : "";
   const doneLbl = s.first ? "Côté suivant" : last ? "Terminer" : "C'est fait";
-  return `<div class="player"><div class="ph"><button class="close" data-act="quit" aria-label="Quitter">${ico("x")}</button>${prog}</div>
+  return `<div class="player">${pHead(pl)}
     <div class="body">
-      ${head}
-      ${main && cheerLine(pl) ? `<div class="pcheer">${cheerLine(pl)}</div>` : ""}
+      ${head}${cold}${s.part === "warm" && s.i === 0 ? `<div class="small safety">${SAFETY}</div>` : ""}
+      ${pl.paused ? PAUSED : ""}${cheer}
       ${fig}
       <h2>${esc(x.name)}</h2>
-      ${sideLine}
-      ${hasDemo(x) ? `<div class="pcue">${esc(x.cues[0])}</div>` : ""}
-      <div class="amt">${timed ? `${left}<small> s</small>` : esc(x.amount.split(" ")[0])}${!timed && x.amount.includes(" ") ? `<small> ${esc(x.amount.split(" ").slice(1).join(" "))}</small>` : ""}</div>
-      <div class="row" style="gap:18px;margin-top:14px"><button class="lnk" data-pdemo="1">Conseils et démo</button>${main ? `<button class="lnk" data-act="dislikeP" style="color:var(--mute)">Je n'aime pas</button>` : ""}</div>
+      ${pSide(s)}
+      <div class="amt">${pAmt(x)}</div>
+      ${cues}
+      ${links}
     </div>
-    <div class="foot">${timed && !pl.running && !pl.await ? `<button class="cta" data-act="startTimer">${ico("timer")}Lancer le chrono</button>`
-      : timed && pl.running ? `<button class="cta ghost" data-act="stopEarly">${ico("check")}J'ai fini</button>`
+    <div class="foot">${pl.paused ? RESUME
+      : timed && !pl.await ? `<button class="cta" data-act="startTimer">${ico("timer")}${k === 0 && P.settings.auto ? "C'est lu, je commence" : "Lancer le chrono"}</button>`
       : !main || s.first ? `<button class="cta" data-act="doneStep">${ico("check")}${doneLbl}</button>`
-      : `<div class="fbq">${timed ? "Fini !" : "C'est fait ?"} C'était comment ?</div><div class="fb3"><button data-fb="hard">Trop dur</button><button class="main" data-fb="good">${ico("check")}Juste bien</button><button data-fb="easy">Facile</button></div>`}</div></div>`;
+      : fbButtons(`${timed ? "Fini !" : "C'est fait ?"} C'était comment ?`, "good")}</div></div>`;
+}
+// le texte du lecteur est aussi grand que possible ; s'il déborde, la démo rétrécit d'abord, puis les tailles, puis l'écran défile (texte agrandi)
+function fitPlayer() {
+  const p = document.querySelector(".player"), b = p && p.querySelector(".body"); if (!b) return;
+  for (const c of ["t1", "t2", "t3"]) { if (b.scrollHeight - b.clientHeight <= 1) return; p.classList.add(c); }
 }
 function cheerLine(pl) {
   const s = pl.steps[pl.k], w = pl.w, mains = pl.steps.filter(z => z.part === "main"), j = mains.indexOf(s);
@@ -11859,6 +12007,8 @@ function cheerLine(pl) {
   if (j === Math.floor(mains.length / 2)) return "Déjà la moitié. Continue comme ça.";
   return "";
 }
+
+// ---- déroulement
 function stopTick() { clearInterval(tick); tick = null; }
 function runTick(onEnd) {
   stopTick();
@@ -11875,13 +12025,110 @@ function countSet(st) {
   const q = st.part === "main" ? FAMS[st.x.fam].q : st.part === "cool" ? "souplesse" : st.part === "tech" ? "technique" : null; if (!q) return;
   const e = epochDay(S.now), d = P.qsets[e] || (P.qsets[e] = {}); d[q] = (d[q] || 0) + 1;
 }
-function nextStep() {
-  const pl = S.player, cur = pl.steps[pl.k], nx = pl.steps[pl.k + 1];
-  if (!nx) return finishWorkout();
+// arrivée sur une étape ; auto : une étape chronométrée se lance seule, après 5 s (même exercice, autre côté) ou 10 s (nouvel exercice)
+function enterStep(k, auto, ready = null, ask = null) {
+  stopTick();
+  const pl = S.player, prev = pl.steps[pl.k], s = pl.steps[k];
+  Object.assign(pl, { k, phase: "work", left: null, running: false, paused: false, await: false, ask, held: null });
+  keepAwake(true); keepSession(); save();
+  if (auto && P.settings.auto && isTimed(s)) return startReady(ready || (prev && prev.x === s.x ? 5 : 10));
+  pl.ask = null; render();
+}
+function startReady(sec) { const pl = S.player; keepAwake(true); Object.assign(pl, { phase: "ready", left: sec, running: false, paused: false }); render(); runTick(startChrono); }
+function startChrono() {
+  const pl = S.player; Object.assign(pl, { phase: "work", running: true, paused: false, ask: null, left: pl.held ?? pl.steps[pl.k].x.sec, held: null });
+  render(); runTick(endChrono);
+}
+function endChrono() {
+  stopTick(); const pl = S.player, s = pl.steps[pl.k]; pl.running = false; pl.left = null; sfx("step");
+  if (!P.settings.auto) { pl.await = true; return render(); }
+  completeStep(s.part === "main" && !s.first ? "good" : "ok", true);
+}
+// étape faite (v = ressenti) ; refaire une étape ne la compte pas deux fois
+function completeStep(v, asked = false) {
+  stopTick(); const pl = S.player, s = pl.steps[pl.k], key = stepKey(s), n0 = s.x.n;
+  if (s.part !== "check") { if (!(key in pl.did)) countSet(s); pl.did[key] = v; }
+  adaptNext(s, v, n0);
+  advance(true, asked && s.part === "main" && !s.first ? { s, n0 } : null);
+}
+// trop dur ou facile : la quantité change dès le tour suivant
+function adaptNext(s, v, n0) {
+  const pl = S.player, x = s.x; if (s.part !== "main" || !pl.steps.slice(pl.k + 1).some(z => z.x === x)) return;
+  const step = x.sec ? 5 : 1, to = v === "easy" || v === "hard" ? Math.max(x.sec ? 10 : 4, Math.round(n0 * (v === "easy" ? 1.2 : 0.8) / step) * step) : n0;
+  if (to === x.n) return;
+  x.n = to; if (x.sec) x.sec = to; x.amount = fmtAmount(x, to);
+  toast(v === "easy" ? `Facile ? Au prochain tour : ${x.amount}` : v === "hard" ? `On allège : ${x.amount} au prochain tour` : `Au prochain tour : ${x.amount}`);
+}
+function changeFb(v) { const pl = S.player, a = pl.ask; pl.did[stepKey(a.s)] = v; adaptNext(a.s, v, a.n0); keepSession(); save(); render(); }
+function advance(auto, ask = null, rest = true) {
+  const pl = S.player, cur = pl.steps[pl.k]; let n = pl.k + 1;
+  if (pl.back != null && cur.part === "warm" && pl.steps[n].part !== "warm") { n = pl.back; pl.back = null; }
+  if (pl.catchup) { n = pl.steps.findIndex((s, i) => i > pl.k && !stepDone(pl, s)); if (n < 0) n = pl.steps.length; }
+  const nx = pl.steps[n];
+  if (!nx) return endSession();
   // repos seulement entre deux exercices de la séance (pas entre les deux côtés, ni pendant l'échauffement et les étirements)
-  if (!(cur.part === "main" && nx.part === "main" && !cur.first)) { pl.phase = "work"; pl.k++; pl.left = null; pl.running = false; pl.await = false; return render(); }
-  pl.phase = "rest"; pl.restTotal = pl.w.rest || personal().rest; pl.left = pl.restTotal; pl.running = true; pl.await = false; render();
-  runTick(() => { pl.phase = "work"; pl.k++; pl.left = null; pl.running = false; pl.await = false; render(); });
+  if (!(rest && cur.part === "main" && nx.part === "main" && !cur.first)) return enterStep(n, auto, null, ask);
+  Object.assign(pl, { phase: "rest", nx: n, restTotal: pl.w.rest || personal().rest, running: false, paused: false, await: false, ask });
+  pl.left = pl.restTotal; keepAwake(true); keepSession(); save(); render(); runTick(endRest);
+}
+function endRest() { enterStep(S.player.nx, true, 5); }
+function pausePlayer(draw = true) {
+  const pl = S.player; if (!pl || pl.paused || (!draw && !tick)) return;   // draw = false : fiche ouverte ou appli quittée, seulement si un chrono tourne
+  stopTick(); pl.paused = true; keepSession(); save(); if (draw) render();
+}
+function unpausePlayer() {
+  const pl = S.player; if (!pl) return; pl.paused = false; keepAwake(true);
+  if (pl.phase === "rest") { render(); return runTick(endRest); }
+  if (pl.phase === "ready") { render(); return runTick(startChrono); }
+  if (pl.running) { pl.held = pl.left; return startReady(5); }   // 5 s pour se replacer, puis le chrono repart où il s'était arrêté
+  render();
+}
+function prevStep() { const pl = S.player; if (pl.phase === "rest") return enterStep(pl.k, false); if (pl.k > 0) { if (pl.back != null && pl.k === 0) return; enterStep(pl.k - 1, false); } }
+// passer : l'exercice entier (les deux côtés), sans repos ; il ne compte ni comme fait, ni comme série, ni comme ressenti
+function skipStep() {
+  const pl = S.player, s = pl.steps[pl.k]; stopTick();
+  while (pl.steps[pl.k + 1] && pl.steps[pl.k + 1].part === s.part && pl.steps[pl.k + 1].r === s.r && pl.steps[pl.k + 1].x === s.x) pl.k++;
+  advance(true, null, false);
+}
+// fin : « Séance complète » seulement si toutes les étapes sont faites (« À vérifier » est facultatif)
+function endSession() {
+  stopTick(); const pl = S.player, all = pl.steps.filter(s => s.part !== "check"), did = all.filter(s => stepDone(pl, s)).length, of = all.length + pl.miss;
+  if (did >= of) return finishWorkout();
+  const core = all.filter(s => s.part === "main" || s.part === "tech"), c = core.length ? core : all;
+  const miss = pl.steps.findIndex(s => !stepDone(pl, s));
+  Object.assign(pl, { phase: "work", left: null, running: false, paused: false, ask: null }, miss >= 0 ? { k: miss, catchup: true } : {});
+  keepSession(); save();
+  S.dialog = { kind: "missed", can: miss >= 0, left: of - did, did, of, ok: did > 0 && c.filter(s => stepDone(pl, s)).length * 2 >= c.length + pl.miss }; render();
+}
+
+// ---- « Je n'aime pas » pendant la séance : seul cet exercice change, à partir du tour en cours ; le reste, l'étape et ce qui est fait ne bougent pas
+function swapSteps(from, to) {
+  const pl = S.player, cur = pl.steps[pl.k], same = s => s.part === "main" && s.x === from;
+  let at = pl.k; if (same(cur)) while (at > 0 && same(pl.steps[at - 1]) && pl.steps[at - 1].r === cur.r) at--;
+  const out = [], seen = new Set(); let k = pl.k;
+  pl.steps.forEach((s, j) => {
+    if (j === at) k = out.length;
+    if (j < at || !same(s)) { if (j === pl.k && !same(cur)) k = out.length; return void out.push(s); }
+    if (seen.has(s.r)) return; seen.add(s.r);
+    if (to) out.push(...buildSteps({ warmup: [], stretches: [], rounds: 1, exercises: [to] }).map(z => ({ ...z, r: s.r, i: s.i, n: s.n }))); else pl.miss++;
+  });
+  pl.steps = out; if (!to) return Math.min(k, out.length - 1);
+  pl.w.old = [...(pl.w.old || []).filter(x => x !== to), from]; pl.w.exercises = pl.w.exercises.map(x => x === from ? to : x);
+  return k;
+}
+function swapOut(name) {
+  const pl = S.player, x = pl.w.exercises.find(z => z.name === name); if (!x) return null;
+  const used = pl.w.exercises.map(z => z.name), ok = z => z.fam === x.fam && !used.includes(z.name);
+  const cand = EXERCISES.filter(z => ok(z) && exAvailable(z) && !upgradedAway(z)).sort((a, b) => Math.abs(a.diff - x.diff) - Math.abs(b.diff - x.diff))[0];
+  const to = Game.workoutFor(startOfDay(S.now), pl.mini).exercises.find(ok) || (cand && dose(cand, pl.w.scale, (P.prog[cand.name] && P.prog[cand.name].m) || 1)) || null;
+  const before = { steps: pl.steps, k: pl.k, w: { ...pl.w }, miss: pl.miss }, k = swapSteps(x, to);
+  S.swap = { name, x, to, before, pl, k0: k, after: pl.steps }; enterStep(k, false);
+  return to && to.name;
+}
+function undoSwap(name) {
+  const u = S.swap, pl = S.player; S.swap = null; if (!u || u.name !== name || pl !== u.pl) return;
+  if (pl.k === u.k0 && pl.steps === u.after) { Object.assign(pl, { steps: u.before.steps, w: u.before.w, miss: u.before.miss }); return enterStep(u.before.k, false); }
+  if (u.to) enterStep(swapSteps(u.to, u.x), false);
 }
 // Ton ressenti sur chaque exercice règle la quantité de la prochaine fois (surcharge progressive) ;
 // deux « Facile » de suite font passer à la version plus dure (champ next de tkd_data.py, ex. fentes avant -> fente bulgare).
@@ -11929,14 +12176,16 @@ function applyProgress(w, fb) {
   }
   return { records, unlocks, changes, upgrades };
 }
-function finishWorkout() {
+// part = [faites, prévues] quand des étapes ont été passées
+function finishWorkout(part = null) {
   stopTick();
-  const mini = S.player.mini, rest = !S.player.w.type, pw = S.player.w, fb = S.player.fb || {};
-  S.player = null;
-  const pg = rest ? { records: [], unlocks: [], changes: [], upgrades: [] } : applyProgress(pw, fb);
-  const r = Game.complete(startOfDay(S.now), mini, pg.records.length);
+  const pl = S.player, mini = pl.mini, rest = !pl.w.type, fb = {};
+  for (const s of pl.steps) { const v = pl.did[stepKey(s)]; if (s.part === "main" && !s.first && ["hard", "good", "easy"].includes(v)) (fb[s.x.name] ||= []).push(v); }
+  S.player = null; S.dialog = null; P.resume = null; keepAwake(false);
+  const pg = rest ? { records: [], unlocks: [], changes: [], upgrades: [] } : applyProgress(pl.w, fb);
+  const r = Game.complete(startOfDay(S.now), mini, pg.records.length, false, part);
   r.records = pg.records; r.unlocks = pg.unlocks; r.changes = pg.changes; r.upgrades = pg.upgrades;
-  log(`${rest ? "Récupération" : mini ? "Séance courte" : "Séance"} terminée : +${r.gained} XP${r.leveledUp ? `, niveau ${r.level}` : ""}`);
+  log(`${rest ? "Récupération" : mini ? "Séance courte" : "Séance"} ${part ? `partielle (${part[0]} étapes sur ${part[1]})` : "terminée"} : +${r.gained} XP${r.leveledUp ? `, niveau ${r.level}` : ""}`);
   S.finish = r; reschedule(); save(); render();
 }
 function clubDone() {
@@ -12010,7 +12259,7 @@ screen.addEventListener("input", e => {
   if (e.target.id === "obAge") { readBody("ob"); const b = document.getElementById("obBodyNext"); if (b) b.disabled = !Body.ok(); bodySummary("ob"); }
   if (e.target.id === "dLabel" && S.dialog) S.dialog.label = e.target.value;
   if (e.target.id === "avSkin") { P.avatar.skin = Math.min(1, Math.max(0, +e.target.value / 1000)); applyLook(); }
-  if (e.target.id === "libq") { S.lib.q = e.target.value; const r = document.getElementById("libres"); if (r) { r.innerHTML = libResults(); if (use3d()) D3.sync(); } }
+  if (e.target.id === "libq") { S.lib.q = e.target.value; const x = document.getElementById("libx"); if (x) x.hidden = !S.lib.q; const r = document.getElementById("libres"); if (r) { r.innerHTML = libResults(); if (use3d()) D3.sync(); } }
 });
 screen.addEventListener("click", e => {
   if (e.target.closest("a")) return;
@@ -12035,24 +12284,11 @@ screen.addEventListener("click", e => {
   if (ds.group) { S.group = ds.group; return render(); }
   if (ds.gdemo) { const w = Game.workoutFor(startOfDay(S.now), S.mini); S.sheet = (S.group === "warm" ? w.warmup : w.stretches)[+ds.gdemo]; return render(); }
   if (ds.like !== undefined) { const on = toggleLike(ds.like); if (S.sheet) { S.keepScroll = true; return render(); } S.keepScroll = true; render(); if (on) toast("Ajouté aux favoris : il reviendra plus souvent dans tes séances"); return; }
-  if (ds.fb) {
-    const pl = S.player; if (!pl) return;
-    const st = pl.steps[pl.k], x = st.x;
-    stopTick(); sfx("step");
-    (pl.fb ||= {})[x.name] = [...(pl.fb[x.name] || []), ds.fb];
-    const later = pl.steps.slice(pl.k + 1).some(s2 => s2.x === x);
-    if (later && (ds.fb === "easy" || ds.fb === "hard")) {
-      const f = ds.fb === "easy" ? 1.2 : 0.8, step = x.sec ? 5 : 1;
-      const v = Math.max(x.sec ? 10 : 4, Math.round(x.n * f / step) * step);
-      if (v !== x.n) { x.n = v; if (x.sec) x.sec = v; x.amount = fmtAmount(x, v); toast(ds.fb === "easy" ? `Facile ? Au prochain tour : ${x.amount}` : `On allège : ${x.amount} au prochain tour`); }
-    }
-    countSet(st);
-    pl.await = false; save(); return nextStep();
-  }
+  if (ds.fb) { const pl = S.player; if (!pl) return; sfx("step"); if (pl.ask) return changeFb(ds.fb); return completeStep(ds.fb); }
   if (ds.libg) { S.lib.group = ds.libg; S.keepScroll = true; return render(); }
   if (ds.libeq) { S.lib.eq = ds.libeq; S.keepScroll = true; return render(); }
   if (ds.libdemo) { const x = exById(ds.libdemo); S.sheet = { ...x, amount: "", side: "" }; S.keepScroll = true; return render(); }
-  if (ds.pdemo) { const pl = S.player; S.sheet = pl.steps[pl.k].x; return render(); }
+  if (ds.pdemo) { const pl = S.player; pausePlayer(false); S.sheet = pl.steps[pl.k].x; return render(); }
   if (ds.theme) { P.profile.theme = ds.theme; sfx("tap"); return touch(); }
   if (ds.equip) { const it = ds.equip, q = P.profile.equipped; P.profile.equipped = q.includes(it) ? q.filter(x => x !== it) : [...q, it]; sfx("tap"); return touch(); }
   if (ds.undis) { P.disliked = P.disliked.filter(z => z !== ds.undis); log(`« ${esc(ds.undis)} » remis dans tes exercices`); return touch(); }
@@ -12079,14 +12315,24 @@ screen.addEventListener("click", e => {
   if (ds.rep) { P.settings.repeatEveryMin = +ds.rep; reschedule(); return touch(); }
   switch (ds.act) {
     case "start": startPlayer(); break;
-    case "startTimer": { const pl = S.player; pl.running = true; pl.await = false; pl.left = pl.steps[pl.k].x.sec; render(); runTick(() => { pl.running = false; pl.await = true; sfx("step"); render(); }); break; }
-    case "stopEarly": { stopTick(); const pl = S.player; pl.running = false; pl.await = true; render(); break; }
-    case "doneStep": { stopTick(); sfx("step"); const pl = S.player; if (pl) { countSet(pl.steps[pl.k]); save(); } nextStep(); break; }
+    case "resume": resumePlayer(); break;
+    case "startTimer": startReady(5); break;
+    case "startNow": startChrono(); break;
+    case "stopEarly": endChrono(); break;
+    case "doneStep": sfx("step"); completeStep("ok"); break;
+    case "pause": pausePlayer(); break;
+    case "unpause": unpausePlayer(); break;
+    case "prevStep": prevStep(); break;
+    case "skipStep": skipStep(); break;
+    case "catchUp": { const pl = S.player; S.dialog = null; enterStep(pl.k, false); break; }
+    case "endPartial": { const c = S.dialog; finishWorkout([c.did, c.of]); break; }
+    case "auto": P.settings.auto = !P.settings.auto; touch(); break;
+    case "bilanLater": P.bilanAsk = false; touch(); break;
     case "clubDone": clubDone(); break;
     case "openPath": S.tab = 1; S.step = null; S.keepScroll = false; render(); break;
     case "closeStep": S.step = null; render(); break;
     case "kick3d": openKick3d(ds.kick); break;
-    case "edu3d": openKick3d(ds.id, null, ds.k3leg); break;
+    case "edu3d": pausePlayer(false); openKick3d(ds.id, null, ds.k3leg); break;
     case "open3d": { const o = open3dList(); openKick3d(o.first, o.list); break; }
     case "seeStep": S.dialog = null; S.tab = 1; S.step = +ds.k; render(); break;
     case "validateStep": validateStep(ds.k != null ? +ds.k : P.path.step); break;
@@ -12118,13 +12364,13 @@ screen.addEventListener("click", e => {
     case "closeGoals": S.goalsOpen = false; log(`Mon but : ${myGoals().map(g => g.name).join(", ")}`); touch(); break;
     case "decl": if (toggleDecl(ds.c, ds.side)) { placeFromBilan(); sfx("tap"); touch(); } break;
     case "openBilan": S.bilan = true; render(); break;
-    case "closeBilan": S.bilan = false; touch(); break;
+    case "closeBilan": S.bilan = false; P.bilanAsk = false; touch(); break;
     case "goTab": S.tab = +ds.k; S.step = null; S.keepScroll = false; render(); break;
     case "openStepK": S.tab = 1; S.step = +ds.k; S.stab = "crit"; S.stabK = +ds.k; S.keepScroll = false; render(); break;
     case "reopenStep": if (S.step === P.path.step - 1) { P.path.step--; log(`Parcours : étape ${P.path.step} rouverte`); touch(); } break;
     case "closeGroup": S.group = null; render(); break;
-    case "skipRest": { stopTick(); const pl = S.player; pl.phase = "work"; pl.k++; pl.left = null; pl.running = false; render(); break; }
-    case "quit": stopTick(); S.player = null; render(); break;
+    case "skipRest": endRest(); break;
+    case "quit": quitPlayer(); break;
     case "closeFinish": S.finish = null; S.keepScroll = false; render(); break;
     case "toChest": S.chest = { index: S.finish.chest, opened: false }; S.finish = null; render(); break;
     case "toLevel": S.lvl = { level: S.finish.level, levels: S.finish.levels, chest: S.finish.chest }; S.finish = null; sfx("level"); render(); break;
@@ -12155,16 +12401,11 @@ screen.addEventListener("click", e => {
     case "exactAlarm": try { NATIVE && NATIVE.requestExact(); } catch (er) {} break;
     case "test": if (NATIVE) { try { NATIVE.notify(`${coach().name} : test réussi`, "Les rappels fonctionnent. À toi de jouer !"); } catch (er) {} } else showNotif({ ti: `${coach().name} : test réussi`, tx: "Les rappels fonctionnent. À toi de jouer !", mood: "happy" }); break;
     case "obNext":
-      if (P.obStep === 1 && P.obIntro < INTRO.length - 1) { S.introFrom = INTRO[P.obIntro].pos; P.obIntro++; S.keepScroll = false; touch(); break; }
-      if (P.obStep === 0) { P.obIntro = 0; S.introFrom = null; }
-      if (P.obStep === 3 && !Body.ok()) break;
-      if (P.obStep === 6 && !floors().length) break;
-      if (P.obStep === 8 && !P.days.length) break;
+      if (P.obStep === 1 && !Body.ok()) break;
+      if (P.obStep === 3 && !floors().length) break;
+      if (P.obStep === 4 && !P.days.length) break;
       P.obStep = Math.min(OB_LAST, P.obStep + 1); S.keepScroll = false; touch(); break;
-    case "obBack":
-      if (P.obStep === 1 && P.obIntro > 0) { S.introFrom = INTRO[P.obIntro].pos; P.obIntro--; touch(); break; }
-      P.obStep = Math.max(0, P.obStep - 1); if (P.obStep === 1) P.obIntro = INTRO.length - 1; S.keepScroll = false; touch(); break;
-    case "skipIntro": P.obStep = 2; S.keepScroll = false; touch(); break;
+    case "obBack": P.obStep = Math.max(0, P.obStep - 1); S.keepScroll = false; touch(); break;
     case "resetAll": if (APP) { S.dialog = { kind: "confirmReset" }; render(); } else doReset(); break;
     case "confirmReset": S.dialog = null; doReset(); break;
     case "dislike": case "dislikeP": {
@@ -12185,9 +12426,9 @@ screen.addEventListener("click", e => {
       touch(); break; }
     case "libClear": S.lib = { q: "", group: "all", eq: "all" }; render(); break;
     case "libClearQ": S.lib.q = ""; S.keepScroll = true; render(); setTimeout(() => document.getElementById("libq")?.focus(), 0); break;
-    case "undoDislike": { const n = S.lastDisliked; P.disliked = P.disliked.filter(z => z !== n); S.toast = null; log(`« ${esc(n)} » remis dans tes exercices`); refreshPlayer(); touch(); break; }
+    case "undoDislike": { const n = S.lastDisliked; P.disliked = P.disliked.filter(z => z !== n); S.toast = null; log(`« ${esc(n)} » remis dans tes exercices`); undoSwap(n); touch(); break; }
     case "replayTour": S.tab = 0; S.tour = 0; S.keepScroll = false; render(); break;
-    case "onboardDone": if (!P.days.length) break; P.onboarded = true; S.tab = 0; S.keepScroll = false;
+    case "onboardDone": if (!P.days.length || !floors().length || !Body.ok()) break; P.onboarded = true; P.bilanAsk = !P.profile.totalSessions; S.tab = 0; S.keepScroll = false;
       log(`Profil : ${coach().full}, ${sexWord()}, ceinture ${esc(beltWord())}, jambe forte ${({ R: "droite", L: "gauche", "?": "inconnue" })[P.tkd.leg]}, ${P.days.length} séances maison, club : ${P.tkd.club.length ? daysLabel(P.tkd.club) : "aucun jour"}`);
       if (APP) { try { NATIVE.setIcon(P.mascot); } catch (er) {} }
       reschedule(); S.tour = 0; touch(); break;
@@ -12215,25 +12456,20 @@ document.querySelector(".panel")?.addEventListener("click", e => {
 
 let toastTimer;
 function toast(html) { S.toast = html; clearTimeout(toastTimer); toastTimer = setTimeout(() => { S.toast = null; S.keepScroll = true; render(); }, 5000); }
-function refreshPlayer() {
-  const pl = S.player; if (!pl) return;
-  const w = Game.workoutFor(startOfDay(S.now), pl.mini);
-  pl.w = w; pl.steps = []; for (let r = 0; r < w.rounds; r++) w.exercises.forEach((x, i) => pl.steps.push({ x, r, i }));
-  pl.k = Math.min(pl.k, pl.steps.length - 1); pl.left = null; pl.running = false; stopTick();
-}
 function dislike(name) {
-  const before = Game.workoutFor(startOfDay(S.now), S.player ? S.player.mini : S.mini).exercises.map(z => z.name);
+  const pl = S.player, day = startOfDay(S.now), names = () => Game.workoutFor(day, S.mini).exercises.map(z => z.name);
+  const before = pl ? [] : names();
   if (!P.disliked.includes(name)) P.disliked.push(name);
-  const after = Game.workoutFor(startOfDay(S.now), S.player ? S.player.mini : S.mini).exercises.map(z => z.name);
-  const repl = after.find(n => !before.includes(n));
   S.lastDisliked = name; S.sheet = null;
-  refreshPlayer();
+  const repl = pl ? swapOut(name) : names().find(n => !before.includes(n));
   toast(`« ${esc(name)} » ne te sera plus proposé${repl ? `. Remplacé par « ${esc(repl)} »` : ""}.<button data-act="undoDislike">Annuler</button>`);
   log(`Exercice écarté : ${esc(name)}${repl ? ` → ${esc(repl)}` : ""}`);
   save(); S.keepScroll = true; render();
 }
 window.onBack = () => {
-  if (S.tour != null) { S.tour = null; positionTour(); return true; }
+  // ce qui est au-dessus se ferme d'abord : la 3D en plein écran, puis fiches et fenêtres, puis la séance (qui reste à reprendre)
+  if (K3D && K3D.isOpen()) { K3D.close(); return true; }
+  if (S.tour != null) { S.tour = null; positionTour(); document.getElementById("content").scrollTop = 0; return true; }
   if (S.test) { S.test = null; render(); return true; }
   if (S.goalsOpen) { S.goalsOpen = false; render(); return true; }
   if (S.bilan) { S.bilan = false; render(); return true; }
@@ -12248,21 +12484,26 @@ window.onBack = () => {
   if (S.recap != null) { S.recap = null; render(); return true; }
   if (S.finish) { S.finish = null; render(); return true; }
   if (S.map) { S.map = false; render(); return true; }
-  if (S.player) { stopTick(); S.player = null; render(); return true; }
+  if (S.player) { quitPlayer(); return true; }
   if (!P.onboarded && P.obStep > 0) { P.obStep--; save(); render(); return true; }
   if (P.onboarded && S.tab !== 0) { S.tab = 0; render(); return true; }
   return false;
 };
-window.onAppResume = () => { if (!S.player) { appRefresh(); save(); S.keepScroll = true; render(); } };
+// appli quittée ou écran coupé pendant un chrono : pause, et l'étape est gardée
+document.addEventListener("visibilitychange", () => {
+  if (!S.player) return;
+  if (document.hidden) { pausePlayer(false); keepSession(); save(); render(); } else if (!S.player.paused) keepAwake(true);
+});
+window.onAppResume = () => { textScale(); if (!S.player) { appRefresh(); save(); S.keepScroll = true; render(); } };
 function doReset() {
   stopTick(); P = fresh();
-  Object.assign(S, { test: null, goalsOpen: false, bilan: false, step: null, map: false, chest: null, tour: null, introFrom: null, tab: 0, mini: false, view: "front", fold: {}, stab: null, stabK: null, notif: null, dialog: null, sheet: null, group: null, homeTouched: false, player: null, finish: null });
+  Object.assign(S, { test: null, goalsOpen: false, bilan: false, step: null, map: false, chest: null, tour: null, tab: 0, mini: false, view: "front", fold: {}, stab: null, stabK: null, notif: null, dialog: null, sheet: null, group: null, homeTouched: false, player: null, finish: null });
   log("Simulation réinitialisée"); save(); render();
   document.getElementById("content").scrollTop = 0; window.scrollTo(0, 0);
 }
 // accès pour les tests automatiques (dev/tests/lot1test.py)
 window.__tkd = { get P() { return P; }, get S() { return S; }, PATH, GOALS, EDU, eduRes, techFor, techChecks, has3d, open3dList, stepState, canValidate, jumpsOk, critDone, critLevel, placeFromBilan, floors, Game, planFor, forceDays, buildSchedule, applyProgress, personal, buildSteps, isClub, isHome, epochDay, fromEpochDay, dowE, sideText, hasDemo, EXERCISES, WARMUP, STRETCHES, render, save, STORE,
-  TIPS, TOUR, INTRO, CUES, PATH_PROF, ITEMS, message, SEXES, SEX_WHY, skinHex, avLook, avBody, HAIRS, SKIN_STOPS };
+  stepKey, resumable, libResults, TIPS, TOUR, CUES, PATH_PROF, ITEMS, message, SEXES, SEX_WHY, skinHex, avLook, avBody, HAIRS, SKIN_STOPS };
 if (!P.log.length) log("Appli ouverte pour la première fois");
 appRefresh(); save(); render();
 })();
