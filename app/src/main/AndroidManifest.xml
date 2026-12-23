@@ -6,10 +6,13 @@
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Mises à jour proposées dans l'appli : Android demande toujours l'accord la première fois. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
 
     <application
         android:allowBackup="true"
-        android:icon="@mipmap/ic_koala"
+        android:icon="@mipmap/ic_redpanda"
         android:label="@string/app_name"
         android:supportsRtl="true"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
@@ -24,9 +27,9 @@
 
         <!-- Une entrée par coach : l'appli active celle du coach choisi, ce qui change l'icône sur l'écran d'accueil. -->
         <activity-alias
-            android:name=".LauncherKoala"
+            android:name=".LauncherRedpanda"
             android:targetActivity=".MainActivity"
-            android:icon="@mipmap/ic_koala"
+            android:icon="@mipmap/ic_redpanda"
             android:label="@string/app_name"
             android:enabled="true"
             android:exported="true">
@@ -36,9 +39,9 @@
             </intent-filter>
         </activity-alias>
         <activity-alias
-            android:name=".LauncherGorilla"
+            android:name=".LauncherTanuki"
             android:targetActivity=".MainActivity"
-            android:icon="@mipmap/ic_gorilla"
+            android:icon="@mipmap/ic_tanuki"
             android:label="@string/app_name"
             android:enabled="false"
             android:exported="true">
@@ -48,9 +51,9 @@
             </intent-filter>
         </activity-alias>
         <activity-alias
-            android:name=".LauncherKangaroo"
+            android:name=".LauncherLeopardcat"
             android:targetActivity=".MainActivity"
-            android:icon="@mipmap/ic_kangaroo"
+            android:icon="@mipmap/ic_leopardcat"
             android:label="@string/app_name"
             android:enabled="false"
             android:exported="true">
@@ -59,6 +62,23 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity-alias>
+        <activity-alias
+            android:name=".LauncherOtter"
+            android:targetActivity=".MainActivity"
+            android:icon="@mipmap/ic_otter"
+            android:label="@string/app_name"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <!-- Résultat de l'installation d'une mise à jour. -->
+        <receiver
+            android:name=".InstallReceiver"
+            android:exported="false" />
 
         <receiver
             android:name=".ReminderReceiver"

@@ -1,4 +1,4 @@
-package com.sportxp.app
+package com.coachy.taekwondo
 
 import android.Manifest
 import android.annotation.SuppressLint
@@ -35,9 +35,10 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import org.json.JSONArray
+import org.json.JSONObject
 
 /**
- * L'interface de SportXP est la page web validée dans la simulation (assets/index.html),
+ * L'interface de Coachy Taekwondo est la page web validée dans la simulation (assets/index.html),
  * affichée en plein écran. Ce fichier ajoute ce qu'une page web ne sait pas faire seule :
  * notifications à l'heure prévue (même appli fermée), vibrations, bouton retour, panneau de démo.
  */
@@ -55,7 +56,7 @@ class MainActivity : ComponentActivity() {
         WindowCompat.setDecorFitsSystemWindows(window, false)
 
         web = WebView(this)
-        web.setBackgroundColor(Color.parseColor("#EEF1F6"))
+        web.setBackgroundColor(Color.parseColor("#EDEEF1"))
         web.settings.javaScriptEnabled = true
         web.settings.domStorageEnabled = true
         web.settings.mediaPlaybackRequiresUserGesture = false
@@ -67,7 +68,7 @@ class MainActivity : ComponentActivity() {
                 val url = request.url.toString()
                 if (url.startsWith("file:")) return false
                 // liens externes : on les ouvre dans le panneau, sans quitter l'appli
-                DemoDialog.show(this@MainActivity, url, "MuscleWiki")
+                DemoDialog.show(this@MainActivity, url, "Vidéo")
                 return true
             }
 
@@ -122,6 +123,16 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         if (::web.isInitialized) web.evaluateJavascript("window.onAppResume && window.onAppResume()", null)
+        Updater.onResume(this)
+    }
+
+    /** Appelle une fonction de la page avec un texte (JSON), depuis n'importe quel fil. */
+    fun js(fn: String, arg: String) {
+        runOnUiThread {
+            if (::web.isInitialized && !isDestroyed) {
+                web.evaluateJavascript("window.$fn && window.$fn(${JSONObject.quote(arg)})", null)
+            }
+        }
     }
 }
 
@@ -157,6 +168,33 @@ class Bridge(private val a: MainActivity) {
         }
     }
 
+    /** Feuille de partage d'Android (messages, WhatsApp…). */
+    @JavascriptInterface
+    fun share(text: String) {
+        a.runOnUiThread {
+            val send = Intent(Intent.ACTION_SEND).apply {
+                type = "text/plain"
+                putExtra(Intent.EXTRA_SUBJECT, "Coachy Taekwondo")
+                putExtra(Intent.EXTRA_TEXT, text)
+            }
+            tryStart(a, Intent.createChooser(send, "Partager Coachy Taekwondo"))
+        }
+    }
+
+    @JavascriptInterface
+    fun versionCode(): Int = BuildConfig.VERSION_CODE
+
+    @JavascriptInterface
+    fun versionName(): String = BuildConfig.VERSION_NAME
+
+    /** Demande à GitHub s'il existe une version plus récente ; réponse dans window.onUpdateInfo. */
+    @JavascriptInterface
+    fun checkUpdate() = Updater.check(a)
+
+    /** Télécharge, vérifie et installe la dernière version ; avancement dans window.onUpdateState. */
+    @JavascriptInterface
+    fun startUpdate() = Updater.start(a)
+
     @JavascriptInterface
     fun openDemo(url: String, title: String) {
         a.runOnUiThread { DemoDialog.show(a, url, title) }
@@ -165,21 +203,24 @@ class Bridge(private val a: MainActivity) {
     /** Change l'icône de l'appli selon le coach choisi (une entrée « activity-alias » par coach). */
     @JavascriptInterface
     fun setIcon(kind: String) {
-        val aliases = mapOf("koala" to "LauncherKoala", "gorilla" to "LauncherGorilla", "kangaroo" to "LauncherKangaroo")
+        val aliases = mapOf(
+            "redpanda" to "LauncherRedpanda", "tanuki" to "LauncherTanuki",
+            "leopardcat" to "LauncherLeopardcat", "otter" to "LauncherOtter"
+        )
         val target = aliases[kind] ?: return
-        val prefs = a.getSharedPreferences("sportxp_native", Context.MODE_PRIVATE)
-        if (prefs.getString("icon", "koala") == kind) return
+        val prefs = a.getSharedPreferences("coachy_tkd", Context.MODE_PRIVATE)
+        if (prefs.getString("icon", "redpanda") == kind) return
         val pm = a.packageManager
         try {
             // on active d'abord la nouvelle icône, puis on désactive les autres
             pm.setComponentEnabledSetting(
-                ComponentName(a, "${a.packageName}.$target"),
+                ComponentName(a, "com.coachy.taekwondo.$target"),
                 PackageManager.COMPONENT_ENABLED_STATE_ENABLED, PackageManager.DONT_KILL_APP
             )
             for ((k, name) in aliases) {
                 if (k == kind) continue
                 pm.setComponentEnabledSetting(
-                    ComponentName(a, "${a.packageName}.$name"),
+                    ComponentName(a, "com.coachy.taekwondo.$name"),
                     PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP
                 )
             }
@@ -248,7 +289,7 @@ class Bridge(private val a: MainActivity) {
     }
 }
 
-/** Panneau qui affiche la démo MuscleWiki par-dessus l'appli. */
+/** Panneau qui affiche une page externe par-dessus l'appli. */
 object DemoDialog {
     @SuppressLint("SetJavaScriptEnabled")
     fun show(a: MainActivity, url: String, title: String) {
@@ -266,14 +307,14 @@ object DemoDialog {
         val t = TextView(a).apply {
             text = title
             textSize = 18f
-            setTextColor(Color.parseColor("#17233F"))
+            setTextColor(Color.parseColor("#16181D"))
             setTypeface(typeface, android.graphics.Typeface.BOLD)
         }
         val close = Button(a).apply { text = "Fermer" }
         head.addView(t, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         head.addView(close)
         val src = TextView(a).apply {
-            text = "Vidéo : MuscleWiki"
+            text = "Page externe"
             textSize = 12f
             setTextColor(Color.parseColor("#6B768C"))
             setPadding((16 * density).toInt(), 0, 0, (6 * density).toInt())

@@ -31,8 +31,8 @@ Feuille de route : `PROJET.md` (lots 1 à 11, réorganisés le 15/12/2026 autour
 | `dev/3d/body.bin.b64` | Corps 3D compressés (produits par `dev/3d/mhexport.py` depuis les assets MakeHuman). |
 | `dev/build.py` | Construit `dev/out/simulation.html` (artifact) et `app/src/main/assets/index.html` (APK). |
 | `dev/tests/` | `kicktest.py` (toutes les animations ; figures du lot 3D-3 : rotation totale, sommet du centre de masse = g·t²/8 au-dessus de la moyenne décollage/réception, pied d'impact sur la ligne de la cible, corps horizontal du butterfly, boutons « au club seulement », aucune figure en séance maison ; ceinture du profil relue à l'écran dans les 3 vues, visualiseur plein écran ; genou de la jambe qui frappe par phase (tableau KNEE) ; planches côté + face + dessus `k3d_f_*`, interface `k3d_figures_ui.png`), `lot3d2test.py` (critères (a)-(g) du lot 3D-2, captures `l3d2_*`), `scrolltest.py` (défilement des écrans), `inclusiftest.py` (lot Inclusif : 3 profils, accords imposés dans les sources, les données et 147 écrans, avatar ; planche `avatar_teintes.png`), `ergotest.py` (lot Ergonomie : 9 points joués avec de vrais clics), `lot1test.py` (les 11 critères du lot 1, captures `dev/out/shots/l1_*`), `sheet.py` (planche 3D). `sportxp_empreinte.sha256` = empreinte de `sport-xp/dev` avant le lot 1 (critère « sport-xp inchangé »). |
-| `app/` | Appli Android : WebView qui charge `assets/index.html` + pont natif (`MainActivity.kt` : notifications, vibration, icône, partage ; `Reminders.kt` : alarmes). |
-| `.github/workflows/` | GitHub Actions construit l'APK et publie une release `build-N` avec `SportXP.apk`. |
+| `app/` | Appli Android : WebView qui charge `assets/index.html` + pont natif (`MainActivity.kt` : notifications, vibration, icône, partage, écran allumé ; `Reminders.kt` : alarmes ; `Updater.kt` : mises à jour). |
+| `.github/workflows/` | `android.yml` (APK signé + `version.json` en release) et `page.yml` (page d'installation). |
 
 ## Commandes
 ```bash
@@ -44,9 +44,12 @@ Captures dans `dev/out/shots/`. Chrome : `/usr/bin/google-chrome` avec `--use-gl
 
 ## Publication
 - **Simulation** : artifact « Coachy Taekwondo – Simulation », slug `3d5573d8-4eed-43fc-a596-6a0bc0182ff4` (lot 1 publié le 15/12/2026). L'artifact Coachy `71e3e5f7-…` reste intact. Publier `dev/out/simulation.html` sous le nom `index.html`.
-- **GitHub** : dépôt `jonas971/coachy-taekwondo` (créé le 21/12/2026). Claude y pousse directement : `git push origin main` après chaque lot (l'avertissement « push negotiation failed » est normal). La construction de l'APK est rangée dans `dev/android-ci-plus-tard/` jusqu'au lot Android séparé.
-- **QR code de téléchargement** (dans l'appli, généré avec la bibliothèque Python `qrcode`) : `https://github.com/jonas971/coachy-taekwondo/releases/latest/download/CoachyTaekwondo.apk`. L'APK séparé (`applicationId com.coachy.taekwondo`, nouvelle clé) est le lot 9 : `app/` est encore celui de Coachy.
-- Clé de signature fixe : `app/sportxp.keystore.b64` décodée par la CI (installer par-dessus garde les données).
+- **GitHub** : dépôt `jonas971/coachy-taekwondo`. Claude y pousse directement : `git push origin main` (l'avertissement « push negotiation failed » est normal).
+- **Appli Android** (`com.coachy.taekwondo`, « Coachy TKD ») : `.github/workflows/android.yml` construit et publie la version `1.<numéro>` dès que `app/` change sur `main` (donc aussi quand `dev/build.py` réécrit `app/src/main/assets/index.html`). **Pousser `app/` = proposer une mise à jour à tous les utilisateurs** : mettre à jour `app/nouveautes.txt` (4 lignes au plus, montrées dans l'appli) et passer les tests avant.
+- **Mises à jour dans l'appli** : `Updater.kt` lit `version.json` de la dernière release, vérifie l'empreinte SHA-256, installe avec `PackageInstaller`. Page : `checkUpdate`, `onUpdateInfo`, `onUpdateState`, `updateCard` dans `dev/app.html`. Test : `python3 dev/tests/majtest.py`.
+- **Clé de signature** : jamais dans le dépôt (public). Secrets GitHub `COACHY_KEYSTORE_B64` et `COACHY_KEYSTORE_PASSWORD` ; Jonas garde une copie. Clé perdue = plus aucune mise à jour possible par-dessus l'appli installée. Sans ces secrets, la construction vérifie seulement que le code compile.
+- **Page d'installation** : `docs/` → https://jonas971.github.io/coachy-taekwondo/ (`page.yml`, GitHub Pages en source « GitHub Actions »). Le QR code de l'appli (`APP_URL`, `APP_QR`) mène à cette page.
+- **Icônes** : `python3 dev/icones.py` (une par coach, à partir des mascottes).
 
 ## Architecture de l'appli (dev/app.html)
 - État persistant `P` (localStorage **`coachy-tkd-v1`**, constante `STORE`), créé par `fresh()` puis complété par les lignes `??=` de migration : **toute nouvelle donnée doit être ajoutée aux deux endroits**. Profil pratiquant : `P.tkd = { belt, leg, floor, space, club }`, jours maison `P.days`.

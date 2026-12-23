@@ -503,3 +503,9 @@ Interface et logique seulement (`dev/app.html`, `MainActivity.kt`) ; pas de chan
 9. **Première ouverture** en 6 écrans (coach ; âge et profil ; jambe et ceinture ; sol et place ; jours ; but), visite en 3 bulles, bilan proposé après la première séance (`P.bilanAsk`). `INTRO` supprimé. Âge et sol restent obligatoires.
 Test : `dev/tests/ergotest.py` (9 points, vrais clics, environ 8 min). `inclusiftest.py` adapté aux 6 écrans.
 Non fait : défauts 11, 12, 14 et 16 (animations réduites pour la 3D) du rapport, et le rangement de la 3D (§ 5).
+
+### Application Android et mises à jour (demande de Jonas, 23/12/2026)
+Jonas : « en format application », « que les mises à jour soient proposées directement sur l'application », et un seul endroit à toucher après le QR code.
+Fait : appli séparée `com.coachy.taekwondo` (Coachy reste installé à côté), icône par coach, partage natif, carte « Nouvelle version disponible » sur Aujourd'hui et « Mises à jour » dans Profil, page d'installation à un bouton, construction et publication automatiques.
+À faire par Jonas, une seule fois : deux secrets (clé de signature) et GitHub Pages en source « GitHub Actions ».
+Limites d'Android : première installation = autorisation du navigateur + « Installer » ; première mise à jour = autorisation de Coachy + accord. Ensuite Android 12 ou plus récent peut s'en passer, selon le fabricant.

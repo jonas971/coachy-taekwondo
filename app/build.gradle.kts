@@ -1,38 +1,40 @@
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
-    id("org.jetbrains.kotlin.plugin.compose")
 }
 
+// Fournis par GitHub Actions : numéro de version et clé de signature (secrets du dépôt, jamais dans le code).
+val build = (System.getenv("COACHY_BUILD") ?: "1").toInt()
+val keyFile: String? = System.getenv("COACHY_KEYSTORE")
+val keyPass: String? = System.getenv("COACHY_KEYSTORE_PASSWORD")
+
 android {
-    namespace = "com.sportxp.app"
+    namespace = "com.coachy.taekwondo"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.sportxp.app"
+        applicationId = "com.coachy.taekwondo"
         minSdk = 26
         targetSdk = 35
-        versionCode = 4
-        versionName = "3.0"
+        versionCode = build
+        versionName = "1.$build"
     }
 
-    // Clé fixe : chaque nouvelle version s'installe par-dessus l'ancienne sans perdre tes XP.
     signingConfigs {
-        create("fixed") {
-            storeFile = file("sportxp.keystore")
-            storePassword = "sportxp123"
-            keyAlias = "sportxp"
-            keyPassword = "sportxp123"
+        if (keyFile != null && keyPass != null) {
+            create("coachy") {
+                storeFile = file(keyFile)
+                storePassword = keyPass
+                keyAlias = "coachy"
+                keyPassword = keyPass
+            }
         }
     }
 
     buildTypes {
-        debug {
-            signingConfig = signingConfigs.getByName("fixed")
-        }
         release {
             isMinifyEnabled = false
-            signingConfig = signingConfigs.getByName("fixed")
+            signingConfig = signingConfigs.findByName("coachy")
         }
     }
 
@@ -44,16 +46,11 @@ android {
         jvmTarget = "17"
     }
     buildFeatures {
-        compose = true
+        buildConfig = true
     }
 }
 
 dependencies {
-    val composeBom = platform("androidx.compose:compose-bom:2024.12.01")
-    implementation(composeBom)
     implementation("androidx.core:core-ktx:1.15.0")
-    implementation("androidx.activity:activity-compose:1.9.3")
-    implementation("androidx.compose.ui:ui")
-    implementation("androidx.compose.foundation:foundation")
-    implementation("androidx.compose.material3:material3")
+    implementation("androidx.activity:activity-ktx:1.9.3")
 }

@@ -1,4 +1,4 @@
-package com.sportxp.app
+package com.coachy.taekwondo
 
 import android.Manifest
 import android.app.AlarmManager
@@ -21,11 +21,11 @@ import org.json.JSONArray
  * puis confiées ici à Android, qui les envoie à l'heure prévue même si l'appli est fermée.
  */
 object Alarms {
-    private const val PREFS = "sportxp_native"
+    private const val PREFS = "coachy_tkd"
     private const val MAX = 60
 
     private fun pending(c: Context, i: Int, title: String?, text: String?): PendingIntent {
-        val intent = Intent(c, ReminderReceiver::class.java).setAction("com.sportxp.app.REMIND_$i")
+        val intent = Intent(c, ReminderReceiver::class.java).setAction("com.coachy.taekwondo.REMIND_$i")
         if (title != null) {
             intent.putExtra("title", title)
             intent.putExtra("text", text ?: "")
@@ -100,7 +100,7 @@ object Notifier {
         )
         val n = NotificationCompat.Builder(c, CHANNEL)
             .setSmallIcon(R.drawable.ic_notif)
-            .setColor(Color.parseColor("#FF6B1A"))
+            .setColor(Color.parseColor("#C8102E"))
             .setContentTitle(title)
             .setContentText(text)
             .setStyle(NotificationCompat.BigTextStyle().bigText(text))

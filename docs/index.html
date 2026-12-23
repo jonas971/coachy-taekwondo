@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Installer Coachy Taekwondo</title>
+<meta name="description" content="Appli Android gratuite pour préparer les coups de pied sautés du taekwondo.">
+<meta name="theme-color" content="#16181D">
+<link rel="icon" href="icone.png">
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{min-height:100svh;background:#16181D;color:#fff;font:600 17px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column}
+  main{flex:1;width:100%;max-width:430px;margin:0 auto;padding:28px 22px 30px;display:flex;flex-direction:column;justify-content:center;text-align:center}
+  img.m{width:min(46vw,190px);height:auto;margin:0 auto}
+  h1{font-size:31px;line-height:1.1;margin:10px 0 8px;letter-spacing:-.01em}
+  p{margin:0;color:#C9CDD6}
+  .belt{height:14px;background:#1F5FBF;margin:22px -22px;position:relative}
+  .belt::after{content:"";position:absolute;left:50%;top:-6px;width:34px;height:26px;margin-left:-17px;background:#1F5FBF;border-radius:7px;box-shadow:0 0 0 3px #16181D}
+  a.go{display:flex;align-items:center;justify-content:center;min-height:68px;border-radius:18px;background:#C8102E;color:#fff;text-decoration:none;font-size:23px;font-weight:800;box-shadow:0 5px 0 #8E0B20}
+  a.go:active{transform:translateY(3px);box-shadow:0 2px 0 #8E0B20}
+  a.go:focus-visible,summary:focus-visible{outline:3px solid #E0B13A;outline-offset:3px}
+  .sub{font-size:14px;margin-top:14px}
+  ol{text-align:left;margin:0;padding:0 0 0 24px;color:#fff}
+  li{margin:9px 0}
+  li::marker{color:#E0B13A;font-weight:800}
+  .steps{margin-top:20px;background:#24272F;border-radius:16px;padding:14px 18px;text-align:left}
+  .steps b{color:#fff}
+  .steps small{display:block;color:#C9CDD6;font-size:14px;font-weight:500;margin-top:8px}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <img class="m" src="miso.svg" alt="Miso le panda roux, en dobok">
+  <h1>Coachy Taekwondo</h1>
+  <p>Prépare tes coups de pied sautés à la maison. Gratuit, sans pub, sans compte.</p>
+  <div class="belt" aria-hidden="true"></div>
+  <a class="go" id="go" href="https://github.com/jonas971/coachy-taekwondo/releases/latest/download/CoachyTaekwondo.apk">Installer</a>
+  <p class="sub" id="sub">Pour Android 8 ou plus récent</p>
+  <div class="steps" id="steps" hidden>
+    <b>Le téléchargement a commencé</b>
+    <ol>
+      <li>Touche « Ouvrir » quand il est fini.</li>
+      <li>La première fois, Android demande d'autoriser ton navigateur à installer des applis : accepte, puis reviens en arrière.</li>
+      <li>Touche « Installer ».</li>
+    </ol>
+    <small>Android affiche ce message parce que l'appli ne vient pas du Play Store. Ensuite, les nouvelles versions te sont proposées dans l'appli.</small>
+  </div>
+</main>
+<script>
+  var ua = navigator.userAgent, go = document.getElementById("go"), sub = document.getElementById("sub");
+  if (/iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) {
+    go.hidden = true; sub.textContent = "Coachy Taekwondo existe seulement sur Android pour l'instant.";
+  } else if (!/Android/.test(ua)) sub.textContent = "Ouvre cette page sur ton téléphone Android pour installer l'appli.";
+  go.addEventListener("click", function () { document.getElementById("steps").hidden = false; go.textContent = "Télécharger à nouveau"; });
+</script>
+</body>
+</html>
