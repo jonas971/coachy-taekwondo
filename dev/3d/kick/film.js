@@ -70,7 +70,7 @@ const CSS = `
 .k3f .go:disabled{opacity:.5}
 .k3f .btns{display:grid;gap:8px;margin-top:auto}.k3f .btns.two{grid-template-columns:1fr 1fr}
 .k3f .priv{font-size:13px;color:#4C5361}
-.k3f-two{display:grid;grid-template-columns:1fr 1fr;gap:6px;height:min(46vh,340px);flex-shrink:0}
+.k3f-two{display:grid;grid-template-columns:1fr 1fr;gap:6px;height:min(38vh,320px);flex-shrink:0}
 .k3f-two.wide{grid-template-columns:1fr;grid-template-rows:1fr 1fr;height:min(56vh,430px)}
 .k3f-p{position:relative;border-radius:14px;overflow:hidden;background:#C9D0DA;min-width:0;min-height:0}.k3f-p.you{background:${INK}}
 .k3f-p canvas,.k3f-p video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
@@ -193,7 +193,7 @@ export class FilmUI {
       <div class="btns two"><button class="go alt" data-f="close">Fermer</button><button class="go" data-f="again">Refaire</button></div>`;
     this.b.scrollTop = 0; const y = this.b.querySelector('[data-y]'); [y.width, y.height] = this.size; this.y = y; this.model(this.b.querySelector('[data-m]'));
     this.rg = this.b.querySelector('input[type=range]'); this.rg.oninput = () => { this.stopPlay(); this.frame(+this.rg.value); };
-    if (this.o.save) this.o.save({ arm: Math.round(r.m.arm), imp: Math.round(r.m.imp) });
+    const now = { arm: Math.round(r.m.arm), imp: Math.round(r.m.imp) }; if (this.o.save) this.o.save(now); this.o.last = now;
     this.show(r.t[tips[0] ? ({ lean: 'imp' })[tips[0].k] || tips[0].k : 'arm']);
   }
   map(t) { // temps de la vidéo -> temps du modèle, calé sur le départ, l'armé, l'impact, le ré-armé et le retour

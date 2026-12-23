@@ -541,3 +541,12 @@ Inchangés pour le Yop : genou 118 à l'armé, 114 au ré-armé, 10 à l'impact,
 **Tests** : `kicktest.py`, tableau `CHAMBER` (seuils estimés) et contrôle de mise en page.
 **À trancher** : genou d'appui du Yop à l'impact, 12° dans la 3D alors que [SO16] mesure environ 31° (erreur de lecture dans la fiche). **Limites** : aucune étude ne mesure l'orientation du tibia ; vu de dessus, le talon part 28 cm sur le côté et rejoint la cible en ligne droite mais en biais. À faire valider par le prof.
 `app/src/main/assets/index.html` n'est pas commité : relancer `python3 dev/build.py` à la fusion.
+
+### Lot Vidéo et prochain grade (23/12/2026, branche `video`)
+Demande de Jonas : « fais la 2 » (se filmer et comparer) ; carnet « sans surcharger » ; grade d'après la FFTDA et le PDF de son club.
+- **Me filmer et comparer** : 9 coups mesurés (genou à l'armé, à l'impact, au ré-armé ; buste), 2 conseils au plus ; coups sautés, balancés et figures : à l'œil, deux curseurs.
+- **Mesuré sur des vidéos de notre modèle 3D** (angles connus) : de profil et à 20° de biais, aucun conseil à tort sur les 9 coups ; armé à 19° près au pire, impact à 30° près (Tuit). De face : jusqu'à 150° d'erreur, donc interdit par le guide.
+- **Pas encore vérifié** : vraie personne, flou, dobok ample, vitesse d'analyse et appareil photo sur un vrai téléphone. Les seuils devront être revus avec de vraies vidéos.
+- **Carnet** : réduit à une ligne (dernière mesure et mesure du jour) dans l'écran vidéo. À étendre si Jonas le demande.
+- **Prochain grade** : une ligne dans Parcours, une fiche. Reste : programme des coups de pied du club, poumsés en 3D (positions et bras à créer).
+- Reste de la discussion : sauvegarde par fichier (1), réflexes selon les coups connus (4). Code du prof (6) : refusé.

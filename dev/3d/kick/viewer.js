@@ -420,7 +420,7 @@ body.app .k3d-film{margin-bottom:calc(14px + var(--sab,0px))}
 .k3d-seg button{border:0;background:none;padding:8px 8px;font-weight:800;font-size:13px;font-variant-numeric:tabular-nums}
 .k3d-seg button.on{background:${C.chung};color:#fff}
 .k3d-opts{display:flex;gap:4px;margin:8px 12px 10px;flex-shrink:0}
-.k3d-film{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 12px 14px;min-height:46px;border:0;border-radius:12px;background:${C.ink};font-weight:800;font-size:15px;flex-shrink:0}.k3d .k3d-film{color:#fff}.k3d-film svg{width:22px;height:22px}.k3d-film[hidden]{display:none}
+.k3d-film{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 12px 14px;min-height:46px;border:0;border-radius:12px;background:${C.ink};font-weight:800;font-size:15px;flex-shrink:0}.k3d .k3d-film{color:#fff;font-weight:800;font-size:15px}.k3d-film svg{width:22px;height:22px}.k3d-film[hidden]{display:none}
 .k3d-opts button{border:2px solid #D9DCE3;background:#fff;border-radius:10px;padding:6px 2px;font-weight:800;font-size:12.5px;flex:1 0 auto;white-space:nowrap}
 .k3d-opts button.on{border-color:${C.ink};background:${C.ink};color:#fff}
 .k3d-leg{position:absolute;right:8px;top:8px;z-index:2;margin:0;flex-direction:column;border:0;border-radius:9px;background:rgba(255,255,255,.88);box-shadow:0 1px 3px rgba(22,24,29,.18)}

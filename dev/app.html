@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Coachy Taekwondo – Simulation</title>
+<meta name="claude:search" content="Simulation de Coachy Taekwondo, une appli Android gratuite de préparation physique et d\'apprentissage des coups de pied. On y suit des séances à la maison, un parcours en étapes, des démonstrations 3D des coups, une comparaison avec sa propre vidéo et le programme du prochain passage de grade.">
 <style>
 /*FONTS*/
   :root{
@@ -511,6 +512,12 @@
   .waytag{background:#E6EEF9;color:#0B4DA2}
   .goaltag{background:var(--ink);color:#fff}.goaltag .ico{width:12px;height:12px}
   .goalat{display:flex;align-items:center;gap:6px;margin-top:6px;font-weight:800;font-size:14px;color:var(--ink)}.goalat .ico{width:16px;height:16px}
+  .gradel{border:1px solid var(--line);margin:10px 0 0}
+  .grh{display:flex;justify-content:space-between;background:var(--mat-l);color:var(--mat-d);padding:7px 14px;font-size:14px}
+  .grit{display:flex;gap:11px;align-items:flex-start;width:100%;border:0;background:none;color:inherit;font:inherit;text-align:left;padding:10px 14px;border-bottom:1px solid var(--line)}
+  .grit>i{width:26px;height:26px;border-radius:8px;border:2px solid #8F96A1;display:grid;place-items:center;flex-shrink:0}.grit.on>i{background:var(--chung);border-color:var(--chung);color:#fff}.grit>i svg{width:17px;height:17px}
+  .grit b{display:block;font-size:15.5px;line-height:1.25}.grit small{display:block;font-size:13.5px;line-height:1.4;margin-top:2px;color:var(--mute)}.grit em{font-style:normal;font-weight:800;font-size:15px}
+  .grf{margin-top:12px;font-size:14px;line-height:1.45}.grf p{margin:3px 0 8px}
   .wayto{margin-top:12px}.wayto .lnk{font-weight:800}
   .gchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
   .gchip{display:inline-flex;align-items:center;gap:5px;background:var(--ink);color:#fff;border-radius:10px;padding:5px 9px;font-weight:800;font-size:14px}
@@ -1964,7 +1971,7 @@ function fresh() {
     // lot Ergonomie : séance interrompue (voir keepSession), séances partielles { jour: [étapes faites, étapes prévues] }, bilan proposé après la 1re séance
     resume: null, partial: {}, bilanAsk: false, updLater: null,
     // lot style : club un jour non prévu (jours), et de quoi annuler la dernière validation du club (voir clubDone)
-    clubOnce: [], clubUndo: null, film: {},
+    clubOnce: [], clubUndo: null, film: {}, grade: { to: null, ok: {} },
     // lot 2b : coups visés (« Où veux-tu aller ? », 1 à 3 ids de GOALS)
     goals: [...DEFAULT_GOALS],
     body: { age: null }, prog: {}, mlvl: {}, qsets: {}, upg: {}, records: [], xpDays: {}, recapSeen: -1, recapNotif: -1,
@@ -1996,7 +2003,7 @@ P.tkd.leg ??= "?"; P.tkd.floor ??= []; P.tkd.space ??= false; P.tkd.club ??= [];
 if (!Array.isArray(P.tkd.floor)) P.tkd.floor = P.tkd.floor ? [P.tkd.floor] : [];   // lot 2b : un ancien sol simple devient une liste
 { const pr = P.profile; pr.steps ??= 0; pr.chestsOpened ??= 0; pr.items ??= []; pr.equipped ??= []; pr.weekBonus ??= -1; pr.trainDays ??= []; pr.clubDays ??= []; pr.themes ??= ["night"]; pr.theme ??= "night"; pr.prestige ??= 0; P.settings.sound ??= true; P.settings.tips ??= true; P.settings.dumbbells ??= false; P.settings.auto ??= true; P.tipShown ??= -1; }
 // lot Ergonomie : séance à reprendre ; présentation en 6 écrans (une présentation commencée avec les anciens écrans repart du début, pour ne sauter ni l'âge ni le sol)
-P.resume ??= null; P.partial ??= {}; P.bilanAsk ??= false; P.updLater ??= null; P.clubOnce ??= []; P.clubUndo ??= null; P.film ??= {};
+P.resume ??= null; P.partial ??= {}; P.bilanAsk ??= false; P.updLater ??= null; P.clubOnce ??= []; P.clubUndo ??= null; P.film ??= {}; P.grade ??= { to: null, ok: {} };
 if (P.obV !== 2) { if (!P.onboarded) P.obStep = 0; P.obV = 2; }
 const S = {
   upd: { st: "idle" },
@@ -2388,16 +2395,16 @@ function render() {
   screen.className = "screen" + (!onb && S.tab === 0 ? " dark-top" : "") + (th.light ? " lighthero" : "");
   screen.style.setProperty("--hero", th.bg); screen.style.setProperty("--hero-top", th.top || "var(--ink)");
   const sc = document.getElementById("content")?.scrollTop || 0, ssc = document.getElementById("stepsc")?.scrollTop || 0;
-  for (const id of ["testsc", "goalsc", "bilansc"]) S["sc_" + id] = document.getElementById(id)?.scrollTop ?? null;
+  for (const id of ["testsc", "goalsc", "bilansc", "gradesc"]) S["sc_" + id] = document.getElementById(id)?.scrollTop ?? null;
   screen.innerHTML = `
     <div class="status"><span>${hm(now)}</span><span>5G · 82 %</span></div>
     <div class="notif ${S.notif ? "show" : ""}" id="notif"><div class="row" style="align-items:flex-start"><div class="nm">${mascot(42, S.notif?.mood || "happy", S.notif?.pose || "flex")}</div><div class="grow"><div class="app">Coachy Taekwondo · maintenant</div><div class="ti">${S.notif ? esc(S.notif.ti) : ""}</div><div class="tx">${S.notif ? esc(S.notif.tx) : ""}</div></div></div></div>
     <div class="content" id="content">${gloss(body)}</div>
     ${onb ? "" : `<nav class="nav">${[[0,"home","Aujourd'hui"],[1,"stairs","Parcours"],[4,"search","Exercices"],[2,"calendar","Planning"],[3,"user","Profil"]].map(([k, i, l]) => `<button class="${S.tab === k ? "on" : ""}" data-tab="${k}">${ico(i)}${l}</button>`).join("")}</nav>`}
-    ${[stepView, goalsView, bilanView, sheetView, groupView, levelsView, recapView, shareView, dialogView, playerView, testView, finishView, mapView, levelUpView, chestView].map(f => gloss(f())).join("")}${S.toast ? `<div class="toast" role="status">${S.toast}</div>` : ""}`;
+    ${[stepView, goalsView, bilanView, gradeView, sheetView, groupView, levelsView, recapView, shareView, dialogView, playerView, testView, finishView, mapView, levelUpView, chestView].map(f => gloss(f())).join("")}${S.toast ? `<div class="toast" role="status">${S.toast}</div>` : ""}`;
   if (S.keepScroll) { document.getElementById("content").scrollTop = sc; S.keepScroll = false; }
-  S.shown = [S.test && "test:" + S.test.id, S.goalsOpen && "goals", S.bilan && "bilan"].filter(Boolean);
-  for (const id of ["testsc", "goalsc", "bilansc"]) { const el = document.getElementById(id); if (el && S["sc_" + id] != null && el.style.animation === "none") el.scrollTop = S["sc_" + id]; }
+  S.shown = [S.test && "test:" + S.test.id, S.goalsOpen && "goals", S.bilan && "bilan", S.grade && "grade"].filter(Boolean);
+  for (const id of ["testsc", "goalsc", "bilansc", "gradesc"]) { const el = document.getElementById(id); if (el && S["sc_" + id] != null && el.style.animation === "none") el.scrollTop = S["sc_" + id]; }
   if (S.step != null) { const el = document.getElementById("stepsc"); if (S.stepAnim === S.step) el.scrollTop = ssc; S.stepAnim = S.step;
     if (S.stabTop) { const tb = el.querySelector(".stabs"); if (tb && el.scrollTop > tb.offsetTop - 10) el.scrollTop = tb.offsetTop - 10; } } else S.stepAnim = null;
   S.stabTop = false;
@@ -2948,6 +2955,41 @@ function goalCard() {
   return `<button class="goal slim" data-act="openPath">${stepBadge(k, "cur")}<span class="grow"><small>Mon but${gs.length > 1 ? `, et ${gs.length - 1} autre${gs.length > 2 ? "s" : ""}` : ""}</small><b>${esc(g0.name)}</b>
     <small>Étape ${k} en cours · ${status}</small></span>${st.validate ? `<span class="gdots">${st.crit.map(c => `<i class="${critDone(c) ? "on" : critTop(c) ? "half" : ""}"></i>`).join("")}</span>` : ""}${ico("right")}</button>`;
 }
+// ---- « Mon prochain grade » : programme de passage du club de Jonas (ados et adultes, fiche fournie le 23/12/2026), complété par
+// l'affiche fédérale quand elle détaille ce passage (dev/recherche/passage-de-grade.md). Repères de révision, jamais une condition de l'appli.
+// [clé, ceinture passée, keup, poumsé principal, nombre de ho shin soul]
+const GRADES = [["jaune", "Jaune", "9e keup", 1, 2], ["verte", "Verte", "7e keup", 3, 3], ["bleue", "Bleue", "5e keup", 5, 4], ["rouge", "Rouge", "3e keup", 6, 5], ["rouge1", "Rouge, 1 barrette", "2e keup", 7, 5], ["rouge2", "Rouge, 2 barrettes", "1er keup", 8, 5]];
+const TAEGEUK = ["", "il", "i", "sam", "sa", "o", "yuk", "chil", "pal"];
+// compléments FFTDA, seulement là où l'affiche a pu être lue sans doute : consigne des han bon, coups cités
+const GRADE_FFTDA = {
+  rouge: { han: "2 avec un coup retourné, 2 avec un coup sauté", kicks: ["Momdolyo tchagui"], other: "360 tolyo et 360 nelyo tchagui" },
+  rouge1: { han: "2 avec un coup retourné, 2 avec un coup sauté", kicks: [], other: "coups enchaînés sans reposer le pied" },
+  rouge2: { han: "1 avec les bras, 1 avec les jambes, 2 avec un coup sauté", kicks: [], other: "tuyo yop, tolyo, tuit et momdolyo tchagui" },
+};
+const gradeAuto = () => { const b = P.tkd.belt; return b === "10k" ? "jaune" : ["9k", "8k", "7k"].includes(b) ? "verte" : b === "3k" ? "rouge1" : b === "2k" ? "rouge2" : ["1k", "dan"].includes(b) ? null : "rouge"; };
+const gradeKey = () => P.grade.to || gradeAuto();
+const gradeOf = k => GRADES.find(g => g[0] === k);
+const gradeRow = () => { const g = gradeOf(gradeKey()), n = g ? (P.grade.ok[g[0]] || []).filter(x => x !== "ech").length : 0;
+  return `<button class="card row lvcard" data-act="openGrade"><span class="rwi jk" style="width:40px;height:40px">${ico("shield")}</span><span class="grow"><b>Mon prochain grade</b><span class="small">${g ? `${g[1]}, ${g[2]}${n ? ` · ${n} sur 5 au point` : ""}` : "Choisis un grade à réviser"}</span></span>${ico("right")}</button>`; };
+function gradeView() {
+  if (!S.grade) return "";
+  const k = gradeKey() || "rouge2", [, name, keup, p, ho] = gradeOf(k), f = GRADE_FFTDA[k], ok = P.grade.ok[k] || [];
+  const items = [
+    ["pou", "Poumsé", 20, `Le ${p} (Taegeuk ${TAEGEUK[p]} jang)${p > 1 ? `, plus un tiré au sort ${p === 3 ? "entre le 1 et le 2" : `du 1 au ${p - 1}`}` : ""}.`],
+    ["kib", "Kibon", 20, `Lignes de techniques ${p > 1 ? `des poumsés 1 à ${p}` : "du poumsé 1"}, bras et jambes, et coups de pied du programme.`],
+    ["the", "Théorie", 10, "Règles d'arbitrage en compétition et vocabulaire coréen des techniques."],
+    ["han", "Han bon kiorugi et ho shin soul", 25, `2 attaques-défenses avec les bras, 2 avec les jambes, ${ho} dégagements.`],
+    ["kio", "Combat avec plastron", 25, "2 rounds d'une minute."],
+    ["ech", "Le jour J", 0, "Échauffement seul, 30 minutes avant ton heure de passage. Retard non accepté."],
+  ];
+  return `<div class="overlay" data-bg="grade"><div class="sheet" id="gradesc"${noAnim("grade")}><div class="grab"></div><h3>Ceinture ${name.toLowerCase()} (${keup})</h3>
+    <p class="small" style="line-height:1.45;margin:-4px 0 8px">Il faut la moyenne en technique <b>et</b> en combat. Coche ce que tu maîtrises.</p>
+    <div class="chips libchips">${GRADES.map(g => `<button class="chip ${g[0] === k ? "on" : ""}" data-act="gradeTo" data-k="${g[0]}" aria-pressed="${g[0] === k}">${g[1].replace(", 1 barrette", " 1").replace(", 2 barrettes", " 2")}</button>`).join("")}</div>
+    <div class="glist gradel">${items.map(([id, t, pts, d], i) => `${i === 0 ? `<div class="grh"><b>Technique</b><span>50 points</span></div>` : i === 3 ? `<div class="grh"><b>Combat</b><span>50 points</span></div>` : ""}<button class="grit ${ok.includes(id) ? "on" : ""}" data-act="gradeOk" data-k="${id}" aria-pressed="${ok.includes(id)}"><i>${ok.includes(id) ? ico("check") : ""}</i><span class="grow"><b>${t}</b><small>${d}</small></span>${pts ? `<em>${pts}</em>` : ""}</button>`).join("")}</div>
+    ${f ? `<div class="grf"><b>Repères de la FFTDA pour ce passage</b><p>Han bon : ${f.han}. Coups cités : ${f.kicks.concat(f.other).join(", ").replace(/^./, c => c.toUpperCase())}.</p>${kick3dButtons(f.kicks)}</div>` : ""}
+    <p class="small" style="line-height:1.45;margin:10px 0 0">D'après le programme ados et adultes d'un club${f ? " et l'affiche de la FFTDA" : ""}. Il peut changer : ton prof a le dernier mot.</p>
+    <button class="cta" style="margin-top:12px" data-act="closeGrade">Fermer</button></div></div>`;
+}
 function pathView() {
   const gs = myGoals();
   return `<div class="pad">
@@ -2961,6 +3003,7 @@ function pathView() {
       return `<button class="stp ${s}${onWay(k) ? " way" : ""}" data-step="${k}" style="--bc:${PATH_BELT[k] || "transparent"};--p:${p.toFixed(2)}"${cur ? ' aria-current="step"' : ""}>${stepBadge(k, s)}<span class="grow"><span class="stn">Étape ${k} · ${esc(st.name)}</span><span class="sttags">${tags}</span><span class="stk" style="display:block">${esc(st.kicks.join(", "))}</span>${cur && st.validate ? `<span class="stprog"><span class="gdots">${st.crit.map(c => `<i class="${critDone(c) ? "on" : critTop(c) ? "half" : ""}"></i>`).join("")}</span>${pr.n} critère${pr.n > 1 ? "s" : ""} sur ${pr.of} ${st.validate === "self" ? "vérifié" : "validé"}${pr.n > 1 ? "s" : ""}</span>` : ""}</span>${ico("right")}</button>`; }).join("")}</div>
     ${glist(`<div class="card wayto"><div class="row"><b class="grow">Où veux-tu aller ?</b><button class="lnk" data-act="openGoals">Changer</button></div>
       <div class="gchips">${gs.map(g => `<span class="gchip">${ico("target")}${esc(g.name)}<small>étape ${g.step}</small></span>`).join("")}</div></div>
+    ${gradeRow()}
     <button class="card row lvcard" data-act="openBilan"><span class="rwi jk" style="width:40px;height:40px">${ico("check")}</span><span class="grow"><b>Ce que je sais déjà faire</b><span class="small">Je te place à la bonne étape</span></span>${ico("right")}</button>
     <button class="card row lvcard" data-act="goTab" data-k="2"><span class="rwi jk" style="width:40px;height:40px">${ico("calendar")}</span><span class="grow"><b>Ma semaine type</b><span class="small">Séances, jours de club, qualités travaillées</span></span>${ico("right")}</button>
     ${fold("pprof", `<b>D'où viennent ces étapes ?</b><span class="small">Instructeurs ceinture noire. Ton prof a le dernier mot.</span>`,
@@ -3916,7 +3959,7 @@ screen.addEventListener("input", e => {
 screen.addEventListener("click", e => {
   if (e.target.closest("a")) return;
   if (e.target.matches("[data-bg]")) { const bg = e.target.dataset.bg;
-    if (bg === "test") S.test = null; else if (bg === "goals") S.goalsOpen = false; else if (bg === "bilan") S.bilan = false;
+    if (bg === "test") S.test = null; else if (bg === "goals") S.goalsOpen = false; else if (bg === "bilan") S.bilan = false; else if (bg === "grade") S.grade = false;
     else if (S.sheet) S.sheet = null; else if (S.group) S.group = null; else S.step = null; S.keepScroll = true; return render(); }
   const t = e.target.closest("[data-tab],[data-fold],[data-stab],[data-mini],[data-act],[data-demo],[data-group],[data-gdemo],[data-libdemo],[data-pdemo],[data-mascot],[data-sex],[data-avbody],[data-hair],[data-belt],[data-leg],[data-floor],[data-space],[data-club],[data-tday],[data-addday],[data-delslot],[data-delone],[data-rep],[data-day],[data-undis],[data-equip],[data-theme],[data-like],[data-libg],[data-libeq],[data-fb],[data-step],[data-chk],#notif");
   if (!t) return;
@@ -4018,6 +4061,10 @@ screen.addEventListener("click", e => {
       sfx("step"); touch(); break; }
     case "closeTest": S.test = null; render(); break;
     case "goal": toggleGoal(ds.g); sfx("tap"); touch(); break;
+    case "openGrade": S.grade = true; render(); break;
+    case "closeGrade": S.grade = false; S.keepScroll = true; render(); break;
+    case "gradeTo": P.grade.to = ds.k; S.keepScroll = true; save(); render(); break;
+    case "gradeOk": { const k = gradeKey() || "rouge2", l = P.grade.ok[k] || []; P.grade.ok[k] = l.includes(ds.k) ? l.filter(x => x !== ds.k) : [...l, ds.k]; S.keepScroll = true; save(); render(); break; }
     case "openGoals": S.goalsOpen = true; render(); break;
     case "closeGoals": S.goalsOpen = false; log(`Mon but : ${myGoals().map(g => g.name).join(", ")}`); touch(); break;
     case "decl": if (toggleDecl(ds.c, ds.side)) { placeFromBilan(); sfx("tap"); touch(); } break;
@@ -4134,6 +4181,7 @@ window.onBack = () => {
   if (S.tour != null) { S.tour = null; positionTour(); document.getElementById("content").scrollTop = 0; return true; }
   if (S.test) { S.test = null; render(); return true; }
   if (S.goalsOpen) { S.goalsOpen = false; render(); return true; }
+  if (S.grade) { S.grade = false; S.keepScroll = true; render(); return true; }
   if (S.bilan) { S.bilan = false; render(); return true; }
   if (S.sheet) { S.sheet = null; render(); return true; }
   if (S.step != null && !S.dialog) { S.step = null; render(); return true; }
