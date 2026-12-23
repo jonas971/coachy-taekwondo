@@ -38,7 +38,7 @@ const WHY = {
   bas: 'Je ne trouve pas de coup de pied : le pied reste trop bas, ou il sort de l\'image.',
   debut: 'La vidéo commence trop tard ou s\'arrête trop tôt. Garde une seconde avant et après le coup.',
   cache: 'Ta jambe qui frappe est mal visible. Pose le téléphone du côté de cette jambe, bien de profil.',
-  lent: 'L\'analyse n\'a pas pu démarrer sur ce téléphone.',
+  lent: 'L\'analyse automatique n\'a pas pu démarrer ici. Tu peux quand même comparer à l\'œil.',
 };
 const HANG = 'https://appassets.androidplatform.net/pose/';   // dans l'appli, MainActivity.kt sert ces adresses depuis ses propres fichiers
 const base = () => window.__poseBase || (location.protocol === 'file:' ? HANG : 'pose/');
@@ -46,6 +46,8 @@ let posing = null;
 function loadPose() {
   if (posing) return posing;
   posing = (async () => {
+    // fichiers bloqués (simulation ouverte par un lien public) : on le sait tout de suite, sans attendre le délai
+    if (!(await fetch(base() + 'pose_web.binarypb')).ok) throw new Error('fichiers de l\'analyse indisponibles');
     if (!window.Pose) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = base() + 'pose.js'; s.crossOrigin = 'anonymous'; s.onload = ok; s.onerror = () => no(new Error('pose.js')); document.head.appendChild(s); });
     const p = new window.Pose({ locateFile: f => base() + f }); let last = null;
     p.setOptions({ modelComplexity: 1, smoothLandmarks: false, minDetectionConfidence: 0.5, minTrackingConfidence: 0.5 });
