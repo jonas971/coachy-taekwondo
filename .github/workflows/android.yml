@@ -1,3 +1,4 @@
+# Construit, signe et publie l'appli a chaque changement de app/ (secrets COACHY_KEYSTORE_B64 et COACHY_KEYSTORE_PASSWORD).
 name: Application Android
 
 on:
