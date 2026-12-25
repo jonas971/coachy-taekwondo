@@ -75,6 +75,9 @@ KNEE = {
     "j_ap": [(4, 90, 110, "genou d'élan haut", "1"), (5, 100, 118, "armé en l'air"), (6, 5, 15, "impact"), (7, 80, 110, "ré-armé à la réception")],
     "j_tolyo": [(4, 90, 110, "genou d'élan haut", "1"), (5, 90, 110, "armé en l'air"), (6, 15, 30, "impact"), (7, 80, 105, "ré-armé à la réception")],
     "j_yop": [(4, 95, 121, "genou haut à l'appel"), (5, 100, 121, "groupé"), (5, 85, 115, "groupé, pied d'appel ramené", "1"), (6, 5, 16, "impact"), (7, 90, 121, "ré-armé à la réception")],
+    "j_crescent": [(3, 90, 110, "genou d'élan haut et serré", "1"), (6, 8, 30, "montée presque tendue"), (7, 5, 18, "impact")],
+    "j_tuit": [(5, 116, 135, "armé en l'air"), (7, 5, 30, "impact"), (8, 90, 130, "ré-armé")],
+    "j_momdolyo": [(4, 70, 100, "appel, genou plié"), (5, 45, 80, "ouverture"), (6, 0, 20, "extension à côté de la cible"), (7, 18, 38, "impact : le fouet"), (8, 95, 125, "talon vers la fesse")],
     # ---- huit coups au sol (kicks2.js) ----
     "ap": [(4, 100, 118, "armé [L05 : 109]"), (5, 5, 15, "impact (extension complète, est.)"), (6, 90, 110, "ré-armé (fiche §5 : 100)")],
     "bandal": [(4, 90, 106, "armé [LARA11 : comme le Tolyo]"), (5, 15, 30, "impact (est., comme le Tolyo)"), (6, 85, 105, "ré-armé (est.)")],
@@ -86,7 +89,7 @@ KNEE = {
     "furyeu": [(4, 80, 110, "armé, moins replié que le Yop [KURZ-hook ; est.]"), (5, 0, 20, "extension à côté de la cible (est.)"), (6, 3, 35, "impact : le fouet [W89, coup retourné]"), (7, 90, 120, "crochet (est.)")],
 }
 # genou qui se plie PENDANT l'impact (crochet : le fouet) ou qui claque (extension la plus grande à l'impact, puis ré-armé rapide)
-WHIP = {"momdolyo", "f_540momdolyo", "f_720", "furyeu"}
+WHIP = {"j_momdolyo", "momdolyo", "f_540momdolyo", "f_720", "furyeu"}
 SNAP = {"j_ap", "j_tolyo", "tolyo", "tuit", "f_360tolyo", "f_540", "ap", "bandal"}
 NEW8 = ["ap", "bandal", "yop", "mireu", "an", "bakat", "nelyo", "furyeu"]
 # ---------- lot « Mouvements détaillés » ----------
@@ -96,12 +99,12 @@ SPEED = {"tolyo": (11.8, 17.7, "[GS17] 14,7 ± 20 %"), "d_sautille_tolyo": (11.8
          "bandal": (8.1, 12.2, "[LARA11] 10,1 ± 20 %"), "f_540momdolyo": (7.0, 10.6, "[KANG13] 8,8 ± 20 %"),
          "f_360tolyo": (0, 17.7, "est., pas plus vite que le Tolyo"), "f_540": (0, 17.7, "est., pas plus vite que le Tolyo"), "f_720": (0, 18.6, "est., pas plus vite que le Momdolyo"),
          "mireu": (0, 8, "est. : une poussée, pas un fouet"),
-         "j_tolyo": (0, 17.7, "est., pas plus vite que le Tolyo"), **{k: (0, 16, "est.") for k in ("j_ap", "j_yop", "ap", "yop", "an", "bakat", "nelyo", "furyeu", "d_tuit_lent", "d_360_marche")}}
+         "j_tuit": (0, 13.8, "est., pas plus vite que le Tuit"), "j_momdolyo": (0, 18.6, "est., pas plus vite que le Momdolyo"), "j_crescent": (0, 16, "est."), "j_tolyo": (0, 17.7, "est., pas plus vite que le Tolyo"), **{k: (0, 16, "est.") for k in ("j_ap", "j_yop", "ap", "yop", "an", "bakat", "nelyo", "furyeu", "d_tuit_lent", "d_360_marche")}}
 # Hors frappe : 8 m/s et 1 500 °/s au genou (est., anatomie.md §1.1). Tours complets en l'air : à 900 °/s, un pied à 0,6-0,8 m de l'axe fait déjà
 # 9 à 13 m/s (calcul), donc « LIMITE » et non « OK » quand 8 est dépassé. Bond du pied : variation maximale d'une image (1/120 s) à l'autre (est.), hors ± 0,025 s autour du choc.
 OUT_MAX, KNEE_MAX, BOND = 8.0, 1500, 4.0
 # Tête : écart horizontal regard-cible à l'impact (°) : 75 au plus au Tuit, 35 ailleurs (est., anatomie.md §4) ; armés tenus dos à la cible 75 (est.)
-HEAD = {"tuit": 75, "d_tuit_lent": 75}
+HEAD = {"j_tuit": 75, "tuit": 75, "d_tuit_lent": 75}
 HOLD = {"d_pivot180": (2, 85), "d_arme_tuit": (5, 75), "d_saut180_arme": (8, 75)}
 # Épaules-bassin (°) : (contre-rotation au plus, avance au moins) avant l'impact, est. [HWANG04, KF-ARM pour l'idée] ; Tuit : épaules 25-45 en avance [LCK07 : 97 contre 62]
 TWIST = {"tolyo": (-10, 15), "d_sautille_tolyo": (-10, 15), **{k: (-8, 12) for k in NEW8}}
@@ -219,7 +222,7 @@ async def main():
             if A:
                 h = 9.81 * A["flight"] ** 2 / 8
                 if not k.startswith("f_"): ok(abs(A["rise"] - h) < 0.05 and A["rise"] > 0.05, f"{k} : vol {A['flight']:.2f} s, montée du centre de masse {A['rise']*100:.0f} cm (g·t²/8 = {h*100:.0f} cm)")
-                ok(A["footMin"] > 0.03, f"{k} : en plein vol, les deux pieds sont décollés (point le plus bas {A['footMin']*100:.1f} cm)")
+                ok(A["footMin"] > (0.02 if k == "d_pogo" else 0.03), f"{k} : en plein vol, les deux pieds sont décollés (point le plus bas {A['footMin']*100:.1f} cm)")
                 turn = (await pg.evaluate(f"Kick3D._debug.info('{k}')")).get("turn")
                 if turn: ok(abs(abs(A["yaw1"] - A["yaw0"]) + abs((await pg.evaluate(f"Kick3D._debug.info('{k}')"))["pre"]) - turn) < 8, f"{k} : rotation {turn}° (bassin {A['yaw0']:.0f} -> {A['yaw1']:.0f} en l'air, plus l'élan au sol)")
                 if k.startswith("f_") or "c1" in A:
@@ -285,7 +288,8 @@ async def main():
             if k in ("tuit", "d_tuit_lent"): ok(-45 <= r["ds"] <= -25, f"{k} : épaules {-r['ds']:.0f}° en avance sur le bassin à l'impact (25-45 [LCK07] : ≈ 35)")
             if r.get("land"):
                 L = r["land"]; n1 = f"pointe {L['ank']:.0f}°, genou {L['knee']:.0f}° au contact ; pointe {L['ank2']:.0f}°, genou {L['knee2']:.0f}° à l'amorti"
-                ok(all(LAND[q][0] <= round(L[q]) <= LAND[q][1] for q in LAND), f"{k} : réception plante puis talon : {n1} ([RYU20] 40 / 16-21 puis −13 / 35-38, [PARK24])")
+                lim = {**LAND, "knee2": (35, 75)} if k in ("d_squat_saute", "d_groupe") else {**LAND, "ank": (10, 43), "knee": (8, 22), "ank2": (-26, 5), "knee2": (18, 35)} if k == "d_pogo" else LAND   # sur deux pieds, on plie plus ; rebond de chevilles : raide exprès (est.)
+                ok(all(lim[q][0] <= round(L[q]) <= lim[q][1] for q in lim), f"{k} : réception plante puis talon : {n1} ([RYU20] 40 / 16-21 puis −13 / 35-38, [PARK24])")
             if k.startswith("j_"):
                 x, y, z = r["pt"]; ok(abs(x) < 0.12 and z > r["comImp"][2] + 0.5, f"{k} : surface de frappe sur la ligne de la cible à l'impact (écart {x*100:.1f} cm, hauteur {y:.2f} m)")
                 q = await pg.evaluate(f"(() => {{ const i = Kick3D._debug.info('{k}'); return (i.impact - i.air[0]) / (i.air[1] - i.air[0]); }})()"); ok(0.45 <= q <= 0.75, f"{k} : frappe au sommet ou juste après ({q*100:.0f} % du vol [L08])")
@@ -405,8 +409,10 @@ async def main():
         await pg.click(".k3d-x")
         await pg.click('[data-act="closeStep"]')
         await pg.evaluate("""() => { const T = window.__tkd; T.P.path.step = 4; T.P.tkd.floor = ['mat', 'carpet']; T.P.tkd.leg = 'R'; T.save(); T.render(); }""")
+        miss = await pg.evaluate("[...new Set(__tkd.PATH.flatMap(s => s.kicks).concat(__tkd.GOALS.map(g => g.name)))].filter(n => !Kick3D.has(n))")
+        ok(not miss, f"chaque coup du parcours et des buts a son bouton 3D {miss}")
         shots = []
-        for st, want in [(4, ["360 tolyo tchagui"]), (6, ["540", "540 momdolyo tchagui", "Cheat 720", "Butterfly twist"])]:
+        for st, want in [(4, ["360 tolyo tchagui", "360 crescent"]), (5, ["Tuyo tuit tchagui", "Tuyo momdolyo tchagui"]), (6, ["540", "540 momdolyo tchagui", "Cheat 720", "Butterfly twist"])]:
             await pg.click('[data-tab="1"]'); await pg.click(f'[data-step="{st}"]'); await pg.wait_for_timeout(500)
             b = await pg.eval_on_selector_all('.stsheet .k3dbtn', "b => b.map(x => [x.dataset.kick, !!x.querySelector('.k3club')])")
             club = [n for n, c in b if c]

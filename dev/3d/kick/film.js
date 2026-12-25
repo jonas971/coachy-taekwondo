@@ -32,6 +32,14 @@ export function reference(engine, id, sex = 'm') {
   for (let i = 0; i <= n; i++) { const t = tl.dur * i / n; f.push(fromRig(t, frameAt(tl, t).out.J)); }
   return analyse(f);
 }
+// Peut-on se fier à cette vidéo ? Seuils mesurés sur notre modèle filmé de 0 à 70° de biais (25/12/2026) : jusqu'à 35°, « plane » reste
+// au-dessus de 0,88 et l'écart sous les seuils de MEASURED ; à 50-70°, il tombe sous 0,8 pour la plupart des coups et les angles sont faux.
+export function doubt(q) {
+  if (q.plane < 0.88) return 'le téléphone n\'est pas assez de côté';
+  if (q.vis < 0.75 || q.seen < 0.8) return 'ta jambe est mal visible par moments';
+  if (q.n < 5) return 'le coup est trop rapide pour cette vidéo : filme au ralenti';
+  return '';
+}
 const WHY = {
   personne: 'Je ne vois personne sur cette vidéo. Filme ton corps en entier, avec de la lumière devant toi.',
   court: 'Je ne te vois pas assez longtemps. Filme ton corps en entier, avec de la lumière devant toi.',
@@ -85,6 +93,7 @@ const CSS = `
 .k3f label{font-size:14px;font-weight:800}.k3f label span{font-weight:600;color:#4C5361}
 .k3f-tip{background:#fff;border-radius:14px;padding:11px 13px;border-left:5px solid ${RED}}.k3f-tip.good{border-color:#1E7B45}
 .k3f-tip b{display:block;font-size:16px;line-height:1.25}.k3f-tip p{margin-top:3px}.k3f-tip small{display:block;margin-top:5px;font-size:13px;color:#4C5361}
+.k3f-no{border-color:#E0B13A}.k3f-tip .k3f-st{font-weight:700;color:#3A3E48}.k3f-tip .k3f-st.on{background:#FFF3D1;border-radius:8px;padding:6px 9px}.k3f-tip .k3f-st b{display:inline;font-size:13px}
 .k3f-prog{height:10px;border-radius:5px;background:#CDD4DE;overflow:hidden}.k3f-prog i{display:block;height:100%;width:0;background:${RED}}
 .k3f-prev{flex:1;min-height:180px;border-radius:14px;background:${INK};overflow:hidden;position:relative}.k3f-prev canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .k3f-club{background:${VOLT};color:${INK};font-weight:800;font-size:14px;border-radius:12px;padding:9px 12px;line-height:1.35}
@@ -185,17 +194,21 @@ export class FilmUI {
   panes(you) { const wide = this.v.videoWidth > this.v.videoHeight; return `<div class="k3f-two${wide ? ' wide' : ''}"><div class="k3f-p you"><em>Toi</em>${you}</div><div class="k3f-p" data-m><em>Modèle</em></div></div>`; }
   result() {
     this.step = 'result'; const r = this.res, tips = advice(this.id, r.m, this.ref.m), last = this.o.last;
+    const no = doubt(r.q), now = { arm: Math.round(r.m.arm), imp: Math.round(r.m.imp), s: no ? 0 : 1, t: no ? [] : tips.map(t => t.k) }, seen = (this.o.save && this.o.save(now)) || {};
+    // un défaut n'est « retenu » que s'il revient sur 2 des 3 dernières vidéos sûres du même coup (filmDefect, app.html)
+    const state = k => seen.k === k ? `<small class="k3f-st on"><b>Ça revient sur ${seen.n} vidéos nettes.</b> Un exercice pour ça s'ajoute à tes séances.</small>` : '<small class="k3f-st">Vu une fois : refais une vidéo pour confirmer.</small>';
     this.b.innerHTML = `${this.panes('<canvas data-y></canvas>')}
       <div class="k3f-ph"><button data-f="ph" data-k="arm">Armé</button><button data-f="ph" data-k="imp">Impact</button>${MEASURED[this.id].re == null || r.m.re == null ? '<button data-f="ph" data-k="b">Retour</button>' : '<button data-f="ph" data-k="re">Ré-armé</button>'}<button data-f="play" aria-label="Lecture">${PLAY}</button></div>
       <input type="range" min="0" max="${r.frames.length - 1}" step="1" aria-label="Avancer image par image">
-      ${tips.length ? tips.map(t => `<div class="k3f-tip" data-tip="${t.k}"><b>${t.txt[0]}</b><p>${t.txt[1]}</p><small>${t.k === 'lean' ? 'Inclinaison' : 'Genou plié'}, vu de côté : environ ${t.you}° pour toi, ${t.ref}° sur le modèle.</small></div>`).join('')
-        : `<div class="k3f-tip good"><b>Pas d'écart net avec le modèle</b><p>Je regarde seulement ${['le genou', MEASURED[this.id].lean == null ? '' : 'le buste'].filter(Boolean).join(' et ')}. Pour le pivot, la hanche et la garde, demande à ton prof.</p></div>`}
-      ${last && MEASURED[this.id].arm != null ? `<p><b>Genou à l'armé :</b> ${last.arm}° la dernière fois, ${Math.round(r.m.arm)}° aujourd'hui.</p>` : ''}
+      ${no ? `<div class="k3f-tip k3f-no"><b>Mesure pas assez sûre</b><p>Je préfère ne rien conclure : ${no}. Compare à l'œil avec le modèle, ou refais une vidéo.</p></div>`
+        : tips.length ? tips.map(t => `<div class="k3f-tip" data-tip="${t.k}"><b>${t.txt[0]}</b><p>${t.txt[1]}</p><small>${t.k === 'lean' ? 'Inclinaison' : 'Genou plié'}, vu de côté : environ ${t.you}° pour toi, ${t.ref}° sur le modèle.</small>${state(t.k)}</div>`).join('')
+        : `<div class="k3f-tip good"><b>Pas d'écart net avec le modèle</b><p>${seen.fixed ? 'Le défaut retenu ne revient plus : bien joué. ' : ''}Je regarde seulement ${['le genou', MEASURED[this.id].lean == null ? '' : 'le buste'].filter(Boolean).join(' et ')}. Pour le pivot, la hanche et la garde, demande à ton prof.</p></div>`}
+      ${last && !no && MEASURED[this.id].arm != null ? `<p><b>Genou à l'armé :</b> ${last.arm}° la dernière fois, ${now.arm}° aujourd'hui.</p>` : ''}
       <p class="priv">Mesures approximatives, surtout si la vidéo est floue ou prise de biais.</p>
       <div class="btns two"><button class="go alt" data-f="close">Fermer</button><button class="go" data-f="again">Refaire</button></div>`;
     this.b.scrollTop = 0; const y = this.b.querySelector('[data-y]'); [y.width, y.height] = this.size; this.y = y; this.model(this.b.querySelector('[data-m]'));
     this.rg = this.b.querySelector('input[type=range]'); this.rg.oninput = () => { this.stopPlay(); this.frame(+this.rg.value); };
-    const now = { arm: Math.round(r.m.arm), imp: Math.round(r.m.imp) }; if (this.o.save) this.o.save(now); this.o.last = now;
+    if (now.s) this.o.last = now;
     this.show(r.t[tips[0] ? ({ lean: 'imp' })[tips[0].k] || tips[0].k : 'arm']);
   }
   map(t) { // temps de la vidéo -> temps du modèle, calé sur le départ, l'armé, l'impact, le ré-armé et le retour

@@ -52,7 +52,12 @@ export function analyse(raw) {
   const f = fr[imp].p, hm = mid(f.hip.L, f.hip.R), sm = mid(f.sh.L, f.sh.R), dir = Math.sign(f.ankle[leg][0] - hm[0]) || 1;
   const lean = Math.atan2(-(sm[0] - hm[0]) * dir, hm[1] - sm[1]) * 180 / Math.PI; // buste qui part en arrière du coup : positif
   const vis = Math.min(...[arm, imp].map(i => med(k.vis.slice(Math.max(0, i - 1), i + 2))));
-  return { ok: vis >= 0.5, why: vis >= 0.5 ? '' : 'cache', leg, dir, vis, top, i: { a, arm, imp, re, b }, t: { a: fr[a].t, arm: fr[arm].t, imp: fr[imp].t, re: fr[re].t, b: fr[b].t },
+  // qualité, pour savoir si on peut retenir un défaut : jambe bien visible, coup vu sur assez d'images, et jambe à plat dans l'image à
+  // l'impact (longueur apparente comparée à la plus grande vue sur la vidéo : elle raccourcit quand la caméra n'est pas de profil)
+  const long = (i, s) => { const p = fr[i].p; return len(sub(p.hip[s], p.knee[s])) + len(sub(p.knee[s], p.ankle[s])); };
+  const L = fr.flatMap((_, i) => SIDES.map(s => long(i, s))).sort((x, y) => x - y), plane = long(imp, leg) / (L[Math.floor(L.length * 0.95)] || 1);
+  const q = { vis, plane, n: imp - a, seen: k.vis.slice(a, b + 1).filter(v => v >= 0.6).length / (b - a + 1) };
+  return { q, ok: vis >= 0.5, why: vis >= 0.5 ? '' : 'cache', leg, dir, vis, top, i: { a, arm, imp, re, b }, t: { a: fr[a].t, arm: fr[arm].t, imp: fr[imp].t, re: fr[re].t, b: fr[b].t },
     m: { arm: k.flex[arm], imp: k.flex[imp], re: re > imp && re <= b ? k.flex[re] : null, knee: k.knee[arm], lean }, frames: fr, scale };
 }
 // points MediaPipe (33) -> notre format

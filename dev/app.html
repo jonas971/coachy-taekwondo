@@ -1001,9 +1001,9 @@ const EDU = [
     cues: ["Petit saut sur place, pieds parallèles ; tu retombes en garde, pieds bien tournés de côté (au moins 135° dans l'étude coréenne), pas face à l'avant.", "Genoux fléchis dans l'axe des pieds : tiens 2 s, puis change de pied devant."],
     err: "Retomber pieds face à l'avant et jambes tendues : c'est là que le choc est le plus fort.", success: "Réception silencieuse en garde, tenue 2 s sans pas.", crit: "s2_tuck",
     src: "Yu 2020 et Ryu 2020 (études coréennes sur la réception des démonstrateurs : moins de choc pied tourné, articulations fléchies)" },
-  { id: "e2_groupes", step: 2, name: "Sauts groupés bas", k3d: null, sets: 2, reps: 5, repSec: 3, side: "", jump: true,
+  { id: "e2_groupes", step: 2, name: "Sauts groupés bas", k3d: "d_groupe", sets: 2, reps: 5, repSec: 3, side: "", jump: true,
     land: "Réception sur l'avant du pied puis le talon, genoux fléchis dans l'axe des pieds, sans bruit.",
-    noimpact: { name: "Montées de genou rapides sans décoller", k3d: null, note: "Sur la pointe des pieds, genoux à hauteur de hanche.",
+    noimpact: { name: "Montées de genou rapides sans décoller", k3d: "d_elan_pointe", note: "Sur la pointe des pieds, genoux à hauteur de hanche.",
       cues: ["Sur la pointe des pieds, monte un genou puis l'autre, vite, à hauteur de hanche.", "Buste droit, garde haute, un pied toujours au sol."],
       err: "Se pencher en arrière, ou laisser les genoux rentrer vers l'intérieur.", success: "Genoux à hauteur de hanche, buste droit, rythme régulier.", prep: "la montée des genoux et le gainage, sans impact" },
     cues: ["Genoux vers la poitrine, sans chercher la hauteur.", "Tu retombes au même endroit, sans bruit."],
@@ -2111,8 +2111,8 @@ const Game = {
     const rest = S0.rest || per.rest;
     const warmSec = warmup.reduce((a, x) => a + setSec(x) + 5, 0), coolSec = stretches.reduce((a, x) => a + setSec(x) + 5, 0);
     const mainSec = rounds * exercises.reduce((a, x) => a + setSec(x), 0) + Math.max(0, rounds * exercises.length - 1) * rest;
-    const { tech, techMin } = techFor(e, mini);   // lot 3D-2 : bloc « Technique de ton étape » juste après l'échauffement
-    return { type, name: plan.name, rounds, warmup, tech, techMin, exercises, stretches, rest, scale, warmMin: Math.round(warmSec / 60), mainMin: Math.round(mainSec / 60),
+    const { tech, techMin, powMin = 0 } = techFor(e, mini);   // lot 3D-2 : bloc « Technique de ton étape » juste après l'échauffement
+    return { type, name: plan.name, rounds, warmup, tech, techMin, powMin, exercises, stretches, rest, scale, warmMin: Math.round(warmSec / 60), mainMin: Math.round(mainSec / 60),
              minutes: Math.round((warmSec + mainSec + coolSec) / 60) + techMin, maxDiff, fams: [...new Set(picked.map(x => x.fam))] };
   },
   /** Dernière séance prévue avant aujourd'hui ratée (sans joker) ? -> message bienveillant + bonus de retour */
@@ -2428,12 +2428,12 @@ function weekQual(m) {
     if (!isHome(e)) continue;
     const w = Game.workoutFor(fromEpochDay(e), false);
     for (const x of w.exercises) { const q = FAMS[x.fam].q; plan[q] = (plan[q] || 0) + w.rounds; }
-    plan.technique = (plan.technique || 0) + (w.tech || []).length;
+    for (const x of w.tech || []) { const q = x.pow ? "explo" : "technique"; plan[q] = (plan[q] || 0) + 1; }
     plan.souplesse = (plan.souplesse || 0) + w.stretches.length;
   }
   const club = Array.from({ length: 7 }, (_, i) => m + i).filter(isClub), clubDone = P.profile.clubDays.filter(e => e >= m && e <= m + 6).length;
   return QUALS.map(([k, name]) => {
-    if (k === "explo") return { k, name, off: true, txt: "sauts : après l'étape 0, sur sol qui amortit" };
+    if (k === "explo" && !plan.explo && !done.explo) return { k, name, off: true, txt: "pendant une séance complète" };
     if (k === "technique" && (plan.technique || done.technique)) { const n = (done.technique || 0) + clubDone, of = (plan.technique || 0) + club.length; return { k, name, n, of, r: of ? n / of : 0, txt: club.length ? "maison et club" : "à la maison" }; }
     if (k === "cardio" || k === "technique") return club.length ? { k, name, n: clubDone, of: club.length, r: clubDone / club.length, txt: "au club" } : { k, name, off: true, txt: "au club" };
     const of = plan[k] || 0, n = done[k] || 0;
@@ -2501,7 +2501,10 @@ function sessRows(w) {
   let h = "";
   let n = 0;
   if (w.warmup.length) h += `<div class="exh">${++n} · Échauffement</div>` + grp("warm", "Échauffement dynamique", `${w.warmMin} min · ${w.warmup.length} mouvements · obligatoire`);
-  if ((w.tech || []).length) h += `<div class="exh tech">${++n} · Technique de ton étape ${P.path.step} · ${w.techMin} min</div>` + w.tech.map(x => `<div class="exr edur"${has3d(x.k3d) ? ` data-act="edu3d" data-id="${x.k3d}"` : ""}><div class="mb an e3t">${has3d(x.k3d) ? `<span>3D</span>` : ico("stairs")}</div><div class="grow"><div class="n">${esc(x.name)}${x.swap ? ` <span class="nitag">sans impact</span>` : ""}</div><div class="a">${esc(x.amount)}${x.sideTxt ? " · " + esc(x.sideTxt) : ""}</div></div>${has3d(x.k3d) ? `<span class="go">${ico("play", "fill")}</span>` : ""}</div>`).join("");
+  const techRow = x => `<div class="exr edur"${has3d(x.k3d) ? ` data-act="edu3d" data-id="${x.k3d}"` : ""}><div class="mb an e3t">${has3d(x.k3d) ? `<span>3D</span>` : ico("stairs")}</div><div class="grow"><div class="n">${esc(x.name)}${x.swap ? ` <span class="nitag">sans impact</span>` : x.fix ? ` <span class="nitag">d'après tes vidéos</span>` : ""}</div><div class="a">${esc(x.amount)}${x.sideTxt ? " · " + esc(x.sideTxt) : ""}</div></div>${has3d(x.k3d) ? `<span class="go">${ico("play", "fill")}</span>` : ""}</div>`;
+  const pw = (w.tech || []).filter(x => x.pow), tk = (w.tech || []).filter(x => !x.pow);
+  if (pw.length) h += `<div class="exh tech">${++n} · Vitesse et détente · ${w.powMin} min</div>` + pw.map(techRow).join("");
+  if (tk.length) h += `<div class="exh tech">${++n} · Technique de ton étape ${P.path.step} · ${w.techMin - (w.powMin || 0)} min</div>` + tk.map(techRow).join("");
   if (w.exercises.length) h += `<div class="exh">${++n} · ${esc(w.name)} · ${w.rounds} tour${w.rounds > 1 ? "s" : ""}</div>` + w.exercises.map(row).join("");
   if (w.stretches.length) h += `<div class="exh">${w.exercises.length ? `${++n} · ` : ""}Étirements tenus</div>` + grp("cool", "Étirements tenus", `${w.stretches.length} étirements · ${personal().hold} s, sans rebond`);
   return h;
@@ -2590,7 +2593,7 @@ function sessSafeLines(w) {
   l.push("Douleur : tu arrêtes l'exercice.");
   return l;
 }
-const sessParts = w => [w.warmup.length && "échauffement", (w.tech || []).length && `technique ${w.techMin} min`, w.exercises.length && `${w.exercises.length} exercices`, w.stretches.length && "étirements"].filter(Boolean).join(", ");
+const sessParts = w => [w.warmup.length && "échauffement", w.powMin && `vitesse et détente ${w.powMin} min`, (w.tech || []).some(x => !x.pow) && `technique ${w.techMin - (w.powMin || 0)} min`, w.exercises.length && `${w.exercises.length} exercices`, w.stretches.length && "étirements"].filter(Boolean).join(", ");
 
 // =============================================================== lot 2 : mon parcours vers les coups sautés
 // Données : dev/data/parcours.py (dev/recherche/ceintures-noires.md, « Parcours proposé », §3.2 désaccords, §3.4 maison ou club).
@@ -2714,11 +2717,38 @@ const kick3dInfo = n => { const id = K3D && K3D.idOf(n); return id ? K3D.kicks.f
 // coups qui ont une démo 3D sans être dans la liste de l'étape (étape 6 : le « 540 » coréen à côté du 540 de l'appli)
 const K3D_EXTRA = { 6: [["540", "540 momdolyo tchagui"]] };
 const stepKicks3d = k => { const l = PATH[k].kicks.slice(); for (const [after, n] of K3D_EXTRA[k] || []) l.splice(l.indexOf(after) + 1, 0, n); return l; };
+// ---- défauts vus en vidéo (demande de Jonas, 25/12/2026 : « que l'app soit sûre de ce qu'elle voit », « sans prendre trop de place »).
+// P.film[coup] = 10 mesures au plus { d: jour, arm, imp, s: 1 si la vidéo est nette, t: écarts vus } ; environ 50 octets chacune, jamais d'image.
+// Un défaut est retenu s'il est vu sur au moins 2 des 3 dernières vidéos nettes ; il disparaît après 2 vidéos nettes de suite sans lui.
+function filmDefect(id) {
+  const l = (P.film[id] || []).filter(m => m.s === 1 && Array.isArray(m.t)).slice(-3), c = {};
+  for (const m of l) for (const k of m.t) c[k] = (c[k] || 0) + 1;
+  const k = Object.keys(c).filter(k => Object.hasOwn(FIX, k) && c[k] >= 2 && l.slice(-2).some(m => m.t.includes(k))).sort((a, b) => c[b] - c[a])[0];
+  return k ? { id, k, n: c[k], d: l.at(-1).d } : null;
+}
+function filmSave(id, m) {
+  const was = filmDefect(id); P.film[id] = [...(P.film[id] || []), { d: epochDay(S.now), ...m }].slice(-10); save();
+  const now = filmDefect(id); return now ? now : { fixed: !!was };
+}
+// exercice correctif, à la place d'un éducatif dans la séance (le défaut le plus récent d'abord) ; sans saut, 3D du coup au ralenti
+const FIX = {
+  arm: { t: "armé complet, tenu 2 s", cues: ["Monte le genou, talon vers la fesse, et tiens 2 s avant de tendre.", "Puis tends lentement et reviens par le même armé."], err: "Tendre la jambe avant que le genou soit monté.", success: "Armé tenu 2 s, stable, à chaque répétition." },
+  imp: { t: "extension lente jusqu'au bout", cues: ["Tends lentement jusqu'à la cible et tiens 1 s, genou presque tendu.", "Choisis une hauteur où tu peux vraiment tendre, même basse."], err: "Viser trop haut et garder le genou plié.", success: "Jambe tendue 1 s sans verrouiller, sans vaciller." },
+  re: { t: "frappe puis ré-armé tenu 2 s", cues: ["Frappe doucement, puis ramène le talon vers la fesse et tiens 2 s.", "Pose le pied seulement après avoir tenu."], err: "Laisser retomber la jambe tendue.", success: "Ré-armé tenu 2 s avant de poser, à chaque fois." },
+  lean: { t: "lent et bas, buste haut", cues: ["Frappe bas et lentement en gardant la poitrine haute.", "Une main au mur si besoin : monte la jambe seulement si le buste reste droit."], err: "Basculer en arrière pour monter le pied plus haut.", success: "Buste stable du début à la fin." },
+};
+function fixFor() {
+  if (!K3D || K3D.ok === false) return null;
+  const f = Object.keys(P.film).map(filmDefect).filter(Boolean).sort((a, b) => b.d - a.d)[0], k = f && kickById(f.id); if (!k) return null;
+  const x = FIX[f.k];
+  return { id: "fix_" + f.id + "_" + f.k, fix: true, step: P.path.step, name: `${k.name} : ${x.t}`, k3d: f.id, speed: 0.25, sets: 2, reps: 5, repSec: 6, side: "jambe", pivot: !["ap", "mireu"].includes(f.id), space: true, cues: x.cues, err: x.err, success: x.success, src: "Tes vidéos : écart revenu plusieurs fois avec le modèle 3D" };
+}
+const kickById = id => K3D.kicks.find(k => k.id === id);
 function openKick3d(kick, list, leg) {
   if (!K3D) return;
   K3D.open({ kick, list: list || [kick], leg: leg || kickLeg(), sex: avBody(), look: avLook(), onClose: () => { if (S.player) render(); },
     // lot Vidéo : seules les mesures sont gardées (10 dernières par coup), jamais la vidéo
-    film: { last: id => (P.film[id] || []).at(-1) || null, save: (id, m) => { P.film[id] = [...(P.film[id] || []), { d: epochDay(S.now), ...m }].slice(-10); save(); } } });
+    film: { last: id => (P.film[id] || []).filter(m => m.s !== 0).at(-1) || null, save: filmSave } });
 }
 // la 3D (WebGL) arrive après le premier rendu : on redessine pour faire apparaître les boutons et la vue du lecteur
 if (K3D) K3D.ready.then(() => render());
@@ -2739,21 +2769,59 @@ const eduSideTxt = e => !e.side ? "" : e.side === "sens" ? `vers la ${sideOrder(
 const eduSideLbl = (e, s) => e.side === "sens" ? `Tour vers la ${s}` : `Jambe ${s}${e.sideNoun ? " " + e.sideNoun : ""}`;
 const eduAmount = (e, sets = e.sets) => `${sets} × ${eduReps(e)}${e.unit === "s" ? " s" : ""}${e.hold ? `, tenu ${e.hold} s` : ""}${e.side === "sens" ? " dans chaque sens" : e.side ? " par jambe" : ""}`;
 // durée estimée : répétitions + 20 s entre deux séries, pour chaque côté, + 15 s de mise en place
-const eduSec = (e, sets) => eduSides(e).length * (sets * eduReps(e) * (e.unit === "s" ? 1 : e.repSec) + (sets - 1) * 20) + 15;
+const eduSec = (e, sets) => eduSides(e).length * (sets * eduReps(e) * (e.unit === "s" ? 1 : e.repSec) + (sets - 1) * (e.rest || 20)) + 15;
+// ---- « Vitesse et détente » (demande de Jonas, 25/12/2026) : 2 exercices, les 2 jours de force (48 h d'écart, forceDays), séance complète seulement.
+// Dose : environ 40 contacts au sol par séance pour débuter (Human Kinetics), 48 h entre deux séances ; ici POWER_MAX sauts au plus, éducatifs sautés compris.
+// Effet attendu : force et saut avec élan (Sports 2023, 12 études de sports de combat, certitude faible à modérée) ; vitesse du coup : pas prouvé.
+// kind : "det" (détente) ou "vit" (vitesse : peu de répétitions, à fond, repos complet). Même forme que EDU : lecteur, reprise et variantes sans impact communs.
+const POWER_MAX = 40, POW_LAND = "Plantes puis talons, genoux qui plient dans l'axe des pieds, sans bruit.";
+const POW_SRC = "Méta-analyse sports de combat 2023 (sauts 2 à 3 fois par semaine, 48 h de repos) ; Human Kinetics (environ 40 contacts par séance pour débuter)";
+const POWER = [
+  { id: "p_rebonds", kind: "det", name: "Rebonds de chevilles", k3d: "d_pogo", speed: 1, sets: 2, reps: 8, repSec: 1, rest: 45, jump: true, land: "Sur l'avant des pieds, contact très court, genoux souples.",
+    noimpact: { name: "Montées rapides sur la pointe", k3d: "d_squat_vite", note: "Les pieds ne quittent pas le sol.", cues: ["Monte vite sur la pointe des deux pieds, genoux presque tendus.", "Redescends en deux temps, talons sans bruit."],
+      err: "Partir vers l'avant : garde le poids au-dessus des pieds.", success: "Montées vives, descentes contrôlées, sans perdre l'équilibre.", prep: "le ressort des chevilles, sans impact", src: "Son 2015 (mollets et tibial dans l'impulsion du 540)" },
+    cues: ["Rebondis sur l'avant des pieds, les chevilles font ressort.", "Contact le plus court possible : reste bas."], err: "Plier beaucoup les genoux, ou chercher la hauteur.", success: "Rebonds réguliers, au même endroit, sans bruit.", src: POW_SRC },
+  { id: "p_squat", kind: "det", name: "Squats sautés, réception tenue", k3d: "d_squat_saute", speed: 1, sets: 3, reps: 4, repSec: 4, rest: 60, jump: true, land: POW_LAND,
+    noimpact: { name: "Squats rapides sur pointes", k3d: "d_squat_vite", note: "Tu remontes très vite, mais les pieds ne quittent pas le sol.", cues: ["Descends en deux temps, genoux dans l'axe des pieds.", "Remonte le plus vite possible jusqu'à la pointe, tiens 1 s."],
+      err: "Laisser les genoux rentrer.", success: "Remontée vive, équilibre tenu 1 s sur la pointe.", prep: "la poussée du saut, sans impact", src: "Principe : intention de vitesse maximale à la remontée" },
+    cues: ["Descends, puis pousse le sol le plus vite possible, bras lancés.", "Tiens la réception 1 s avant de recommencer : chaque saut est préparé."], err: "Enchaîner malgré la fatigue : arrête la série dès que tu sautes moins haut.", success: "Chaque réception tenue 1 s, genoux dans l'axe, sans bruit.", src: POW_SRC },
+  { id: "p_groupes", kind: "det", name: "Sauts groupés bas, un par un", k3d: "d_groupe", speed: 1, sets: 3, reps: 4, repSec: 4, rest: 60, jump: true, land: POW_LAND,
+    noimpact: { name: "Montées de genou éclair, une par une", k3d: "d_elan_pointe", note: "Sur la pointe des pieds, un genou à la fois, sans décoller.", cues: ["Monte un genou à hauteur de hanche le plus vite possible, puis repose.", "Buste droit, garde haute."],
+      err: "Se pencher en arrière.", success: "Genou à hauteur de hanche, buste droit à chaque montée.", prep: "la montée des genoux, sans impact", src: "" },
+    cues: ["Pousse d'abord le sol, puis monte les genoux devant toi, dos droit.", "Déplie avant de toucher le sol et tiens la réception."], err: "Arrondir le dos pour attraper les genoux.", success: "Tu retombes au même endroit, sans bruit.", src: POW_SRC + " ; Park 2021 (sauts groupés chez des démonstrateurs coréens)" },
+  { id: "p_genou", kind: "vit", name: "Genou d'armé éclair", k3d: "d_arme_plante", speed: 1, sets: 3, reps: 4, repSec: 4, rest: 45, side: "jambe",
+    cues: ["Depuis la garde, monte le genou en armé le plus vite possible, puis fige 1 s.", "Repose, respire, recommence : la vitesse avant le nombre."], err: "Ralentir pour en faire plus : si ça ralentit, la série est finie.", success: "Armé atteint d'un coup, sans vaciller.", src: "Principe : intention de vitesse maximale, peu de répétitions, repos complet" },
+  { id: "p_tolyo", kind: "vit", name: "Tolyo tchagui à pleine vitesse, hauteur hanche", k3d: "tolyo", speed: 1, sets: 3, reps: 3, repSec: 4, rest: 60, side: "jambe", pivot: true, space: true,
+    cues: ["Un coup à la fois, le plus vite possible, à hauteur de hanche.", "Relâche-toi avant de partir et ramène le pied aussi vite qu'il est parti."], err: "Frapper dans le vide en verrouillant le genou : garde-le un peu fléchi.", success: "Le dernier coup est aussi rapide que le premier.", src: "Principe : intention de vitesse maximale ; ré-armé rapide (Kurz)" },
+  { id: "p_ap", kind: "vit", name: "Ap tchagui fouetté, retour éclair", k3d: "ap", speed: 1, sets: 3, reps: 3, repSec: 4, rest: 60, side: "jambe", space: true,
+    cues: ["Genou d'abord, puis la jambe claque et revient aussitôt.", "Hauteur de hanche, genou jamais verrouillé."], err: "Lancer la jambe tendue depuis le sol.", success: "Pied revenu à la fesse avant de se poser, à chaque coup.", src: "Principe : intention de vitesse maximale ; Kurz (ré-armé)" },
+];
+const jumpsIn = l => l.reduce((a, x) => a + (x.jump ? x.sets * eduReps(x) * eduSides(x).length : 0), 0);
+function powerFor(e, mini, tech) {
+  if (mini || !forceDays().includes(dowE(e))) return [];
+  const wk = Math.floor(e / 7), nth = forceDays().indexOf(dowE(e)), pick = k => { const l = POWER.filter(x => x.kind === k); return eduRes(l[(wk * 2 + nth) % l.length]); };
+  const out = ["det", "vit"].map(pick).map(x => ({ ...x, pow: true }));
+  while (jumpsIn([...tech, ...out]) > POWER_MAX) { const x = [...out, ...tech].filter(z => z.jump && z.sets > 1).sort((a, b) => b.sets - a.sets)[0]; if (!x) break; x.sets--; }
+  for (const x of [...tech, ...out]) { x.amount = eduAmount(x, x.sets); x.sideTxt = eduSideTxt(x); }
+  return out;
+}
 // bloc « Technique de ton étape » (8 à 12 min, après l'échauffement) : 3 éducatifs de l'étape en cours (2 en séance courte),
 // ceux qui ont leur 3D d'abord, qui tournent d'un jour à l'autre ; une série de plus si le bloc fait moins de 8 min.
 function techFor(e, mini) {
-  const list = eduOf(P.path.step).map(eduRes);
+  const pday = !mini && forceDays().includes(dowE(e));   // jour de vitesse et détente : 2 éducatifs au lieu de 3
+  const fix = fixFor(), list = eduOf(P.path.step).map(eduRes);
   const uniq = list.filter((x, i) => list.findIndex(y => y.name === x.name) === i);   // deux sauts remplacés par le même pivot
-  if (!uniq.length) return { tech: [], techMin: 0 };
+  if (!uniq.length && !fix) { const pow = powerFor(e, mini, []), m = Math.round(pow.reduce((a, x) => a + eduSec(x, x.sets), 0) / 60); return { tech: pow, techMin: m, powMin: m }; }
   const rot = (a, n) => a.map((_, i) => a[(i + n) % a.length]);
-  const w3 = uniq.filter(x => K3D && K3D.has(x.k3d)), wo = uniq.filter(x => !(K3D && K3D.has(x.k3d))), want = mini ? 2 : 3;
+  const w3 = uniq.filter(x => K3D && K3D.has(x.k3d)), wo = uniq.filter(x => !(K3D && K3D.has(x.k3d))), want = mini || pday ? 2 : 3;
   let pick = w3.length ? rot(w3, e).slice(0, want) : [];
   if (pick.length < want && wo.length) pick = pick.concat(rot(wo, e).slice(0, want - pick.length));
   pick.sort((a, b) => uniq.indexOf(a) - uniq.indexOf(b));
+  if (fix) pick = [{ ...fix, src: fix.src }, ...pick.filter(x => !(x.k3d === fix.k3d)).slice(0, want - 1)];   // prend la place d'un éducatif, n'allonge pas la séance
   const sets = pick.map(x => x.sets), sec = () => pick.reduce((a, x, i) => a + eduSec(x, sets[i]), 0);
-  if (!mini) { for (let i = 0; i < pick.length && sec() < 8 * 60; i++) sets[i]++; while (sec() > 12 * 60 && sets.some(v => v > 1)) sets[sets.indexOf(Math.max(...sets))]--; }
-  return { tech: pick.map((x, i) => ({ ...x, sets: sets[i], amount: eduAmount(x, sets[i]), sideTxt: eduSideTxt(x) })), techMin: Math.round(sec() / 60) };
+  if (!mini) { for (let i = 0; i < pick.length && sec() < (pday ? 5 : 8) * 60; i++) sets[i]++; while (sec() > (pday ? 8 : 12) * 60 && sets.some(v => v > 1)) sets[sets.indexOf(Math.max(...sets))]--; }
+  const tech = pick.map((x, i) => ({ ...x, sets: sets[i], amount: eduAmount(x, sets[i]), sideTxt: eduSideTxt(x) })), pow = powerFor(e, mini, tech), min = l => Math.round(l.reduce((a, x) => a + eduSec(x, x.sets), 0) / 60);
+  return { tech: [...pow.filter(x => x.kind === "det"), ...pow.filter(x => x.kind === "vit"), ...tech], techMin: min(tech) + min(pow), powMin: min(pow) };
 }
 // critères de l'étape que le bloc prépare et qui ne sont pas encore réussis : proposés en auto-test à la fin du bloc
 function techChecks(w) {
@@ -2798,14 +2866,14 @@ function techStepView(pl, s) {
   const warn = x.jump ? `<div class="pland">${esc(JUMP_WHERE())} ${esc(x.land)}</div>` : x.swap ? `<div class="pland ni">Sans impact : ${esc(x.note)}</div>` : x.pivot && hasFloor("carpet") ? `<div class="pland">${esc(carpetEdu())}</div>` : "";
   return `<div class="player tech">${pHead(pl)}
     <div class="body">
-      <div class="phl"><span class="phase tech">Technique de l'étape ${P.path.step}</span><span class="count">Éducatif ${s.i + 1} sur ${s.n}</span></div>
+      <div class="phl"><span class="phase tech">${x.pow ? (x.kind === "vit" ? "Vitesse" : "Détente") : x.fix ? "D'après tes vidéos" : `Technique de l'étape ${P.path.step}`}</span><span class="count">Exercice ${s.i + 1} sur ${s.n}</span></div>
       ${pl.paused ? PAUSED : ""}
       ${fig}
       <h2>${esc(x.name)}</h2>
       ${s.sideLbl ? `<div class="pside">${esc(s.sideLbl)}</div>` : ""}
       <div class="pcue">${esc(d3 ? x.cues[0] : x.success)}</div>
       ${warn}
-      <div class="prow"><div class="amt">${x.sets} × ${eduReps(x)}<small>${x.unit === "s" ? " s" : ""}${x.hold ? `, tenu ${x.hold} s` : ""}</small></div>
+      <div class="prow"><div class="amt">${x.sets} × ${eduReps(x)}<small>${x.unit === "s" ? " s" : ""}${x.hold ? `, tenu ${x.hold} s` : ""}${x.rest ? `, repos ${x.rest === 60 ? "1 min" : x.rest + " s"}` : ""}</small></div>
       ${d3 ? `<button class="lnk" data-act="edu3d" data-id="${x.k3d}" data-k3leg="${s.leg}">Voir en grand</button>` : ""}</div>
     </div>
     <div class="foot">${pl.paused ? RESUME : `<button class="cta" data-act="doneStep">${ico("check")}${s.first ? "Côté suivant" : last ? "Terminer" : "C'est fait"}</button>`}</div></div>`;
@@ -3706,7 +3774,7 @@ function runTick(onEnd) {
 // séries comptées par qualité (tableau des qualités)
 function countSet(st) {
   if (st.first) return;
-  const q = st.part === "main" ? FAMS[st.x.fam].q : st.part === "cool" ? "souplesse" : st.part === "tech" ? "technique" : null; if (!q) return;
+  const q = st.part === "main" ? FAMS[st.x.fam].q : st.part === "cool" ? "souplesse" : st.part === "tech" ? (st.x.pow ? "explo" : "technique") : null; if (!q) return;
   const e = epochDay(S.now), d = P.qsets[e] || (P.qsets[e] = {}); d[q] = (d[q] || 0) + 1;
 }
 // arrivée sur une étape ; auto : une étape chronométrée se lance seule, après 5 s (même exercice, autre côté) ou 10 s (nouvel exercice)
@@ -4219,7 +4287,7 @@ function doReset() {
   document.getElementById("content").scrollTop = 0; window.scrollTo(0, 0);
 }
 // accès pour les tests automatiques (dev/tests/lot1test.py)
-window.__tkd = { get P() { return P; }, get S() { return S; }, beltOf, PATH, GOALS, EDU, eduRes, techFor, techChecks, has3d, open3dList, openKick3d, stepState, canValidate, jumpsOk, critDone, critLevel, placeFromBilan, floors, Game, planFor, forceDays, buildSchedule, applyProgress, personal, buildSteps, isClub, isHome, epochDay, fromEpochDay, dowE, sideText, hasDemo, EXERCISES, WARMUP, STRETCHES, render, save, STORE,
+window.__tkd = { get P() { return P; }, get S() { return S; }, beltOf, PATH, GOALS, EDU, eduRes, techFor, techChecks, has3d, POWER, jumpsIn, filmDefect, filmSave, fixFor, open3dList, openKick3d, stepState, canValidate, jumpsOk, critDone, critLevel, placeFromBilan, floors, Game, planFor, forceDays, buildSchedule, applyProgress, personal, buildSteps, isClub, isHome, epochDay, fromEpochDay, dowE, sideText, hasDemo, EXERCISES, WARMUP, STRETCHES, render, save, STORE,
   stepKey, resumable, libResults, isTraining, clubUndoable, TIPS, TOUR, CUES, PATH_PROF, ITEMS, message, SEXES, SEX_WHY, skinHex, avLook, avBody, HAIRS, SKIN_STOPS, saveText, readSave };
 if (!P.log.length) log("Appli ouverte pour la première fois");
 appRefresh(); save(); render(); checkUpdate();

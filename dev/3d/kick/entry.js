@@ -5,14 +5,15 @@ import { createEngine, KickUI, MiniView, KICKS, KICK_ORDER } from './viewer.js';
 import { KICK_BY_NAME } from './kicks.js';
 import { cpuSkin as cpuSkinRef, setBelt, setLook } from './body.js';
 import { LOOK } from './dobok.js';
-import { FilmUI, advice, reference, MEASURED } from './film.js';
+import { FilmUI, advice, reference, MEASURED, doubt } from './film.js';
 import { jointReport } from './anim.js';
 import { analyse, fromLandmarks } from './filmcore.js';
 
 const K = { ok: null, kicks: KICK_ORDER.map(id => ({ id, name: KICKS[id].name, fr: KICKS[id].fr, strike: KICKS[id].strike, club: KICKS[id].club || null, ko: KICKS[id].ko || '', src: KICKS[id].src || '', est: KICKS[id].est || '' })) };
 let engine = null, ui = null, mini = null, film = null;
 function webglOk() { try { const c = document.createElement('canvas'); return !!c.getContext('webgl2'); } catch (e) { return false; } }
-K.idOf = x => (KICKS[x] ? x : KICK_BY_NAME[x] || null);
+// nom du parcours -> démo : table de kicks.js, sinon le nom du coup lui-même (un nouveau coup est ainsi trouvé tout seul)
+K.idOf = x => (KICKS[x] ? x : KICK_BY_NAME[x] || Object.keys(KICKS).find(id => !id.startsWith('d_') && KICKS[id].name === x) || null);
 K.has = x => !!K.idOf(x);
 K.ready = (async () => {
   if (!webglOk() || typeof DecompressionStream === 'undefined' || !document.getElementById('body3d')) { K.ok = false; return false; }
@@ -74,7 +75,7 @@ K._debug = {
   at: (id, t) => { engine.setKick(id, 'm', 'R'); const { out } = engine.pose(t); const r = {}; for (const k of ['hip-1', 'knee-1', 'ankle-1', 'instep-1', 'heel-1', 'ball-1', 'hip1', 'head', 'pelvisC']) r[k] = out.J[k].toArray().map(v => +v.toFixed(2)); return r; },
   // angles articulaires mesurés à l'instant t (hanche [flex, abd, rot], genou, cheville, torsion de cheville), jambe 1 = gauche, -1 = droite
   rep: (id, t) => { engine.setKick(id, 'm', 'R'); const { out } = engine.pose(t); const r = jointReport(engine.R, out); for (const k in r) r[k] = Array.isArray(r[k]) ? r[k].map(v => +v.toFixed(1)) : +r[k].toFixed(1); return r; },
-  film: { analyse, fromLandmarks, advice, MEASURED, ui: () => film, ref: id => reference(engine, id) },
+  film: { analyse, fromLandmarks, advice, doubt, MEASURED, ui: () => film, ref: id => reference(engine, id) },
   joints: () => { const J = engine.cur.out.J; const o = {}; for (const k in J) if (J[k].isVector3) o[k] = J[k].toArray().map(v => +v.toFixed(3)); o.com = engine.cur.out.com.toArray().map(v => +v.toFixed(3)); return o; },
 };
 window.Kick3D = K;

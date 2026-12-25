@@ -9,9 +9,10 @@ import { KICKS, KICK_ORDER } from './kicks.js';
 import { DRILLS, DRILL_ORDER } from './drills.js';
 import { FIGURES, FIGURE_ORDER } from './figures.js';
 import { JUMPS, JUMP_ORDER } from './jumps.js';   // coups sautés sans rotation (étape 3)
+import { POWER, POWER_ORDER } from './power.js';   // détente (lot « Vitesse et détente »)
 // éducatifs et Momdolyo tchagui (lot 3D-2), figures avancées (lot 3D-3, au club seulement) : même format, même moteur
-Object.assign(KICKS, DRILLS, FIGURES, JUMPS);
-for (const id of [...DRILL_ORDER, ...JUMP_ORDER, ...FIGURE_ORDER]) if (!KICK_ORDER.includes(id)) KICK_ORDER.push(id);
+Object.assign(KICKS, DRILLS, FIGURES, JUMPS, POWER);
+for (const id of [...DRILL_ORDER, ...JUMP_ORDER, ...FIGURE_ORDER, ...POWER_ORDER]) if (!KICK_ORDER.includes(id)) KICK_ORDER.push(id);
 
 const C = { ink: '#16181D', chalk: '#EDEEF1', hong: '#C8102E', chung: '#0B4DA2', volt: '#E0B13A', mute: '#5F6472' };
 const KICK_SIDE = -1, SUPPORT = 1; // données : jambe droite qui frappe, appui gauche
@@ -187,8 +188,8 @@ class Engine {
     const c = this.center.clone(); if (this.leg === 'L') c.x *= -1;
     const r = Math.max(1.2, Math.hypot(this.size.x, this.size.z) * 0.5 + 0.45, (this.center.y + 0.1) / 0.72); // pieds et mains toujours dans le cadre
     const vf = THREE.MathUtils.degToRad(this.camera.fov) / 2, hf = Math.atan(Math.tan(vf) * aspect);
-    const dist = Math.max(r / Math.tan(Math.min(vf, hf)) * 0.72, 2.8) * ({ dessus: 1.05, face: 1.12, derriere: 1.2 }[name] || 1) * (KICKS[this.id]?.home && name !== 'dessus' ? 1.2 : 1);
-    if (KICKS[this.id]?.home && name !== 'dessus') c.y += 0.16; // coups sautés : la tête reste sous les boutons au sommet
+    const dist = Math.max(r / Math.tan(Math.min(vf, hf)) * 0.72, 2.8) * ({ dessus: 1.05, face: 1.12, derriere: 1.2 }[name] || 1) * (this.id?.startsWith('j_') && name !== 'dessus' ? 1.2 : 1);
+    if (this.id?.startsWith('j_') && name !== 'dessus') c.y += 0.16; // coups sautés : la tête reste sous les boutons au sommet
     this.camera.position.copy(c).addScaledVector(d, dist);
     this.controls.target.copy(c); this.camera.lookAt(c); this.silent = true; this.controls.update(); this.silent = false;
   }
@@ -357,6 +358,7 @@ function distSeg2(p, a, b) {
 // sous-titre : côté montré (miroir = jambe gauche, ou rotation vers la gauche)
 function subSide(kick, leg) {
   const g = leg === 'L';
+  if (kick.side === '') return '';   // détente : les deux jambes font la même chose
   if (kick.side === 'tour') return 'tour vers la ' + (g ? 'gauche' : 'droite');
   if (kick.side === 'tourarme') return 'tour vers la ' + (g ? 'gauche' : 'droite') + ', jambe ' + (g ? 'gauche' : 'droite') + ' qui arme';
   if (kick.side === 'elan') return 'jambe ' + (g ? 'gauche' : 'droite') + ' d\'élan, ' + (g ? 'droite' : 'gauche') + ' qui arme';
@@ -430,7 +432,7 @@ body.app .k3d-film{margin-bottom:calc(14px + var(--sab,0px))}
 .k3d-next{position:absolute;right:10px;bottom:10px;z-index:3;border:0;background:${C.ink};color:#fff;border-radius:12px;padding:9px 14px;font-weight:800;font-size:14px;box-shadow:0 4px 12px rgba(22,24,29,.3)}
 .k3d-msg{padding:30px 20px;font-weight:700;line-height:1.45}
 .k3d-club{display:inline-block;margin-top:5px;background:${C.volt};color:${C.ink};font-size:11.5px;font-weight:800;border-radius:7px;padding:2px 7px}
-.k3d-club[hidden]{display:none}
+.k3d-club[hidden],.k3d-leg[hidden]{display:none}
 .k3d-tabs button i{font-style:normal;font-size:10.5px;background:${C.volt};color:${C.ink};border-radius:5px;padding:0 4px;margin-left:4px}
 .k3d-src{position:absolute;left:8px;right:8px;bottom:8px;z-index:4;background:rgba(255,255,255,.96);border-radius:12px;padding:9px 11px;font-size:12px;line-height:1.38;color:#3A3E48;box-shadow:0 2px 8px rgba(22,24,29,.25);max-height:70%;overflow:auto}
 .k3d-src b{color:${C.ink}}
@@ -510,9 +512,10 @@ export class KickUI {
     this.q('name').textContent = kick.name;
     this.q('ko').textContent = kick.ko || '';
     const cl = this.q('club'); cl.hidden = !kick.club && !kick.home; cl.textContent = kick.club ? 'Au club seulement' : kick.home ? 'Bas, sur un sol qui amortit' : ''; cl.title = kick.club || kick.home || '';
+    this.el.querySelector('.k3d-leg').hidden = kick.side === '';
     this.q('srcbtn').hidden = !kick.src; if (!kick.src) st.src = false;
     this.q('src').innerHTML = kick.src ? `<b>D'après :</b> ${kick.src}${kick.est ? `<br><b>${kick.est.replace(/^Estimé :/, 'Estimé :</b>')}` : ''}${kick.club ? `<br><b>Au club seulement.</b> ${kick.club.replace(/^Étape 6 : au club seulement\.?\s*/, '').replace(/^Version sautée complète : au club seulement\.\s*/, '')}` : ''}${kick.home ? `<br><b>Chez toi :</b> ${kick.home[0].toLowerCase() + kick.home.slice(1)}` : ''}` : '';
-    this.q('sub').textContent = `${kick.fr[0].toUpperCase() + kick.fr.slice(1)}, ${subSide(kick, st.leg)}`;
+    this.q('sub').textContent = `${kick.fr[0].toUpperCase() + kick.fr.slice(1)}${kick.side === '' ? '' : ', ' + subSide(kick, st.leg)}`;
     const T = E.tl.T, dur = E.tl.dur;
     this.q('segs').innerHTML = kick.phases.map(p => `<i style="flex:${T[p.to] - T[p.from]}" class="${/frappe/i.test(p.name) ? 'hit' : ''}" title="${p.name}"></i>`).join('');
     this.uiKey = '';

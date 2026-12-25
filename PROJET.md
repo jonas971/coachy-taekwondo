@@ -557,3 +557,11 @@ Demande de Jonas : « fais la 2 » (se filmer et comparer) ; carnet « sans surc
 - Le bassin du Tuyo tolyo de la fiche §8 (−170 à −190) contredisait le Tolyo du §4 : remplacé par ±78, comme au sol.
 - **Réponses de Jonas (25/12/2026)** : (2) plutôt des exercices de vitesse et de détente qu'une mesure du saut ; (3) oui, à condition que l'appli soit sûre de ce qu'elle voit et garde l'historique sans prendre de place ; (4) oui, démonstrations des exercices sans 3D ; (5) oui si le fichier est petit.
 - **Ensuite** : bloc « Vitesse et détente » (peu de sauts, 2 à 3 fois par semaine, sol qui amortit, variantes sans impact ; méta-analyse sports de combat, Sports 2023, doi 10.3390/sports11020033 : 4 à 12 semaines, 2-3 séances) ; 360 crescent, Tuyo tuit, Tuyo momdolyo ; défaut retenu seulement s'il revient sur plusieurs vidéos nettes ; 21 exercices sans démonstration.
+
+### Vitesse et détente, derniers coups sautés, défauts vidéo (25-26/12/2026, branche `video`)
+- **v1.7 publiée** (coups de l'étape 3, sauvegarde, retrait de la fiche de grade). Défaut trouvé après : les coups sautés étaient dans « Coups en 3D » mais pas dans les fiches d'étape (table de noms non complétée). Corrigé ici.
+- **Fait** : bloc Vitesse et détente (6 exercices, 4 nouvelles 3D) ; 360 crescent, Tuyo tuit, Tuyo momdolyo en 3D ; défauts retenus seulement s'ils reviennent sur des vidéos nettes.
+- Séances de force : environ 5 min de plus (médiane 37 -> 42 min).
+- Sources du dosage : méta-analyse Sports 2023 (PMC9965890 : 12 études, saut avec élan ES 0,69 certitude faible, squat 1RM 0,77 ; vitesse du geste non prouvée ; 48 h entre séances) ; Human Kinetics (environ 40 contacts par séance pour débuter).
+- **À confirmer** : sens du 360 crescent, jambe de réception des retournés sautés (prof) ; critère « vidéo nette » sur de vraies vidéos.
+- **Reste** : exercices de force et mobilité sans démonstration (il faut les appuis mains, genoux, dos dans le moteur).

@@ -9,7 +9,7 @@
 // Hauteur : montée du centre de masse = g·t²/8 (calculée par le moteur). Vol 0,42 à 0,45 s -> 22 à 25 cm : sauts BAS.
 // Réception : pied tourné vers l'extérieur, plante puis talon, genou 16-21 puis 35-50 [RYU20, PARK24] ; l'autre pied se pose
 // aussitôt : garde sur deux pieds (consigne de l'étape 3).
-import { G, Gm, guardAt, mk, TOL_IMP, TOL_RE, TIGHT, ARMS_BACK } from './figures.js';
+import { G, Gm, guardAt, mk, TOL_IMP, TOL_RE, TIGHT, F360_START } from './figures.js';
 
 const HOME = 'Bas et sur place, sur un sol qui amortit, après un premier essai au club.';
 // garde pied droit devant : flexion d'impulsion, les deux pieds posés, le poids passe sur le pied avant (droit)
@@ -124,5 +124,106 @@ const YOP = mk({
   est: 'Estimé : angles et durées en l\'air (aucune étude trouvée) ; vol 0,45 s, soit 25 cm de montée ; version sans élan. Une autre version frappe de la jambe avant : demande à ton prof.',
 });
 
-export const JUMPS = { j_ap: AP, j_tolyo: TOLYO_J, j_yop: YOP };
-export const JUMP_ORDER = ['j_ap', 'j_tolyo', 'j_yop'];
+/* ======================= Étapes 4 et 5 : AU CLUB SEULEMENT (PATH) ======================= */
+const FX = 0.04, FZ = 0.30, BX = -0.08, BZ = -0.32;
+const CLUB = 'Au club seulement, avec ton prof et sur un sol adapté.';
+const TURN = [
+  { from: 0, to: 1, name: 'Le regard part en premier', cue: 'Tourne la tête vers ton épaule arrière avant les épaules et les hanches.', focus: ['tete'] },
+];
+
+/* ---------- 360 crescent (le plus proche en coréen : 돌개 안차기, « an tchagui tornade », sources-coree.md §4.1) ---------- */
+// Même départ que le 360 tolyo (pivot, genou d'élan, appel sur la jambe qui frappe) ; en l'air, An tchagui (kicks2.js) un tour plus loin.
+const CRES = mk({
+  id: 'j_crescent', name: '360 crescent', fr: 'coup de pied balancé sauté avec un tour', dur: 2.1, strike: 'interieur', side: 'frappe', club: CLUB,
+  keys: [
+    ...F360_START,
+    { ts: 0.9, e: 'l', air: true, pel: [334, -2, 0], sp: [4, 0, 8], hd: [-2, 0, 16], hipR: [70, 36, 0], kneeR: 58, ankR: 0, hipL: [60, 2, 4], kneeL: 78, ankL: -20, ...TIGHT },
+    { ts: 0.985, e: 'l', air: true, pel: [354, -6, 0], sp: [6, 0, 2], hd: [-1, 0, 6], hipR: [94, 28, -10], kneeR: 18, ankR: 8, hipL: [42, 2, 2], kneeL: 62, ankL: -20, ...TIGHT },
+    { ts: 1.05, e: 'l', air: true, pel: [370, -12, 0], sp: [8, 0, -10], hd: [2, 0, 2], hipR: [104, 4, -20], kneeR: 10, ankR: 10, hipL: [28, 2, 0], kneeL: 48, ankL: -20, ...TIGHT },
+    { ts: 1.12, e: 'l', air: true, pel: [388, -5, 0], sp: [6, 0, -10], hd: [0, 0, -16], hipR: [82, -6, -10], kneeR: 24, ankR: 8, hipL: [20, 2, 0], kneeL: 32, ankL: -26, ...TIGHT },
+    { ts: 1.19, e: 'l', pel: [398, 4, 0], sp: [5, 0, -6], hd: [-2, 0, -26], w: 1, fL: [0.06, 0.60, 420, 40, 'new'], kneeL: 19, hipR: [64, 0, 0], kneeR: 58, ankR: 0, ...TIGHT },
+    { ts: 1.36, e: 'o', pel: [404, 10, 0], sp: [8, 0, -4], hd: [-6, 0, -34], w: 1, fL: [0.06, 0.60, 418, 0], kneeL: 45, hipR: [50, 4, 0], kneeR: 70, ankR: 0, ...TIGHT },
+    { ts: 1.74, e: 'io', ...guardAt('M', 1, [0.06, 0.60], { w: 0.55, kneeL: 28, kneeR: 24 }), fR: [0.06 - 0.12, 0.60 + 0.62, 390, 6, 'new'] },
+    { ts: 2.1, e: 'io', ...guardAt('M', 1, [0.06, 0.60]) },
+  ],
+  phases: [...TURN,
+    { from: 1, to: 3, name: 'Dos à la cible, genou d\'élan', cue: 'Le genou de la jambe arrière monte haut et serré ; descends sur la jambe d\'appui avant de sauter.', focus: ['genou', 'appui'], knee: 1 },
+    { from: 3, to: 4, name: 'L\'appel', cue: 'Pousse le sol avec le pied avant en continuant de tourner ; le regard revient vers la cible.', focus: ['appui', 'tete'] },
+    { from: 4, to: 6, name: 'La montée par l\'extérieur', cue: 'La jambe d\'appel monte sur le côté et se tend : monte d\'abord, le cercle vient après.', focus: ['hanche', 'genou'] },
+    { from: 6, to: 7, name: 'La frappe', cue: 'Au plus haut, le pied traverse vers l\'intérieur : bord intérieur du pied, tronc droit.', focus: ['pied', 'hanche'] },
+    { from: 7, to: 10, name: 'La réception', cue: 'Le pied traverse sans s\'arrêter ; retombe sur la jambe d\'élan, plante puis talon, genou qui plie.', focus: ['appui', 'genou'], knee: 1 },
+    { from: 10, to: 12, name: 'Retour en garde', cue: 'Pose l\'autre pied devant : même garde qu\'au départ.', focus: ['appui'] },
+  ],
+  ghosts: [0, 3, 4, 7, 9], impact: 7, trace: [5, 8], air: [4, 9], land: 9, focusSide: { appui: [1, -1] },
+  src: 'Départ du 360 tolyo tchagui (Noh Sung, Gwai Lo Dan) et frappe de l\'An tchagui (Taekwondo Compendium, Hee Il Cho) ; Ryu 2020 (réception).',
+  est: 'Estimé : presque tout (aucune étude trouvée) ; vol 0,45 s, soit 25 cm de montée. Sens du coup à confirmer : ici An tchagui avec la jambe d\'appel ; d\'autres le font en Bakat tchagui avec la jambe d\'élan. Demande à ton prof.',
+});
+
+/* ---------- Tuyo tuit tchagui (뛰어 뒤차기), fiche §9 ---------- */
+// [L08] : rotation 0,29 s, montée +24,8 cm, impact juste sous le sommet. Frappe du Tuit tchagui (kicks.js) reprise en l'air.
+const TUIT_J = mk({
+  id: 'j_tuit', name: 'Tuyo tuit tchagui', ko: '뛰어 뒤차기', fr: 'coup de pied sauté arrière', dur: 2.2, strike: 'talon', side: 'frappe', club: CLUB,
+  keys: [
+    { ts: 0, e: 'l', ...G() },
+    { ts: 0.16, e: 'l', ...G({ pel: [-82, 5, 0], sp: [4, 0, -14], hd: [-2, 0, -26], w: 0.56, fL: [FX, FZ, -88, 12], fR: [BX, BZ, -78, 22], kneeL: 28, kneeR: 26, shL: [48, 14, 30], elL: 110, shR: [30, 28, 14], elR: 102 }) },
+    { ts: 0.36, e: 'l', pel: [-128, 6, 0], sp: [6, 0, -28], hd: [-2, 0, -66], w: 0.8, fL: [FX, FZ, -138, 12], fR: [BX, BZ, -122, 28], kneeL: 46, kneeR: 34, ...TIGHT },
+    // flexion d'impulsion, le pied arrière vient de quitter le sol
+    { ts: 0.6, e: 'l', pel: [-160, 10, 0], sp: [6, 0, -34], hd: [1, 0, -75], w: 1, fL: [FX, FZ, -166, 14], kneeL: 44, hipR: [44, 4, 6], kneeR: 92, ankR: 2, ...TIGHT },
+    { ts: 0.75, e: 'l', pel: [-174, 6, 0], sp: [4, 0, -36], hd: [2, 0, -75], w: 1, fL: [FX, FZ, -176, 34], kneeL: 8, ankL: -30, hipR: [78, 3, 8], kneeR: 112, ankR: 6, ...TIGHT },
+    { ts: 0.87, e: 'l', air: true, pel: [-184, 16, 0], sp: [4, 0, -38], hd: [2, -2, -75], hipR: [102, 2, 8], kneeR: 126, ankR: 10, hipL: [34, 6, 0], kneeL: 60, ankL: -24, ...TIGHT },
+    { ts: 0.945, e: 'l', air: true, pel: [-188, 36, 0], sp: [-4, -4, -39], hd: [-10, -7, -75], hipR: [36, 6, 10], kneeR: 88, ankR: 12, hipL: [54, 6, 0], kneeL: 84, ankL: -24, ...TIGHT },
+    // impact juste après le sommet : pose du Tuit tchagui au sol, bassin un peu moins penché
+    { ts: 1.015, e: 'l', air: true, pel: [-194, 50, 0], sp: [-12, -8, -40], hd: [-22, -14, -75], hipR: [-28, 12, 12], kneeR: 14, ankR: 15, hipL: [62, 6, 0], kneeL: 90, ankL: -24, shL: [70, 10, 30], elL: 118, shR: [10, 12, 10], elR: 112 },
+    { ts: 1.12, e: 'l', ek: 'o', air: true, pel: [-186, 24, 0], sp: [0, -3, -36], hd: [-4, -6, -75], hipR: [54, 6, 8], kneeR: 104, ankR: 10, hipL: [40, 5, 0], kneeL: 48, ankL: -28, ...TIGHT },
+    { ts: 1.21, e: 'l', pel: [-178, 10, 0], sp: [4, 0, -32], hd: [1, 0, -74], w: 1, fL: [0.04, 0.44, -168, 41, 'new'], kneeL: 20, hipR: [62, 4, 6], kneeR: 100, ankR: 6, ...TIGHT },
+    { ts: 1.38, e: 'o', pel: [-174, 15, 0], sp: [6, 0, -30], hd: [0, 0, -74], w: 1, fL: [0.04, 0.44, -166, 0], kneeL: 46, hipR: [48, 4, 4], kneeR: 84, ankR: 2, ...TIGHT },
+    { ts: 1.69, e: 'l', pel: [-168, 10, 0], sp: [4, 0, -26], hd: [1, 0, -74], w: 0.62, fL: [0.04, 0.44, -166, 8], fR: [-0.08, -0.18, -160, 16, 'new'], kneeL: 26, kneeR: 24, ...TIGHT },
+    { ts: 2.2, e: 'io', ...G({ fL: [0.04, 0.44, -30, 4], fR: [-0.08, -0.18, -70, 12] }) },
+  ],
+  phases: [...TURN,
+    { from: 1, to: 3, name: 'Demi-tour et flexion', cue: 'Pivote sur la plante du pied avant et descends : la hauteur vient de la flexion.', focus: ['appui', 'tete'] },
+    { from: 3, to: 4, name: 'L\'appel', cue: 'Pousse le sol, genou de la jambe qui frappe qui monte ; garde la cible par-dessus l\'épaule.', focus: ['appui', 'genou'] },
+    { from: 4, to: 5, name: 'L\'armé en l\'air', cue: 'Genou devant toi, talon vers la fesse, l\'autre jambe se replie.', focus: ['genou', 'tete'] },
+    { from: 5, to: 7, name: 'La frappe', cue: 'Au sommet, pousse le talon en ligne droite vers la cible, orteils vers le sol.', focus: ['pied', 'tete'] },
+    { from: 7, to: 10, name: 'Ré-armé et réception', cue: 'Ramène le talon, retombe sur le pied d\'appel : plante puis talon, le genou plie.', focus: ['genou', 'appui'], knee: 1 },
+    { from: 10, to: 12, name: 'Retour en garde', cue: 'Pose l\'autre pied, puis refais le demi-tour pour revenir en garde.', focus: ['appui'] },
+  ],
+  ghosts: [0, 3, 5, 7, 9], impact: 7, trace: [5, 8], air: [4, 9], land: 9, focusSide: { appui: [1, -1] },
+  src: 'Lee 2008 (7 athlètes : montée de 24,8 cm, frappe juste sous le sommet, rotation 0,29 s) ; frappe du Tuit tchagui reprise du modèle au sol (Kim 2011, Lee 2007) ; Kim 2010 (flexion d\'impulsion plus profonde chez ceux qui réussissent) ; Ryu 2020 (réception).',
+  est: 'Estimé : l\'autre jambe en l\'air, les bras, la jambe de réception (ici la jambe d\'appel : demande à ton prof).',
+});
+
+/* ---------- Tuyo momdolyo tchagui (뛰어 뒤후려차기) ---------- */
+// Clés du Momdolyo tchagui (drills.js) et jambe d'appel du 540 momdolyo (figures.js), sans le tour de plus (anatomie.md §2.9).
+const MOM_J = mk({
+  id: 'j_momdolyo', name: 'Tuyo momdolyo tchagui', ko: '뛰어 뒤후려차기', fr: 'coup de pied sauté retourné circulaire', dur: 2.2, strike: 'talon', side: 'frappe', club: CLUB,
+  keys: [
+    { ts: 0, e: 'l', ...G() },
+    { ts: 0.16, e: 'l', ...G({ pel: [-84, 5, 0], sp: [4, 0, -16], hd: [-2, 0, -36], w: 0.6, fL: [FX, FZ, -92, 14], fR: [BX, BZ, -82, 24], kneeL: 28, shL: [50, 14, 30], elL: 108, shR: [30, 32, 10], elR: 92 }) },
+    { ts: 0.36, e: 'l', pel: [-124, 5, 0], sp: [5, 0, -26], hd: [-1, 0, -70], w: 0.82, fL: [FX, FZ, -136, 13], fR: [BX, BZ, -122, 34], kneeL: 44, kneeR: 32, shL: [30, 22, 18], elL: 88, shR: [22, 28, 10], elR: 84 },
+    { ts: 0.55, e: 'l', pel: [-148, 10, 2], sp: [6, 2, -28], hd: [0, 0, -75], w: 1, fL: [FX, FZ, -160, 14], kneeL: 48, hipR: [52, 20, 0], kneeR: 80, ankR: -6, shL: [36, 20, 20], elL: 96, shR: [32, 24, 16], elR: 96 },
+    { ts: 0.71, e: 'l', pel: [-170, 6, 5], sp: [4, 3, -28], hd: [1, -3, -75], w: 1, fL: [FX, FZ, -182, 34], kneeL: 8, ankL: -30, hipR: [50, 36, 0], kneeR: 84, ankR: -4, ...TIGHT },
+    { ts: 0.845, e: 'l', air: true, pel: [-192, 13, 13], sp: [2, 7, -28], hd: [2, -8, -75], hipR: [12, 48, 0], kneeR: 62, ankR: 2, hipL: [50, 8, 0], kneeL: 80, ankL: -26, ...TIGHT },
+    { ts: 0.925, e: 'l', air: true, pel: [-212, 20, 17], sp: [1, 9, -30], hd: [4, -14, -75], hipR: [-18, 48, 0], kneeR: 12, ankR: 4, hipL: [62, 8, 0], kneeL: 94, ankL: -28, shL: [56, 16, 35], elL: 118, shR: [14, 24, 10], elR: 94 },
+    { ts: 0.99, e: 'l', air: true, pel: [-232, 24, 18], sp: [0, 10, -32], hd: [6, -16, -75], hipR: [-35, 42, 0], kneeR: 28, ankR: 4, hipL: [60, 8, 0], kneeL: 92, ankL: -28, shL: [60, 18, 35], elL: 116, shR: [4, 28, 2], elR: 74 },
+    { ts: 1.09, e: 'l', ek: 'o', air: true, pel: [-272, 12, 10], sp: [2, 6, -14], hd: [4, -9, -58], hipR: [-6, 32, 0], kneeR: 108, ankR: 6, hipL: [38, 6, 0], kneeL: 46, ankL: -28, ...TIGHT },
+    { ts: 1.18, e: 'l', pel: [-306, 7, 3], sp: [4, 1, -6], hd: [0, 0, -46], w: 1, fL: [0.06, 0.48, -296, 41, 'new'], kneeL: 20, hipR: [8, 26, 0], kneeR: 98, ankR: 2, ...TIGHT },
+    { ts: 1.36, e: 'o', pel: [-328, 13, 0], sp: [7, 0, -2], hd: [-3, 0, -24], w: 1, fL: [0.06, 0.48, -312, 0], kneeL: 47, hipR: [20, 20, 0], kneeR: 80, ankR: 0, ...TIGHT },
+    { ts: 1.78, e: 'l', ...G({ pel: [-404, 6, 0], hd: [-4, 0, 42], w: 0.62, fL: [0.06, 0.48, -376, 8], fR: [-0.06, -0.14, -424, 20, 'new'], kneeL: 28, kneeR: 26 }) },
+    { ts: 2.2, e: 'io', ...G({ pel: [-420, 4, 0], fL: [0.06, 0.48, -390, 4], fR: [-0.06, -0.14, -430, 12] }) },
+  ],
+  phases: [...TURN,
+    { from: 1, to: 3, name: 'Pivot et flexion', cue: 'Pivote sur la plante et descends sur la jambe avant ; la jambe arrière se plie.', focus: ['appui', 'genou'] },
+    { from: 3, to: 4, name: 'L\'appel', cue: 'Pousse vers le haut ; la jambe arrière part sur le côté, genou plié.', focus: ['appui', 'genou'] },
+    { from: 4, to: 6, name: 'Ouverture et extension', cue: 'Le genou s\'ouvre, puis la jambe se tend : le pied passe un peu à côté de la cible.', focus: ['genou', 'hanche'] },
+    { from: 6, to: 7, name: 'Le fouet', cue: 'Le talon traverse la cible et le genou se plie déjà, tronc penché loin de la cible.', focus: ['pied', 'genou'] },
+    { from: 7, to: 10, name: 'Le talon vers la fesse, réception', cue: 'Continue de plier ; retombe sur le pied d\'appel : plante puis talon, le genou plie.', focus: ['genou', 'appui'], knee: 1 },
+    { from: 10, to: 12, name: 'Retour en garde', cue: 'Finis le tour et pose le pied derrière : même garde qu\'au départ.', focus: ['appui'] },
+  ],
+  ghosts: [0, 3, 5, 7, 9], impact: 7, trace: [5, 8], air: [4, 9], land: 9, focusSide: { appui: [1, -1] },
+  src: 'Action de la jambe du Momdolyo tchagui (Kim 2011, Kurz, namu.wiki « 회축 ») et appel du 540 momdolyo tchagui (Kang 2013, Yoo 2013) ; Ryu 2020 et Park 2024 (réception).',
+  est: 'Estimé : tout ce qui se passe en l\'air (aucune étude de ce coup trouvée) ; vol 0,47 s, soit 27 cm de montée ; jambe de réception (ici la jambe d\'appel : demande à ton prof).',
+});
+
+export const JUMPS = { j_ap: AP, j_tolyo: TOLYO_J, j_yop: YOP, j_crescent: CRES, j_tuit: TUIT_J, j_momdolyo: MOM_J };
+export const JUMP_ORDER = Object.keys(JUMPS);
