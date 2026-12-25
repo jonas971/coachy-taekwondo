@@ -548,5 +548,6 @@ Demande de Jonas : « fais la 2 » (se filmer et comparer) ; carnet « sans surc
 - **Mesuré sur des vidéos de notre modèle 3D** (angles connus) : de profil et à 20° de biais, aucun conseil à tort sur les 9 coups ; armé à 19° près au pire, impact à 30° près (Tuit). De face : jusqu'à 150° d'erreur, donc interdit par le guide.
 - **Pas encore vérifié** : vraie personne, flou, dobok ample, vitesse d'analyse et appareil photo sur un vrai téléphone. Les seuils devront être revus avec de vraies vidéos.
 - **Carnet** : réduit à une ligne (dernière mesure et mesure du jour) dans l'écran vidéo. À étendre si Jonas le demande.
-- **Prochain grade** : une ligne dans Parcours, une fiche. Reste : programme des coups de pied du club, poumsés en 3D (positions et bras à créer).
+- **Prochain grade** : livré en v1.6, **retiré le 25/12/2026** à la demande de Jonas (« ça serait s'éloigner de ce que je voulais »). Ne pas reproposer grade ni poumsés ; recherche gardée dans `dev/recherche/passage-de-grade.md`. Part avec la prochaine mise à jour.
+- **Retour de Jonas (24/12/2026)** : mise à jour installée depuis l'appli, analyse « un peu longue mais ça va », traits « pas forcément précis, mais ça va ».
 - Reste de la discussion : sauvegarde par fichier (1), réflexes selon les coups connus (4). Code du prof (6) : refusé.
