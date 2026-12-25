@@ -551,3 +551,9 @@ Demande de Jonas : « fais la 2 » (se filmer et comparer) ; carnet « sans surc
 - **Prochain grade** : livré en v1.6, **retiré le 25/12/2026** à la demande de Jonas (« ça serait s'éloigner de ce que je voulais »). Ne pas reproposer grade ni poumsés ; recherche gardée dans `dev/recherche/passage-de-grade.md`. Part avec la prochaine mise à jour.
 - **Retour de Jonas (24/12/2026)** : mise à jour installée depuis l'appli, analyse « un peu longue mais ça va », traits « pas forcément précis, mais ça va ».
 - Reste de la discussion : sauvegarde par fichier (1), réflexes selon les coups connus (4). Code du prof (6) : refusé.
+
+### Coups sautés de l'étape 3 et sauvegarde (25/12/2026, branche `video`)
+- **Fait** : Tuyo ap, Tuyo tolyo et Tuyo yop tchagui en 3D ; sauvegarde par fichier (≈ 11 Ko pour 400 jours d'entraînement).
+- Le bassin du Tuyo tolyo de la fiche §8 (−170 à −190) contredisait le Tolyo du §4 : remplacé par ±78, comme au sol.
+- **Réponses de Jonas (25/12/2026)** : (2) plutôt des exercices de vitesse et de détente qu'une mesure du saut ; (3) oui, à condition que l'appli soit sûre de ce qu'elle voit et garde l'historique sans prendre de place ; (4) oui, démonstrations des exercices sans 3D ; (5) oui si le fichier est petit.
+- **Ensuite** : bloc « Vitesse et détente » (peu de sauts, 2 à 3 fois par semaine, sol qui amortit, variantes sans impact ; méta-analyse sports de combat, Sports 2023, doi 10.3390/sports11020033 : 4 à 12 semaines, 2-3 séances) ; 360 crescent, Tuyo tuit, Tuyo momdolyo ; défaut retenu seulement s'il revient sur plusieurs vidéos nettes ; 21 exercices sans démonstration.

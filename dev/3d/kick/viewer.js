@@ -8,9 +8,10 @@ import { prepare, frameAt, jointReport, LIMITS } from './anim.js';
 import { KICKS, KICK_ORDER } from './kicks.js';
 import { DRILLS, DRILL_ORDER } from './drills.js';
 import { FIGURES, FIGURE_ORDER } from './figures.js';
+import { JUMPS, JUMP_ORDER } from './jumps.js';   // coups sautés sans rotation (étape 3)
 // éducatifs et Momdolyo tchagui (lot 3D-2), figures avancées (lot 3D-3, au club seulement) : même format, même moteur
-Object.assign(KICKS, DRILLS, FIGURES);
-for (const id of [...DRILL_ORDER, ...FIGURE_ORDER]) if (!KICK_ORDER.includes(id)) KICK_ORDER.push(id);
+Object.assign(KICKS, DRILLS, FIGURES, JUMPS);
+for (const id of [...DRILL_ORDER, ...JUMP_ORDER, ...FIGURE_ORDER]) if (!KICK_ORDER.includes(id)) KICK_ORDER.push(id);
 
 const C = { ink: '#16181D', chalk: '#EDEEF1', hong: '#C8102E', chung: '#0B4DA2', volt: '#E0B13A', mute: '#5F6472' };
 const KICK_SIDE = -1, SUPPORT = 1; // données : jambe droite qui frappe, appui gauche
@@ -507,9 +508,9 @@ export class KickUI {
     st.t = Math.min(st.t, E.tl.dur);
     this.q('name').textContent = kick.name;
     this.q('ko').textContent = kick.ko || '';
-    const cl = this.q('club'); cl.hidden = !kick.club; cl.textContent = kick.club ? 'Au club seulement' : ''; cl.title = kick.club || '';
+    const cl = this.q('club'); cl.hidden = !kick.club && !kick.home; cl.textContent = kick.club ? 'Au club seulement' : kick.home ? 'Bas, sur un sol qui amortit' : ''; cl.title = kick.club || kick.home || '';
     this.q('srcbtn').hidden = !kick.src; if (!kick.src) st.src = false;
-    this.q('src').innerHTML = kick.src ? `<b>D'après :</b> ${kick.src}${kick.est ? `<br><b>${kick.est.replace(/^Estimé :/, 'Estimé :</b>')}` : ''}${kick.club ? `<br><b>Au club seulement.</b> ${kick.club.replace(/^Étape 6 : au club seulement\.?\s*/, '').replace(/^Version sautée complète : au club seulement\.\s*/, '')}` : ''}` : '';
+    this.q('src').innerHTML = kick.src ? `<b>D'après :</b> ${kick.src}${kick.est ? `<br><b>${kick.est.replace(/^Estimé :/, 'Estimé :</b>')}` : ''}${kick.club ? `<br><b>Au club seulement.</b> ${kick.club.replace(/^Étape 6 : au club seulement\.?\s*/, '').replace(/^Version sautée complète : au club seulement\.\s*/, '')}` : ''}${kick.home ? `<br><b>Chez toi :</b> ${kick.home[0].toLowerCase() + kick.home.slice(1)}` : ''}` : '';
     this.q('sub').textContent = `${kick.fr[0].toUpperCase() + kick.fr.slice(1)}, ${subSide(kick, st.leg)}`;
     const T = E.tl.T, dur = E.tl.dur;
     this.q('segs').innerHTML = kick.phases.map(p => `<i style="flex:${T[p.to] - T[p.from]}" class="${/frappe/i.test(p.name) ? 'hit' : ''}" title="${p.name}"></i>`).join('');

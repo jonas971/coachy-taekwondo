@@ -434,3 +434,5 @@ const D_MARCHE = mk({
 
 export const FIGURES = { f_360tolyo: F_360, f_540: F_540, f_540momdolyo: F_540M, f_720: F_720, f_btwist: F_BT, d_360_marche: D_MARCHE };
 export const FIGURE_ORDER = ['f_360tolyo', 'f_540', 'f_540momdolyo', 'f_720', 'f_btwist', 'd_360_marche'];
+// partagé avec jumps.js (coups sautés sans rotation)
+export { G, Gm, guardAt, mk, TOL_IMP, TOL_RE, TIGHT, ARMS_BACK };

@@ -119,7 +119,7 @@ export class FilmUI {
   }
   guide() {
     this.free(); this.step = 'guide'; const auto = !!MEASURED[this.id], last = this.o.last;
-    this.b.innerHTML = `${this.k.club ? `<div class="k3f-club">Au club seulement, avec ton prof et sur un sol adapté.</div>` : ''}${PLAN}
+    this.b.innerHTML = `${this.k.club ? `<div class="k3f-club">Au club seulement, avec ton prof et sur un sol adapté.</div>` : this.k.home ? `<div class="k3f-club">${this.k.home}</div>` : ''}${PLAN}
       <ol><li><i>1</i><span><b>De côté</b>, téléphone calé à hauteur de hanche, du côté de la jambe qui frappe.</span></li>
       <li><i>2</i><span><b>Corps entier</b>, même quand le pied est en haut.</span></li>
       <li><i>3</i><span><b>Un seul coup</b>, avec une seconde avant et après. Au ralenti, c'est encore plus précis : filme avec ton appli photo, puis choisis la vidéo ici.</span></li></ol>

@@ -59,6 +59,30 @@ class MainActivity : ComponentActivity() {
         fileCallback = null
     }
 
+    /** Sauvegarde de la progression : Android demande où ranger le fichier, puis on y écrit le texte. Réponse dans window.onFileSaved. */
+    private var pendingSave: String? = null
+    private val pickSave = registerForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        val text = pendingSave
+        pendingSave = null
+        val ok = if (uri == null || text == null) "null" else try {
+            contentResolver.openOutputStream(uri, "wt")!!.use { it.write(text.toByteArray()) }
+            "true"
+        } catch (e: Exception) {
+            "false"
+        }
+        web.evaluateJavascript("window.onFileSaved && onFileSaved($ok)", null)
+    }
+
+    fun saveFile(name: String, text: String) {
+        pendingSave = text
+        try {
+            pickSave.launch(name)
+        } catch (e: Exception) {
+            pendingSave = null
+            web.evaluateJavascript("window.onFileSaved && onFileSaved(false)", null)
+        }
+    }
+
     private val askNotif = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -110,7 +134,8 @@ class MainActivity : ComponentActivity() {
             override fun onShowFileChooser(view: WebView, callback: ValueCallback<Array<Uri>>, params: FileChooserParams): Boolean {
                 fileCallback?.onReceiveValue(null)
                 fileCallback = callback
-                val pick = Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType("video/*")
+                val pick = Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE)
+                    .setType(if (params.acceptTypes.any { it.contains("json") }) "*/*" else "video/*")
                 val film = Intent(MediaStore.ACTION_VIDEO_CAPTURE).putExtra(MediaStore.EXTRA_DURATION_LIMIT, 20)
                 for (i in if (params.isCaptureEnabled) listOf(film, pick) else listOf(pick)) {
                     try {
@@ -227,6 +252,12 @@ class Bridge(private val a: MainActivity) {
             }
             tryStart(a, Intent.createChooser(send, "Partager Coachy Taekwondo"))
         }
+    }
+
+    /** Range la progression dans un fichier choisi par la personne. */
+    @JavascriptInterface
+    fun saveFile(name: String, text: String) {
+        a.runOnUiThread { a.saveFile(name, text) }
     }
 
     @JavascriptInterface

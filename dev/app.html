@@ -3242,12 +3242,61 @@ function profileView() {
     ${row("psound", "Sons et conseils", [s.sound ? "sons" : "", s.tips ? "conseils" : ""].filter(Boolean).join(" + ") || "désactivés", `<div class="card row" style="margin:0 0 8px"><div class="grow"><b>Sons et vibrations</b><div class="small">Fin de séance, chrono, coffres</div></div><button class="switch ${P.settings.sound ? "on" : ""}" data-act="sound" aria-label="Sons"></button></div>
       <div class="card row" style="margin:0"><div class="grow"><b>Conseils les jours de repos</b><div class="small">Marcher, boire, bien dormir…</div></div><button class="switch ${P.settings.tips ? "on" : ""}" data-act="tips" aria-label="Conseils"></button></div>`)}
     <button class="card row lvcard" data-act="updCheck"><span class="grow"><b>Mises à jour</b><span class="small">Version ${esc(appVersion())}, touche pour vérifier</span></span>${ico("refresh")}</button>
+    ${row("psave", "Ma sauvegarde", `un fichier de ${saveSize()}`, `<p class="small" style="line-height:1.45;margin:0 0 10px">Garde ce fichier ailleurs que sur ce téléphone (Drive, mail) : il te rend ton niveau, ton parcours et tes réglages si tu changes de téléphone. Aucune vidéo dedans.</p>
+      <button class="cta ghost" style="height:46px;font-size:15px" data-act="saveOut">Sauvegarder ma progression</button>
+      <button class="cta ghost" style="margin-top:10px;height:46px;font-size:15px" data-act="saveIn">Recharger une sauvegarde</button><input type="file" id="saveFile" accept="application/json,.json" hidden>`)}
     ${row("plic", "Licences", "polices et 3D", `<p class="small lic">Polices Barlow Condensed (© The Barlow Project Authors) et Nunito (© The Nunito Project Authors), sous licence SIL Open Font License 1.1.<br>Moteur 3D three.js, sous licence MIT. Corps 3D MakeHuman, CC0.<br>Analyse vidéo MediaPipe Pose (© Google), sous licence Apache 2.0.</p>`)}
     ${row("pmore", "Visite guidée, tout effacer", "", `<button class="cta ghost" style="height:46px;font-size:15px" data-act="replayTour">${ico("play", "fill")}Revoir la visite guidée</button>
       <button class="cta ghost" style="margin-top:10px;height:46px;font-size:15px;color:var(--red)" data-act="resetAll">${ico("refresh")}Recommencer depuis le début</button>`)}</div>
   </div>`;
 }
 
+// ---- Sauvegarde par fichier (demande de Jonas, 25/12/2026 : « seulement si ça ne prend pas trop de place ») : quelques Ko, jamais de vidéo.
+// Le fichier vient de l'extérieur : à la relecture, seuls les champs connus de fresh() passent, avec le bon type et sans caractère de balise.
+const SAVE_SKIP = ["resume", "scheduled", "log", "now", "remind", "clubUndo", "updLater"];
+function saveText() { const d = {}; for (const k in P) if (!SAVE_SKIP.includes(k)) d[k] = P[k]; return JSON.stringify({ app: "coachy-tkd", v: 1, date: isoDate(S.now), data: d }); }
+const saveSize = () => `${Math.max(1, Math.round(saveText().length / 1024))} Ko`;
+function cleanAny(v, depth = 0) {
+  if (v === null || typeof v === "boolean") return v;
+  if (typeof v === "number") return Number.isFinite(v) ? v : 0;
+  if (typeof v === "string") return v.slice(0, 200).replace(/[<>"`&]/g, "");
+  if (depth > 6 || typeof v !== "object") return null;
+  if (Array.isArray(v)) return v.slice(0, 5000).map(x => cleanAny(x, depth + 1));
+  const o = {}; for (const k of Object.keys(v).slice(0, 5000)) if (!["__proto__", "constructor", "prototype"].includes(k)) o[k.slice(0, 200).replace(/[<>"`&]/g, "")] = cleanAny(v[k], depth + 1);
+  return o;
+}
+function cleanLike(tpl, v) {   // garde la forme de l'état neuf ; un champ du mauvais type reprend sa valeur neuve
+  if (tpl === null) return cleanAny(v);
+  if (Array.isArray(tpl)) return Array.isArray(v) ? cleanAny(v) : tpl;
+  if (typeof tpl !== "object") return typeof v === typeof tpl ? cleanAny(v) : tpl;
+  if (!v || typeof v !== "object" || Array.isArray(v)) return tpl;
+  if (!Object.keys(tpl).length) return cleanAny(v);
+  const o = {}; for (const k in tpl) o[k] = Object.hasOwn(v, k) ? cleanLike(tpl[k], v[k]) : tpl[k];
+  return o;
+}
+function readSave(txt) {   // renvoie l'état à charger, ou null si ce n'est pas une sauvegarde Coachy TKD
+  let j; try { j = JSON.parse(txt); } catch (e) { return null; }
+  if (!j || j.app !== "coachy-tkd" || j.v !== 1 || !j.data || typeof j.data !== "object" || !j.data.profile || typeof j.data.profile.xp !== "number") return null;
+  const d = cleanLike(fresh(), j.data);
+  for (const k of SAVE_SKIP) d[k] = fresh()[k];
+  const pr = d.profile; pr.xp = Math.min(1e6, Math.max(0, pr.xp));   // borne : le calcul du niveau avance pas à pas
+  pr.themes = pr.themes.filter(t => Object.hasOwn(THEMES, t)); if (!pr.themes.includes("night")) pr.themes.unshift("night"); if (!pr.themes.includes(pr.theme)) pr.theme = "night";
+  pr.items = pr.items.filter(i => Object.hasOwn(ITEMS, i)); pr.equipped = pr.equipped.filter(i => pr.items.includes(i));
+  if (d.tkd.belt !== "x" && !BELTS.some(b => b[0] === d.tkd.belt)) d.tkd.belt = "4k";
+  d.days = d.days.filter(x => x >= 1 && x <= 7); d.tkd.club = d.tkd.club.filter(x => x >= 1 && x <= 7);
+  return { d, date: cleanAny(String(j.date || "")), lvl: Game.levelForXp(pr.xp), n: pr.totalSessions };
+}
+function exportSave() {
+  const name = `coachy-tkd-${isoDate(S.now)}.json`;
+  if (APP && NATIVE && NATIVE.saveFile) return NATIVE.saveFile(name, saveText());
+  toast("Dans la simulation, rien à enregistrer"); S.keepScroll = true; render();
+}
+window.onFileSaved = ok => { if (ok === null) return; toast(ok ? "Progression sauvegardée" : "Sauvegarde impossible : essaie un autre dossier"); S.keepScroll = true; render(); };
+async function importSave(file) {
+  const r = file.size > 2e6 ? null : readSave(await file.text());
+  if (!r) { toast("Ce fichier n'est pas une sauvegarde de Coachy"); S.keepScroll = true; return render(); }
+  S.dialog = { kind: "restore", r }; render();
+}
 function bodyForm(pre) {
   const b = P.body;
   return `<div class="bform one"><label class="bf"><span>Âge</span><span class="bfin"><input id="${pre}Age" type="number" inputmode="numeric" min="10" max="90" value="${b.age ?? ""}" placeholder="—"><i>ans</i></span></label></div>
@@ -3463,6 +3512,7 @@ function groupView() {
 function dialogView() {
   const d = S.dialog; if (!d) return "";
   if (d.kind === "confirmReset") return `<div class="overlay center"><div class="dlg"><h3>Tout recommencer ?</h3><p style="font-weight:600;line-height:1.45">Ta série, tes XP, tes coffres et tes réglages seront effacés. Impossible de revenir en arrière.</p><div class="acts"><button class="cta ghost" data-act="closeDlg">Annuler</button><button class="cta" style="background:var(--red);box-shadow:0 4px 0 #A9282D" data-act="confirmReset">Tout effacer</button></div></div></div>`;
+  if (d.kind === "restore") return `<div class="overlay center"><div class="dlg"><h3>Recharger cette sauvegarde ?</h3><p style="font-weight:600;line-height:1.45">Sauvegarde du ${esc(d.r.date.split("-").reverse().join("/"))} : niveau ${d.r.lvl}, ${d.r.n} séance${d.r.n > 1 ? "s" : ""}.<br>Elle remplace ta progression actuelle (niveau ${Game.levelForXp(P.profile.xp)}, ${P.profile.totalSessions} séance${P.profile.totalSessions > 1 ? "s" : ""}).</p><div class="acts"><button class="cta ghost" data-act="closeDlg">Annuler</button><button class="cta" data-act="restore">Recharger</button></div></div></div>`;
   if (d.kind === "stepDone") { const nx = d.k < PATH.length - 1 ? PATH[d.k + 1] : null;
     const cur = d.cur !== false;
     return `<div class="overlay center"><div class="dlg" style="text-align:center"><div>${mascot(110, "cheer", "cheer")}</div><h3>Étape ${d.k} validée</h3>
@@ -3900,6 +3950,7 @@ screen.addEventListener("change", e => {
   if (e.target.id === "obAge") { readBody("ob"); save(); bodySummary("ob"); return; }
   if (e.target.id === "pfAge") { const old = { ...P.body }; readBody("pf"); if (!Body.ok()) { P.body = old; return; } save(); bodySummary("pf"); return; }
   const id = e.target.id;
+  if (id === "saveFile") { if (e.target.files[0]) importSave(e.target.files[0]); return; }
   if (id === "avSkin") { save(); return; }
   if (["dStart", "dEnd", "dDate"].includes(id)) { readDialogInputs(); S.keepScroll = true; render(); }
   if (id === "ws" || id === "we") {
@@ -4072,6 +4123,9 @@ screen.addEventListener("click", e => {
       dislike(x.name); break; }
     case "updGo": startUpdate(); break;
     case "updLater": P.updLater = S.upd.name + "|" + epochDay(S.now); save(); S.keepScroll = true; render(); break;
+    case "saveOut": exportSave(); break;
+    case "saveIn": { const i = document.getElementById("saveFile"); i.value = ""; i.click(); break; }
+    case "restore": { const n = { ...S.dialog.r.d, now: P.now }; P = n; try { localStorage.setItem(STORE, JSON.stringify(n)); } catch (er) {} location.reload(); break; }
     case "updCheck": if (CAN_UPD) { toast("Recherche d'une nouvelle version…"); checkUpdate(true); } else toast("Dans la simulation, rien à installer"); break;
     case "openShare": S.shareOpen = true; S.keepScroll = true; render(); break;
     case "closeShare": S.shareOpen = false; S.keepScroll = true; render(); break;
@@ -4166,7 +4220,7 @@ function doReset() {
 }
 // accès pour les tests automatiques (dev/tests/lot1test.py)
 window.__tkd = { get P() { return P; }, get S() { return S; }, beltOf, PATH, GOALS, EDU, eduRes, techFor, techChecks, has3d, open3dList, openKick3d, stepState, canValidate, jumpsOk, critDone, critLevel, placeFromBilan, floors, Game, planFor, forceDays, buildSchedule, applyProgress, personal, buildSteps, isClub, isHome, epochDay, fromEpochDay, dowE, sideText, hasDemo, EXERCISES, WARMUP, STRETCHES, render, save, STORE,
-  stepKey, resumable, libResults, isTraining, clubUndoable, TIPS, TOUR, CUES, PATH_PROF, ITEMS, message, SEXES, SEX_WHY, skinHex, avLook, avBody, HAIRS, SKIN_STOPS };
+  stepKey, resumable, libResults, isTraining, clubUndoable, TIPS, TOUR, CUES, PATH_PROF, ITEMS, message, SEXES, SEX_WHY, skinHex, avLook, avBody, HAIRS, SKIN_STOPS, saveText, readSave };
 if (!P.log.length) log("Appli ouverte pour la première fois");
 appRefresh(); save(); render(); checkUpdate();
 // polices intégrées : les 4 graisses sont décodées dès le départ, puis ce qui est mesuré (visite, lecteur) est recalé

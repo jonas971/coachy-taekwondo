@@ -71,6 +71,10 @@ KNEE = {
     # 360 tolyo et 540 (돌개차기) : genou d'élan 90-110 [NS], armé en l'air 100 (est., fiche §7), frappe en Tolyo 15-30, ré-armé
     "f_360tolyo": [(3, 90, 110, "genou d'élan haut et serré", "1"), (5, 90, 110, "armé en l'air"), (6, 15, 30, "impact (Tolyo)"), (7, 85, 105, "ré-armé à la réception")],
     "f_540": [(3, 90, 110, "genou d'élan haut et serré", "1"), (5, 90, 110, "armé en l'air"), (6, 15, 30, "impact (Tolyo)"), (7, 85, 105, "ré-armé juste après la frappe")],
+    # ---- coups sautés sans rotation (jumps.js) : mêmes fourchettes que le coup au sol ----
+    "j_ap": [(4, 90, 110, "genou d'élan haut", "1"), (5, 100, 118, "armé en l'air"), (6, 5, 15, "impact"), (7, 80, 110, "ré-armé à la réception")],
+    "j_tolyo": [(4, 90, 110, "genou d'élan haut", "1"), (5, 90, 110, "armé en l'air"), (6, 15, 30, "impact"), (7, 80, 105, "ré-armé à la réception")],
+    "j_yop": [(4, 95, 121, "genou haut à l'appel"), (5, 100, 121, "groupé"), (5, 85, 115, "groupé, pied d'appel ramené", "1"), (6, 5, 16, "impact"), (7, 90, 121, "ré-armé à la réception")],
     # ---- huit coups au sol (kicks2.js) ----
     "ap": [(4, 100, 118, "armé [L05 : 109]"), (5, 5, 15, "impact (extension complète, est.)"), (6, 90, 110, "ré-armé (fiche §5 : 100)")],
     "bandal": [(4, 90, 106, "armé [LARA11 : comme le Tolyo]"), (5, 15, 30, "impact (est., comme le Tolyo)"), (6, 85, 105, "ré-armé (est.)")],
@@ -83,7 +87,7 @@ KNEE = {
 }
 # genou qui se plie PENDANT l'impact (crochet : le fouet) ou qui claque (extension la plus grande à l'impact, puis ré-armé rapide)
 WHIP = {"momdolyo", "f_540momdolyo", "f_720", "furyeu"}
-SNAP = {"tolyo", "tuit", "f_360tolyo", "f_540", "ap", "bandal"}
+SNAP = {"j_ap", "j_tolyo", "tolyo", "tuit", "f_360tolyo", "f_540", "ap", "bandal"}
 NEW8 = ["ap", "bandal", "yop", "mireu", "an", "bakat", "nelyo", "furyeu"]
 # ---------- lot « Mouvements détaillés » ----------
 # Vitesse maximale (m/s) de la surface de frappe autour de l'impact : mesure publiée ± 20 % (marge est.), sinon plafond estimé (16).
@@ -92,7 +96,7 @@ SPEED = {"tolyo": (11.8, 17.7, "[GS17] 14,7 ± 20 %"), "d_sautille_tolyo": (11.8
          "bandal": (8.1, 12.2, "[LARA11] 10,1 ± 20 %"), "f_540momdolyo": (7.0, 10.6, "[KANG13] 8,8 ± 20 %"),
          "f_360tolyo": (0, 17.7, "est., pas plus vite que le Tolyo"), "f_540": (0, 17.7, "est., pas plus vite que le Tolyo"), "f_720": (0, 18.6, "est., pas plus vite que le Momdolyo"),
          "mireu": (0, 8, "est. : une poussée, pas un fouet"),
-         **{k: (0, 16, "est.") for k in ("ap", "yop", "an", "bakat", "nelyo", "furyeu", "d_tuit_lent", "d_360_marche")}}
+         "j_tolyo": (0, 17.7, "est., pas plus vite que le Tolyo"), **{k: (0, 16, "est.") for k in ("j_ap", "j_yop", "ap", "yop", "an", "bakat", "nelyo", "furyeu", "d_tuit_lent", "d_360_marche")}}
 # Hors frappe : 8 m/s et 1 500 °/s au genou (est., anatomie.md §1.1). Tours complets en l'air : à 900 °/s, un pied à 0,6-0,8 m de l'axe fait déjà
 # 9 à 13 m/s (calcul), donc « LIMITE » et non « OK » quand 8 est dépassé. Bond du pied : variation maximale d'une image (1/120 s) à l'autre (est.), hors ± 0,025 s autour du choc.
 OUT_MAX, KNEE_MAX, BOND = 8.0, 1500, 4.0
@@ -282,6 +286,9 @@ async def main():
             if r.get("land"):
                 L = r["land"]; n1 = f"pointe {L['ank']:.0f}°, genou {L['knee']:.0f}° au contact ; pointe {L['ank2']:.0f}°, genou {L['knee2']:.0f}° à l'amorti"
                 ok(all(LAND[q][0] <= round(L[q]) <= LAND[q][1] for q in LAND), f"{k} : réception plante puis talon : {n1} ([RYU20] 40 / 16-21 puis −13 / 35-38, [PARK24])")
+            if k.startswith("j_"):
+                x, y, z = r["pt"]; ok(abs(x) < 0.12 and z > r["comImp"][2] + 0.5, f"{k} : surface de frappe sur la ligne de la cible à l'impact (écart {x*100:.1f} cm, hauteur {y:.2f} m)")
+                q = await pg.evaluate(f"(() => {{ const i = Kick3D._debug.info('{k}'); return (i.impact - i.air[0]) / (i.air[1] - i.air[0]); }})()"); ok(0.45 <= q <= 0.75, f"{k} : frappe au sommet ou juste après ({q*100:.0f} % du vol [L08])")
             if k in NEW8:
                 x, y, z = r["pt"]; ok(abs(x) < 0.12 and z > r["comImp"][2] + 0.5, f"{k} : surface de frappe sur la ligne de la cible à l'impact (écart {x*100:.1f} cm, hauteur {y:.2f} m)")
                 lo, hi, src = {"ap": (0, 45, "[TPS-ap]"), "mireu": (0, 45, "est."), "an": (0, 60, "est."), "bakat": (0, 45, "est."), "nelyo": (0, 45, "est."), "bandal": (90, 150, "est."), "yop": (165, 195, "[NBT] 180"), "furyeu": (155, 195, "[NBT], est.")}[k]
