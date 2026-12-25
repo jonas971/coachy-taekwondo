@@ -187,7 +187,8 @@ class Engine {
     const c = this.center.clone(); if (this.leg === 'L') c.x *= -1;
     const r = Math.max(1.2, Math.hypot(this.size.x, this.size.z) * 0.5 + 0.45, (this.center.y + 0.1) / 0.72); // pieds et mains toujours dans le cadre
     const vf = THREE.MathUtils.degToRad(this.camera.fov) / 2, hf = Math.atan(Math.tan(vf) * aspect);
-    const dist = Math.max(r / Math.tan(Math.min(vf, hf)) * 0.72, 2.8) * ({ dessus: 1.05, face: 1.12, derriere: 1.2 }[name] || 1);
+    const dist = Math.max(r / Math.tan(Math.min(vf, hf)) * 0.72, 2.8) * ({ dessus: 1.05, face: 1.12, derriere: 1.2 }[name] || 1) * (KICKS[this.id]?.home && name !== 'dessus' ? 1.2 : 1);
+    if (KICKS[this.id]?.home && name !== 'dessus') c.y += 0.16; // coups sautés : la tête reste sous les boutons au sommet
     this.camera.position.copy(c).addScaledVector(d, dist);
     this.controls.target.copy(c); this.camera.lookAt(c); this.silent = true; this.controls.update(); this.silent = false;
   }
