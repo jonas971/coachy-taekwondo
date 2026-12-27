@@ -580,3 +580,12 @@ Demande de Jonas : « fais la 2 » (se filmer et comparer) ; carnet « sans surc
 - Test : `dev/tests/exotest.py` (deux corps : sol, vitesse, articulations, équilibre, boucle).
 - Limites : « Cercles des chevilles, genoux et hanches » montre les hanches seulement ; « yeux fermés » garde les yeux ouverts ; le circuit coréen enchaîne ses 4 mouvements différents.
 - Coachs animaux : 5 propositions faites à Jonas (séance, coups en 3D, parcours, caractère, repos), réponse attendue.
+
+### Coachs plus présents (demande de Jonas, 28/12/2026 : « Je veux 1,2,3,4 et 5 », branche `video`) — en simulation, PAS dans l'appli
+- `VOICE` (`dev/app.html`) : phrases propres à chaque coach. Miso calme et précis, Pon blagueur, Sora brève et explosive, Nami joueuse. Tout nouveau moment doit exister chez les quatre.
+- Séance : `coachIn(pl)` / `coachRow(pl)` : départ, moitié, 5 dernières secondes comptées, repos rythmé 4 s / 4 s, phrases calmes aux étirements. Masqué seulement sur un écran technique déjà plein (`t3`).
+- Visualiseur : `coach` passé à `Kick3D.open` ; le coach explique l'erreur et réagit quand un morceau est coché.
+- Parcours : coach dans la carte de l'étape en cours ; il saute à la validation.
+- Repos : `offAct()` : s'étire, boit ou dort, chacun son tour ; dort après 21 h. Poses nouvelles : `stretch`, `drink`.
+- Test : `dev/tests/coachtest.py`.
+- `filmtest.py` fabrique ses vidéos en temps réel : à lancer seul, sinon des images manquent et l'appli refuse de conclure.

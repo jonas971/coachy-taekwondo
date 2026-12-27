@@ -487,6 +487,8 @@ body.app .k3d-nav{padding-bottom:calc(6px + var(--sab,0px))}
 .k3d .k3d-chips button{border:2px solid #C9CFD9;background:#fff;border-radius:12px;min-height:44px;padding:0 12px;font-weight:800;font-size:13.5px;white-space:nowrap;display:flex;align-items:center;gap:7px;flex-shrink:0}
 .k3d .k3d-chips button.on{border-color:${C.ink};background:${C.ink};color:#fff}.k3d-chips i{font-style:normal;width:21px;height:21px;border-radius:50%;background:#E1E5EB;color:${C.ink};display:grid;place-items:center;font-size:12px}.k3d-chips .ok i{background:#1E7B45;color:#fff}
 .k3d-two{position:absolute;inset:0;width:100%;height:100%;background:#fff;pointer-events:none}
+.k3d-coach{position:absolute;left:8px;right:8px;bottom:8px;z-index:4;display:flex;align-items:center;gap:6px;pointer-events:none}.k3d-coach[hidden]{display:none}.k3d-coach svg{flex-shrink:0;width:60px;height:60px}.k3d-coach span{background:#fff;color:${C.ink};border-radius:14px 14px 14px 4px;padding:8px 11px;font-size:14px;font-weight:800;line-height:1.25}.k3d-coach.hop svg{animation:cohop .5s ease-out 2}
+.k3d-num.k3d-face{line-height:0;flex:0 0 52px}.k3d-num.k3d-face svg{width:52px;height:52px}
 .k3d-gb{position:absolute;bottom:8px;font-style:normal;font-weight:800;font-size:14px;color:#fff;border-radius:9px;padding:4px 11px;z-index:3}.k3d-gb.ok{left:8px;background:#1E7B45}.k3d-gb.no{right:8px;background:${C.hong}}
 .k3d-err .k3d-leg{display:none}.k3d-err .k3d-rib{opacity:.55}.k3d .k3d-fix{display:inline;font-size:13.5px}
 .k3d-bb{display:flex!important;gap:8px;margin-top:7px!important}.k3d .k3d-bb button{border:2px solid #C9CFD9;background:#fff;border-radius:10px;min-height:44px;padding:0 12px;font-weight:800;font-size:13.5px}.k3d .k3d-bb button.on{background:#1E7B45;border-color:#1E7B45;color:#fff}
@@ -551,7 +553,7 @@ export class KickUI {
     el.innerHTML = `
       <div class="k3d-hd"><div class="k3d-ttl"><div class="k3d-nm"><b data-k="name"></b><small data-k="ko" lang="ko"></small></div><span data-k="sub"></span><em class="k3d-club" data-k="club" hidden></em></div><button class="k3d-x" data-a="close" aria-label="Fermer">${ICO.close}</button></div>
       ${st.list.length > 1 ? `<div class="k3d-tabs" role="tablist">${st.list.map(k => `<button data-kick="${k}" role="tab">${KICKS[k].name}${KICKS[k].club ? '<i>club</i>' : ''}</button>`).join('')}</div>` : ''}
-      <div class="k3d-stage" data-k="stage"><div class="k3d-views">${[['face', 'Face'], ['cote', 'Côté'], ['dessus', 'Dessus'], ['derriere', 'Derrière']].map(([k, l]) => `<button data-view="${k}" title="${k === 'derriere' ? 'Vue du pratiquant' : ''}">${l}</button>`).join('')}</div><div data-k="labels"></div><canvas class="k3d-two" data-k="two" hidden></canvas><em class="k3d-gb ok" hidden>Bien</em><em class="k3d-gb no" hidden>Erreur</em><div class="k3d-seg k3d-leg" role="group" aria-label="Jambe qui frappe"><button data-leg="L">Gauche</button><button data-leg="R">Droite</button></div><button class="k3d-next" data-a="nextphase" hidden>Phase suivante</button><div class="k3d-src" data-k="src" hidden></div></div>
+      <div class="k3d-stage" data-k="stage"><div class="k3d-views">${[['face', 'Face'], ['cote', 'Côté'], ['dessus', 'Dessus'], ['derriere', 'Derrière']].map(([k, l]) => `<button data-view="${k}" title="${k === 'derriere' ? 'Vue du pratiquant' : ''}">${l}</button>`).join('')}</div><div data-k="labels"></div><canvas class="k3d-two" data-k="two" hidden></canvas><div class="k3d-coach" data-k="coach" role="status" hidden></div><em class="k3d-gb ok" hidden>Bien</em><em class="k3d-gb no" hidden>Erreur</em><div class="k3d-seg k3d-leg" role="group" aria-label="Jambe qui frappe"><button data-leg="L">Gauche</button><button data-leg="R">Droite</button></div><button class="k3d-next" data-a="nextphase" hidden>Phase suivante</button><div class="k3d-src" data-k="src" hidden></div></div>
       <div class="k3d-ph"><div class="k3d-rib"><div class="k3d-segs" data-k="segs"></div><div class="k3d-head" data-k="head"></div><input type="range" min="0" max="1000" step="1" data-k="range" aria-label="Avancer dans le mouvement"></div>
         <div class="k3d-card"><div class="k3d-num" data-k="num"></div><div class="k3d-cue"><b data-k="pname"></b><span data-k="pcue"></span></div></div></div>
       <div class="k3d-ctl"><button class="k3d-step" data-a="back" aria-label="Image précédente">${ICO.prev}</button><button class="k3d-play" data-a="play" aria-label="Lecture"></button><button class="k3d-step" data-a="fwd" aria-label="Image suivante">${ICO.next}</button>
@@ -618,6 +620,12 @@ export class KickUI {
     const c = V().addScaledVector(ax[0], (x[0] + x[1]) / 2).addScaledVector(ax[1], (y[0] + y[1]) / 2 + hs * 0.075).addScaledVector(ax[2], (z[0] + z[1]) / 2);
     E.controls.target.copy(c); E.camera.position.copy(c).addScaledVector(ax[2], hs / (2 * Math.tan(E.camera.fov * Math.PI / 360))); E.camera.lookAt(c);
   }
+  // le coach dit une phrase au bas de l'image, puis s'en va
+  say(text, mood, pose, ms = 3200) {
+    const b = this.q('coach'); clearTimeout(this.sayT); b.hidden = !text; if (!text) return;
+    b.innerHTML = `${this.coach.face(mood, pose)}<span></span>`; b.lastChild.textContent = text; b.classList.remove('hop'); void b.offsetWidth; if (pose === 'cheer') b.classList.add('hop');
+    this.sayT = setTimeout(() => { if (this.el) this.q('coach').hidden = true; }, ms);
+  }
   done() { return (this.blocDone && this.blocDone(this.st.id)) || []; }
   phaseAt(t, ending = false) { // ending : arrêt en fin de phase -> on montre la phase qui vient de se terminer
     const kick = KICKS[this.st.id], T = this.E.tl.T;
@@ -630,7 +638,8 @@ export class KickUI {
     if (d.a === 'close') return this.close();
     if (d.mode) return this.setMode(d.mode);
     if (d.n) { st.n = +d.n; return this.setMode(st.mode); }
-    if (d.a === 'bloc') { this.onBloc && this.onBloc(st.id, this.blocs[st.n].q); return this.setMode('blocs'); }
+    if (d.a === 'bloc') { const n0 = this.done().length; this.onBloc && this.onBloc(st.id, this.blocs[st.n].q); this.setMode('blocs'); const n1 = this.done().length;
+      if (n1 > n0 && this.coach) this.say(n1 >= this.blocs.length ? this.coach.all : this.coach.ok, 'cheer', 'cheer', n1 >= this.blocs.length ? 5000 : 2200); else this.say(''); return; }
     if (d.a === 'blocex') { const x = this.blocs[st.n].ex; this.ret = { id: st.id, n: st.n }; st.id = x; st.mode = 'coup'; st.t = 0; return this.load(); }
     if (d.a === 'blocback') { const r = this.ret; this.ret = null; st.id = r.id; st.t = 0; st.mode = 'blocs'; st.n = r.n; return this.load(); }
     if (d.a === 'film') return this.onFilm && this.onFilm(this.st);
@@ -720,10 +729,10 @@ export class KickUI {
     [...this.q('segs').children].forEach((s, i) => s.classList.toggle('on', i === pi && !s.classList.contains('hit')));
     this.q('num').innerHTML = `${pi + 1}<small>/${kick.phases.length}</small>`;
     this.q('pname').textContent = ph.name; this.q('pcue').textContent = ph.cue;
-    if (st.mode === 'err') { const e = this.errs[st.n]; this.q('num').innerHTML = ''; this.q('pname').textContent = e.see; this.q('pcue').innerHTML = `<b class="k3d-fix">Corrige :</b> ${e.fix}`; }
+    if (st.mode === 'err') { const e = this.errs[st.n]; this.q('num').innerHTML = this.coach ? this.coach.face('sad', 'point') : ''; this.q('pname').textContent = this.coach ? `${this.coach.name} : ${e.see[0].toLowerCase()}${e.see.slice(1)}` : e.see; this.q('pcue').innerHTML = `<b class="k3d-fix">Corrige :</b> ${e.fix}`; }
     if (st.mode === 'blocs') { const b = this.blocs[st.n], ok = this.done().includes(b.q); this.q('num').innerHTML = `${st.n + 1}<small>/${this.blocs.length}</small>`; this.q('pname').textContent = b.name;
       this.q('pcue').innerHTML = `${b.cue}<span class="k3d-bb">${b.ex ? '<button data-a="blocex">Exercice en 3D</button>' : ''}${this.onBloc ? `<button data-a="bloc" class="${ok ? 'on' : ''}" aria-pressed="${ok}">${ok ? 'Acquis' : 'Je le réussis'}</button>` : ''}</span>`; }
-    this.q('num').hidden = st.mode === 'err'; const bk = this.ret && st.id === this.blocExOf(); if (bk) this.q('pcue').innerHTML = `${ph.cue}<span class="k3d-bb"><button data-a="blocback">Revenir au ${KICKS[this.ret.id].name}</button></span>`;
+    this.q('num').hidden = st.mode === 'err' && !this.coach; this.q('num').classList.toggle('k3d-face', st.mode === 'err'); if (this.sayMode !== st.mode + st.n) { this.sayMode = st.mode + st.n; this.say(''); } const bk = this.ret && st.id === this.blocExOf(); if (bk) this.q('pcue').innerHTML = `${ph.cue}<span class="k3d-bb"><button data-a="blocback">Revenir au ${KICKS[this.ret.id].name}</button></span>`;
     const pb = el.querySelector('[data-a="play"]'); pb.innerHTML = st.playing && !st.wait ? ICO.pause : ICO.play; pb.setAttribute('aria-label', st.playing && !st.wait ? 'Pause' : 'Lecture');
     el.querySelectorAll('[data-speed]').forEach(b => b.classList.toggle('on', +b.dataset.speed === st.speed));
     el.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === st.view));

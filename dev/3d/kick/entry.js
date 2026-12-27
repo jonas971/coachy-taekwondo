@@ -40,7 +40,7 @@ K.open = async (o = {}) => {
   if (mini) mini.stop();
   ui.open({ ...o, kick: K.idOf(o.kick) || 'tuit', list: (o.list || [o.kick]).map(K.idOf).filter(Boolean) });
   if (o.onClose) ui.onClose = o.onClose;
-  ui.blocDone = o.blocs && o.blocs.done; ui.onBloc = o.blocs && o.blocs.toggle;
+  ui.coach = o.coach || null; ui.blocDone = o.blocs && o.blocs.done; ui.onBloc = o.blocs && o.blocs.toggle;
   // « Me filmer » (lot Vidéo) : prend la place du visualiseur, qui revient à la fermeture sur le même coup
   ui.onFilm = st => {
     const F = o.film || {}, done = ui.onClose; ui.onClose = null; ui.close();

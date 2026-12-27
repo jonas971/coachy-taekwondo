@@ -910,6 +910,22 @@
   .foldh .grow:has(.fthumb){display:grid;grid-template-columns:52px 1fr;column-gap:12px;align-items:center}
   .fthumb{grid-row:1/3;width:52px;height:52px;border-radius:10px;background:var(--mat-l);display:flex;align-items:center;justify-content:center;overflow:hidden}
   .fthumb img,.fthumb svg{max-height:50px;width:auto}.fthumb~b{align-self:end}.fthumb~.small{align-self:start}
+  /* ---------------- le coach plus présent (28/12/2026) ---------------- */
+  .pco{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:10px;min-height:66px}
+  .pco .pcm{flex-shrink:0;width:64px;height:64px;transform-origin:50% 95%}.pco .pcm svg{display:block}
+  .pco .pcb{background:var(--chalk);color:var(--ink);border-radius:14px 14px 14px 4px;padding:8px 12px;font-size:16px;font-weight:800;line-height:1.25;text-align:left;max-width:228px}
+  .player.rest .pco .pcb{background:#2B2E36;color:#fff}
+  .pco.hop .pcm{animation:cohop .5s ease-out}.pco.breath .pcm{animation:cobreath 8s ease-in-out infinite}
+  .joy{animation:cohop .55s ease-out 3}.joyl{font-size:17px;font-weight:800;margin:0 0 6px}
+  @keyframes cohop{0%,100%{transform:none}40%{transform:translateY(-9px)}70%{transform:translateY(0) scaleY(.95)}}
+  @keyframes cobreath{0%,100%{transform:none}50%{transform:scale(1.13)}}
+  .player.t1 .pco{min-height:50px;margin-top:5px}.player.t1 .pco .pcm,.player.t1 .pco .pcm svg{width:50px;height:50px}.player.t1 .pco .pcb{font-size:14px;padding:6px 10px}
+  .player.t3 .pco,.big .player.t2 .pco{display:none}
+  .coach.slim.off .m{width:104px;height:104px}.coach.slim.off .bub{font-size:15px;padding:11px 13px}
+  .stp.coached{flex-wrap:wrap}.stp.coached>.grow{flex:1 1 0;min-width:0}
+  .stco{order:9;flex:1 0 100%;display:flex;align-items:center;gap:8px;padding-left:46px;box-sizing:border-box}
+  .stco>svg{flex-shrink:0}.stco>span{background:var(--chalk);border-radius:14px 14px 14px 4px;padding:8px 11px;font-size:14px;font-weight:700;line-height:1.3}
+  @media (prefers-reduced-motion:reduce){.pco .pcm,.joy{animation:none!important}}
 </style>
 </head>
 <body>
@@ -1191,7 +1207,10 @@ function mascotSvg(kind, size = 120, mood = "happy", pose = "flex", belt = null)
     pointR: sleeve("M76 70 Q90 72 100 68") + paw(104, 67) + `<path d="M108 66.5 L114 65" stroke="${A.limb}" stroke-width="4.5" stroke-linecap="round"/>`,
     hug: sleeve("M44 70 Q44 86 56 86") + sleeve("M76 70 Q76 86 64 86") + paw(57, 86, 5.6) + paw(63, 86, 5.6),
   };
-  const arms = { flex: P.guardL + P.guardR, wave: P.downL + P.waveR, point: P.downL + P.pointR, cheer: P.upL + P.upR, rest: P.hug }[pose] || P.guardL + P.guardR;
+  // boire (gourde), s'étirer sur le côté (repos) : 28/12/2026
+  P.drink = sleeve("M76 69 Q94 78 78 64") + `<g transform="rotate(-38 70 58)"><rect x="66" y="46" width="9" height="20" rx="3" fill="#4D7FB3" stroke="#2F567F" stroke-width="1"/><rect x="68" y="41.5" width="5" height="5" rx="1.5" fill="#E9EDF2" stroke="#2F567F" stroke-width=".8"/></g>` + paw(75, 62);
+  P.over = sleeve("M76 68 Q106 46 91 15") + paw(88, 10);
+  const arms = { drink: "", stretch: P.over + P.downL, flex: P.guardL + P.guardR, wave: P.downL + P.waveR, point: P.downL + P.pointR, cheer: P.upL + P.upR, rest: P.hug }[pose] ?? P.guardL + P.guardR;
   // yeux
   const lx = pose === "point" ? 1.4 : 0;
   const open = (x) => (A.eyeRing ? `<ellipse cx="${x}" cy="40" rx="5.8" ry="6.2" fill="#2F2722"/>` : "")
@@ -1215,7 +1234,7 @@ function mascotSvg(kind, size = 120, mood = "happy", pose = "flex", belt = null)
   }[mood];
   const zz = pose === "rest"
     ? '<g fill="#5B7FC4" font-family="Barlow Condensed, sans-serif" font-weight="800"><text x="90" y="20" font-size="14">z</text><text x="99" y="10" font-size="10">z</text></g>' : "";
-  const jump = pose === "cheer" ? ' transform="translate(0,-4)"' : "";
+  const jump = pose === "cheer" ? ' transform="translate(0,-4)"' : pose === "stretch" ? ' transform="rotate(-9 60 108)"' : "";
   // ceinture : bande, nœud et deux pans ; la barrette est une bande sur les pans
   const stripe = bs ? `<path d="M53.6 101.2 L58.4 101.8 M64.6 100.6 L69 100" stroke="${bs}" stroke-width="2.6"/>` : "";
   const beltSvg = `<path d="M39.4 85.5 Q60 90 80.6 85.5 L80.9 92 Q60 96.5 39.1 92 Z" fill="${bc}" stroke="${bout}" stroke-width=".8"/>
@@ -1235,7 +1254,7 @@ function mascotSvg(kind, size = 120, mood = "happy", pose = "flex", belt = null)
     ${beltSvg}
     ${arms}
     ${A.head()}
-    ${eyes}${nose}${mouth}
+    ${eyes}${nose}${mouth}${pose === "drink" ? P.guardL + P.drink : ""}
     </g>${zz}
   </svg>`;
 }
@@ -1895,6 +1914,83 @@ const MASCOTS = {
 const DEFAULT_MASCOT = "redpanda";
 const coach = () => MASCOTS[P.mascot] || MASCOTS[DEFAULT_MASCOT];
 // couleur de la ceinture portée par le coach : celle du profil
+// Le caractère de chaque coach (28/12/2026) : ses phrases à lui. Textes neutres (aucun accord), une idée par phrase, jamais de reproche.
+// Miso : calme et précis. Pon : blagueur. Sora : bref et explosif. Nami : joueuse, ne s'arrête jamais.
+const VOICE = {
+  redpanda: {
+    hello: "Prends ton temps. Un geste propre vaut mieux que dix gestes pressés.",
+    today: ["Aujourd'hui, une seule chose à chercher : la précision.", "Respire, puis commence. Le reste suivra.", "Même une petite séance construit ton coup."],
+    done: ["C'est fait, et c'est bien fait. Repose tes jambes.", "Un pas de plus. Je le note dans mon carnet."],
+    ready: "Installe-toi bien. On commence doucement.", start: "Trouve ton rythme.", mid: "La moitié. Garde le geste propre.", steady: ["Respire par le nez.", "Dos long, épaules basses.", "Doucement, sans à-coup."], calm: ["Laisse le muscle s'allonger tout seul.", "Respire là où ça tire, sans forcer."], last: "Encore un peu, sans te crisper.",
+    first: "La première étape, c'est la plus importante.", half: "La moitié est faite. Reste avec moi.", round: "Dernier tour, avec soin.", end: "Dernier exercice. Fais-le aussi bien que le premier.", pause: "Je t'attends. Rien ne presse.",
+    rest: ["Inspire par le nez…", "Souffle lentement…"], back: "On y retourne en douceur.",
+    ok: "Oui. Ce morceau est à toi.", all: "Tous les morceaux sont là. Le coup entier t'attend au club.",
+    path: "Je suis là. On avance un critère à la fois.", up: "Ta patience a payé.",
+    off: { stretch: "Je m'étire comme une vieille branche. Aujourd'hui, ton corps se répare.", rest: "Sieste sur mon bambou. Repose-toi aussi, c'est du travail utile.", drink: "Un thé tiède, et rien d'autre. Pense à boire toi aussi." } },
+  tanuki: {
+    hello: "Je connais toutes les astuces. Enfin, presque toutes.",
+    today: ["J'ai caché une surprise dans la séance. C'est la séance.", "Si tu commences, je promets de compter juste.", "Mes pattes frétillent. Et tes jambes ?"],
+    done: ["Fini ! Je dis à tout le monde que c'était mon idée.", "Bravo. Moi, rien qu'à regarder, j'ai transpiré."],
+    ready: "En place ! Je surveille, une patte sur le chrono.", start: "Et hop, c'est lancé !", mid: "La moitié ! J'ai compté deux fois.", steady: ["Tu fais semblant que c'est facile ? Ça marche.", "Souris, ça aide. Un peu.", "Je tiens le chrono, tu tiens le reste."], calm: ["On ne tire pas, on attend. Je suis très fort pour attendre.", "Si ça fait mal, on relâche. Même moi, je relâche."], last: "Presque ! Ne me laisse pas là !",
+    first: "C'est parti ! Le canapé peut attendre.", half: "Déjà la moitié ? Quelqu'un a triché sur l'horloge.", round: "Dernier tour. Après, promis, j'arrête de parler.", end: "Dernier exercice ! Je prépare déjà la danse de la victoire.", pause: "Pause ? Parfait, je finissais mon gâteau.",
+    rest: ["Inspire comme si ça sentait la crêpe…", "Souffle sur la crêpe, elle est chaude…"], back: "Fin de l'entracte !",
+    ok: "Un morceau dans le sac !", all: "Puzzle complet ! Montre-le à ton prof, au club.",
+    path: "J'ai gardé ta place. Personne ne l'a volée.", up: "J'ai toujours dit que ça marcherait. Demande à mes oreilles.",
+    off: { stretch: "Étirement du tanuki : un bras en l'air, et on fait semblant de réfléchir.", rest: "Zzz… moi, dormir ? Je révise les yeux fermés.", drink: "Pause boisson ! C'est de l'eau. Je te vois douter." } },
+  leopardcat: {
+    hello: "Vite, net, précis. On y va ?",
+    today: ["Aujourd'hui : explosif.", "Dix minutes nettes valent mieux qu'une heure molle.", "Moteur chaud ? Alors go."],
+    done: ["Net. Rien à ajouter.", "Séance bouclée. Recharge."],
+    ready: "En place.", start: "Go !", mid: "Moitié. Le geste reste net.", steady: ["Regard fixe.", "Gainage. Tiens.", "Souffle. Geste net."], calm: ["Immobile. Comme à l'affût.", "Pas de rebond. Tiens et souffle."], last: "Finis fort !",
+    first: "Premier exercice. Réveille tes jambes.", half: "Moitié faite. On ne ralentit pas.", round: "Dernier tour. Tout donner.", end: "Dernier exercice. Sors les griffes.", pause: "Pause. Je garde l'élan.",
+    rest: ["Inspire…", "Souffle…"], back: "Debout. On repart.",
+    ok: "Net. Au suivant.", all: "Tous les morceaux. Au club, on assemble.",
+    path: "Prochaine cible : ici.", up: "Cible touchée !",
+    off: { stretch: "Un chat s'étire avant de bondir. Aujourd'hui, juste l'étirement.", rest: "Je dors. Un ressort au repos, ça reste un ressort.", drink: "Eau. Repos. Demain, ça repart." } },
+  otter: {
+    hello: "On joue ? Le taekwondo, c'est comme l'eau : ça coule !",
+    today: ["Une séance, c'est un toboggan : il suffit de se lancer.", "Allez, on s'amuse un peu ?", "J'ai déjà fait trois tours. À toi !"],
+    done: ["Encore, encore ! Bon, d'accord, repos.", "Youpi, une de plus ! On recommence bientôt ?"],
+    ready: "Je compte jusqu'à toi !", start: "Splash, c'est parti !", mid: "La moitié ! On nage bien.", steady: ["Laisse couler.", "Souple comme une algue.", "Tu tiens la vague !"], calm: ["On se laisse flotter, sans rebond.", "Doucement, comme une feuille sur l'eau."], last: "La rive est juste là !",
+    first: "On plonge !", half: "Moitié de la rivière ! Continue de nager.", round: "Dernier tour de rivière !", end: "Dernier exercice ! On finit en éclaboussant.", pause: "Je fais la planche en t'attendant.",
+    rest: ["Inspire, tu flottes…", "Souffle, fais des bulles…"], back: "On replonge !",
+    ok: "Attrapé ! Comme un poisson.", all: "Toute la pêche est là ! Au club pour le grand saut.",
+    path: "Par ici ! Je t'ai gardé un rocher au soleil.", up: "Hourra ! Double pirouette !",
+    off: { stretch: "Je me tourne d'un côté, puis de l'autre. Ça fait du bien !", rest: "Je dors sur le dos, au fil de l'eau. Essaie la version lit.", drink: "Je bois. Un peu. Beaucoup. J'habite dans l'eau, en fait." } },
+};
+const voice = () => VOICE[P.mascot] || VOICE[DEFAULT_MASCOT];
+const ofDay = (l, e = epochDay(S.now)) => l[((e % l.length) + l.length) % l.length];
+// jour de repos : le coach s'étire, dort ou boit, chacun son tour ; le soir, il dort
+const OFF_ACTS = ["stretch", "drink", "rest"];
+const offAct = () => S.now.getHours() >= 21 ? "rest" : ofDay(OFF_ACTS);
+// animation continue malgré le réaffichage de l'écran chaque seconde : le départ est calé sur l'heure
+const phaseCss = sec => `animation-delay:-${((Date.now() / 1000) % sec).toFixed(2)}s`;
+// coach dans la séance : ce qu'il dit, son humeur, sa pose, son mouvement
+function coachIn(pl) {
+  const v = voice(), s = pl.steps[pl.k], sec = s.x.sec || 0, l = pl.left;
+  if (pl.paused) return [v.pause, "happy", "drink", ""];
+  if (pl.phase === "rest") {
+    if (l != null && l <= 5) return [v.back, "happy", "flex", "hop"];
+    return [v.rest[Math.floor(((pl.restTotal || 30) - (l ?? 30)) / 4) % 2], "happy", "flex", "breath"];
+  }
+  if (pl.phase === "ready") return [l <= 3 ? `${l}…` : v.ready, "happy", l <= 3 ? "cheer" : "point", l <= 3 ? "hop" : ""];
+  // étirements : des phrases calmes, jamais « plus fort »
+  if (s.part === "cool") return pl.running && l <= 3 ? [`Encore ${l}…`, "happy", "flex", ""] : [v.calm[Math.floor((pl.running ? sec - l : s.i * 8) / 8) % 2], "happy", "stretch", ""];
+  if (pl.running && l != null) {
+    if (l <= 5) return [l === 5 ? v.last : `Encore ${l} !`, "cheer", "cheer", "hop"];
+    if (sec - l < 4) return [v.start, "cheer", "flex", ""];
+    const h = Math.floor(sec / 2); if (sec >= 16 && l <= h + 1 && l > h - 3) return [v.mid, "cheer", "wave", "hop"];
+    return [v.steady[Math.floor((sec - l) / 7) % v.steady.length], "happy", "flex", ""];
+  }
+  if (s.part === "main") { const c = cheerLine(pl); if (c) return [c, "cheer", "cheer", "hop"]; }
+  return [s.part === "warm" && s.i === 0 ? v.ready : v.steady[(s.i || 0) % v.steady.length], "happy", s.i % 2 ? "wave" : "point", ""];
+}
+function coachRow(pl) {
+  const [t, m, p, a] = coachIn(pl); if (!t) return "";
+  return `<div class="pco ${a}"><span class="pcm"${a === "breath" ? ` style="${phaseCss(8)}"` : ""}>${mascot(64, m, p)}</span><span class="pcb">${esc(t)}</span></div>`;
+}
+// coach dans le visualiseur 3D : son dessin et ses phrases
+const coachK3d = () => ({ name: coach().name, face: (m, p) => mascot(60, m, p), ok: voice().ok, all: voice().all });
 const mBelt = () => { const b = beltOf(P.tkd.belt); return [b[3], b[4]]; };
 const ITEMS = {
   glasses:    { name: "Lunettes de soleil" },
@@ -2549,18 +2645,18 @@ function todayView() {
   const line = resu ? "Ta séance est gardée : tu peux la reprendre là où elle s'est arrêtée."
     : partial ? "Une séance partielle compte pour ta série. La prochaine, on va au bout ?"
     : done ? (club ? "Entraînement au club validé. Bravo, récupère bien ce soir."
-        : training ? pickMsg(n >= 10 ? [`${n} entraînements au compteur. Ton taekwondo va le sentir.`, "Encore une de faite. C'est comme ça qu'on construit une habitude."]
-                          : [st > 1 ? `Bravo ! ${st} jours de suite. On se retrouve au prochain entraînement.` : "Séance faite, bravo ! Le plus dur, c'était de commencer.", "Bien joué. Chaque séance compte, même les petites."])
-        : "Récup faite. Ton corps te dit merci.")
+        : training ? pickMsg(n >= 10 ? [...voice().done, `${n} entraînements au compteur. Ton taekwondo va le sentir.`, "Encore une de faite. C'est comme ça qu'on construit une habitude."]
+                          : [st > 1 ? `Bravo ! ${st} jours de suite. On se retrouve au prochain entraînement.` : "Séance faite, bravo ! Le plus dur, c'était de commencer.", ...voice().done])
+        : ofDay(voice().done))
     : club ? "Aujourd'hui, c'est club ! Pas de séance à la maison : garde tes forces."
-    : !training ? (P.tipShown === e ? `Conseil du jour : ${tipFor(e)}` : "Aujourd'hui, c'est repos : ton corps se reconstruit. Si tu veux, 4 étirements doux te rapportent un peu d'XP.")
+    : !training ? (P.tipShown === e ? `Conseil du jour : ${tipFor(e)}` : voice().off[offAct()])
     : back ? "Tu as raté ta dernière séance ? Ça arrive à tout le monde. La règle : ne jamais en rater deux de suite. Aujourd'hui, bonus de retour."
     : isBusy(S.now) ? `Créneau occupé pour l'instant. Je te fais signe dès que tu es libre.`
     : freshStart ? "Nouvelle semaine, nouveau départ. On commence fort ?"
     : toChest === 1 ? "Plus qu'une séance et tu ouvres ton coffre !"
     : wk > 0 && planned - wk === 1 ? "Encore un entraînement et ta semaine est complète."
     : st > 0 ? `Ta série de ${st} jours continue si tu fais ta séance aujourd'hui.`
-    : p.history.length ? "On y va pour ta séance ? Même la courte compte." : `Salut, c'est ${coach().name}. On commence ta première séance de préparation taekwondo ?`;
+    : p.history.length ? ofDay(voice().today) : `Salut, c'est ${coach().name}. On commence ta première séance de préparation taekwondo ?`;
   const card = club ? `<div class="sess">
       ${done ? `<div class="done-banner">${ico("check")}Entraînement au club validé</div>` : ""}
       <div class="kind">${P.clubOnce.includes(e) ? "Club aujourd'hui, à la place" : "Jour de club"}</div>
@@ -2600,7 +2696,7 @@ function todayView() {
     ${updateCard()}
     ${bigT ? "" : goals}
     ${recapCard()}
-    ${coachBubble(line, done ? "cheer" : "happy", false, 72, done ? "cheer" : !training ? "rest" : isBusy(S.now) ? "wave" : "flex", "slim")}
+    ${coachBubble(line, done ? "cheer" : "happy", false, !training && !club && !done ? 104 : 72, done ? "cheer" : !training && !club ? offAct() : isBusy(S.now) ? "wave" : "flex", !training && !club && !done ? "slim off" : "slim")}
     ${card}
     ${P.bilanAsk && P.profile.totalSessions ? `<div class="card bilask"><b>Ce que tu sais déjà faire</b><p class="small">Première séance faite ! Coche ce que tu réussis déjà : je te place à la bonne étape (2 min).</p><div class="acts" style="margin-top:8px"><button class="cta ghost" data-act="bilanLater">Plus tard</button><button class="cta ink" data-act="openBilan">Faire le bilan</button></div></div>` : ""}
     ${bigT ? goals : ""}
@@ -2774,6 +2870,7 @@ function openKick3d(kick, list, leg) {
   K3D.open({ kick, list: list || [kick], leg: leg || kickLeg(), sex: avBody(), look: avLook(), onClose: () => { if (S.player || S.step != null) { S.keepScroll = true; render(); } else fillFigs(); },
     // lot Vidéo : seules les mesures sont gardées (10 dernières par coup), jamais la vidéo
     film: { last: id => (P.film[id] || []).filter(m => m.s !== 0).at(-1) || null, save: filmSave },
+    coach: coachK3d(),
     blocs: { done: blocsOk, toggle: (id, q) => { const l = blocsOk(id); P.blocs[id] = l.includes(q) ? l.filter(x => x !== q) : [...l, q]; save(); } } });
 }
 // « Le coup en morceaux » : morceaux que Jonas dit réussir, par coup
@@ -2923,6 +3020,7 @@ function techStepView(pl, s) {
       ${warn}
       <div class="prow"><div class="amt">${x.sets} × ${eduReps(x)}<small>${x.unit === "s" ? " s" : ""}${x.hold ? `, tenu ${x.hold} s` : ""}${x.rest ? `, repos ${x.rest === 60 ? "1 min" : x.rest + " s"}` : ""}</small></div>
       ${d3 ? `<button class="lnk" data-act="edu3d" data-id="${x.k3d}" data-k3leg="${s.leg}">Voir en grand</button>` : ""}</div>
+      ${coachRow(pl)}
     </div>
     <div class="foot">${pl.paused ? RESUME : `<button class="cta" data-act="doneStep">${ico("check")}${s.first ? "Côté suivant" : last ? "Terminer" : "C'est fait"}</button>`}</div></div>`;
 }
@@ -3077,7 +3175,7 @@ function pathView() {
       const tags = `<span class="ststate ${s}">${s === "ok" ? ico("check") : s === "lock" ? ico("lock") : ""}${STATE_LBL[s]}</span>${gl.length ? `<span class="goaltag">${ico("target")}ton but</span>` : ""}${k === 6 ? `<span class="clubtag">au club</span>` : ""}${onWay(k) ? "" : `<span class="offtag">après tes buts</span>`}`;
       // l'étape en cours : la bande avance avec les critères acquis
       const p = s === "ok" || s === "decl" ? 1 : cur && pr.of ? pr.n / pr.of : 0;
-      return `<button class="stp ${s}${onWay(k) ? " way" : ""}" data-step="${k}" style="--bc:${PATH_BELT[k] || "transparent"};--p:${p.toFixed(2)}"${cur ? ' aria-current="step"' : ""}>${stepBadge(k, s)}<span class="grow"><span class="stn">Étape ${k} · ${esc(st.name)}</span><span class="sttags">${tags}</span><span class="stk" style="display:block">${esc(st.kicks.join(", "))}</span>${cur && st.validate ? `<span class="stprog"><span class="gdots">${st.crit.map(c => `<i class="${critDone(c) ? "on" : critTop(c) ? "half" : ""}"></i>`).join("")}</span>${pr.n} critère${pr.n > 1 ? "s" : ""} sur ${pr.of} ${st.validate === "self" ? "vérifié" : "validé"}${pr.n > 1 ? "s" : ""}</span>` : ""}</span>${fig(stepFig(st), 78, 78, "sfig") || ico("right")}</button>`; }).join("")}</div>
+      return `<button class="stp ${s}${onWay(k) ? " way" : ""}${cur ? " coached" : ""}" data-step="${k}" style="--bc:${PATH_BELT[k] || "transparent"};--p:${p.toFixed(2)}"${cur ? ' aria-current="step"' : ""}>${stepBadge(k, s)}<span class="grow"><span class="stn">Étape ${k} · ${esc(st.name)}</span><span class="sttags">${tags}</span><span class="stk" style="display:block">${esc(st.kicks.join(", "))}</span>${cur && st.validate ? `<span class="stprog"><span class="gdots">${st.crit.map(c => `<i class="${critDone(c) ? "on" : critTop(c) ? "half" : ""}"></i>`).join("")}</span>${pr.n} critère${pr.n > 1 ? "s" : ""} sur ${pr.of} ${st.validate === "self" ? "vérifié" : "validé"}${pr.n > 1 ? "s" : ""}</span>` : ""}</span>${fig(stepFig(st), 78, 78, "sfig") || ico("right")}${cur ? `<span class="stco">${mascot(66, "happy", "wave")}<span>${esc(voice().path)}</span></span>` : ""}</button>`; }).join("")}</div>
     ${glist(`<div class="card wayto"><div class="row"><b class="grow">Où veux-tu aller ?</b><button class="lnk" data-act="openGoals">Changer</button></div>
       <div class="gchips">${gs.map(g => `<span class="gchip">${ico("target")}${esc(g.name)}<small>étape ${g.step}</small></span>`).join("")}</div></div>
     <button class="card row lvcard" data-act="openBilan"><span class="rwi jk" style="width:40px;height:40px">${ico("check")}</span><span class="grow"><b>Ce que je sais déjà faire</b><span class="small">Je te place à la bonne étape</span></span>${ico("right")}</button>
@@ -3346,6 +3444,7 @@ function profileView() {
     ${row("pav", "Mon avatar", `${avBody() === "f" ? "silhouette féminine" : "silhouette masculine"} · cheveux ${(HAIRS[P.avatar.hair] || HAIRS[0])[1].toLowerCase()}`, avatarBox())}
     ${row("pcoach", "Mon coach", coach().name + (p.themes.length > 1 ? ` · thème ${THEMES[p.theme].name.toLowerCase()}` : ""), `${APP ? `<p class="small" style="margin:0 0 8px">L'icône de l'appli prend la tête de ton coach.<br>Elle peut mettre quelques secondes à changer.</p>` : ""}
       <div class="coachpick">${Object.entries(MASCOTS).map(([k, m]) => `<button class="pickc ${P.mascot === k ? "on" : ""}" data-mascot="${k}" aria-label="${m.full}">${mascotSvg(k, 62, "happy", "flex", mBelt())}<b>${m.name}</b><span class="small">${m.animal}</span></button>`).join("")}</div>
+      ${coachBubble(esc(voice().hello), "happy", true, 60, "wave", "slim")}
       <b>Tenue de ${coach().name}</b><div style="height:6px"></div>
       ${P.profile.items.length ? `<div class="chips">${P.profile.items.map(it => `<button class="chip ${P.profile.equipped.includes(it) ? "on" : ""}" data-equip="${it}">${ITEMS[it].name}</button>`).join("")}</div>` : `<p class="small" style="margin:0 0 8px">Monte de niveau et ouvre des coffres pour débloquer des accessoires.<br>Le premier arrive au niveau 2.</p>`}
       ${p.themes.length > 1 ? `<b>Thème de l'accueil</b><div style="height:6px"></div><div class="chips">${p.themes.map(t => `<button class="chip themechip ${p.theme === t ? "on" : ""}" data-theme="${t}"><i style="background:${THEMES[t].bg}"></i>${THEMES[t].name}</button>`).join("")}</div>` : ""}`)}
@@ -3634,7 +3733,7 @@ function dialogView() {
   if (d.kind === "restore") return `<div class="overlay center"><div class="dlg"><h3>Recharger cette sauvegarde ?</h3><p style="font-weight:600;line-height:1.45">Sauvegarde du ${esc(d.r.date.split("-").reverse().join("/"))} : niveau ${d.r.lvl}, ${d.r.n} séance${d.r.n > 1 ? "s" : ""}.<br>Elle remplace ta progression actuelle (niveau ${Game.levelForXp(P.profile.xp)}, ${P.profile.totalSessions} séance${P.profile.totalSessions > 1 ? "s" : ""}).</p><div class="acts"><button class="cta ghost" data-act="closeDlg">Annuler</button><button class="cta" data-act="restore">Recharger</button></div></div></div>`;
   if (d.kind === "stepDone") { const nx = d.k < PATH.length - 1 ? PATH[d.k + 1] : null;
     const cur = d.cur !== false;
-    return `<div class="overlay center"><div class="dlg" style="text-align:center"><div>${mascot(110, "cheer", "cheer")}</div><h3>Étape ${d.k} validée</h3>
+    return `<div class="overlay center"><div class="dlg" style="text-align:center"><div class="joy">${mascot(124, "cheer", "cheer")}</div><h3>Étape ${d.k} validée</h3><p class="joyl">${esc(voice().up)}</p>
       <p style="font-size:16px;font-weight:700;line-height:1.45">${d.gained ? `+${d.gained} XP. ` : "Tu avais déjà reçu l'XP de cette étape : elle n'est donnée qu'une fois. "}${nx && cur ? `L'étape ${nx.id}, « ${esc(nx.name)} », est ouverte.` : !cur ? "Ce que tu avais déclaré est maintenant vérifié." : ""}</p>
       ${nx && cur ? `<button class="cta" data-act="seeStep" data-k="${nx.id}">Voir l'étape ${nx.id}</button>` : ""}<button class="cta ghost" style="margin-top:10px" data-act="closeDlg">Fermer</button></div></div>`; }
   if (d.kind === "missed") {
@@ -3755,7 +3854,7 @@ function playerView() {
     return `<div class="player rest">${pHead(pl)}
       <div class="body"><div class="count">${pl.paused ? "En pause" : "Récupération"}</div>
         <div class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" stroke="#2B2E36" stroke-width="6" fill="none"/><circle cx="50" cy="50" r="45" stroke="#E0B13A" stroke-width="6" fill="none" stroke-linecap="round" stroke-dasharray="${(282.7 * frac).toFixed(1)} 282.7"/></svg><div class="v">${left}</div></div>
-        <div class="count">Ensuite</div><h2>${esc(ns.x.name)}</h2>${pSide(ns)}<div class="ramt">${esc(ns.x.amount)}</div></div>
+        <div class="count">Ensuite</div><h2>${esc(ns.x.name)}</h2>${pSide(ns)}<div class="ramt">${esc(ns.x.amount)}</div>${coachRow(pl)}</div>
       <div class="foot">${askFoot(pl)}${pl.paused ? RESUME : `<button class="cta" data-act="skipRest">Passer le repos</button>`}</div></div>`;
   }
   if (s.part === "tech") return techStepView(pl, s);
@@ -3765,7 +3864,6 @@ function playerView() {
   const tag = s.part === "warm" ? `<span class="phase">Échauffement obligatoire</span>` : s.part === "cool" ? `<span class="phase cool">Tenu, sans rebond</span>` : "";
   const head = `<div class="phl">${tag}<span class="count">${count}</span></div>`;
   const links = `<div class="plinks"><button class="lnk" data-pdemo="1">Conseils et démo</button>${main ? `<button class="lnk" data-act="dislikeP">Je n'aime pas</button>` : ""}</div>`;
-  const cheer = main && cheerLine(pl) ? `<div class="pcheer">${cheerLine(pl)}</div>` : "";
   // chrono en marche, compte à rebours ou pause : écran de l'effort, lisible de loin (consignes de sécurité lues avant de lancer)
   if (live) {
     const ready = pl.phase === "ready", next = ready && pl.left > 5;
@@ -3774,7 +3872,7 @@ function playerView() {
         <div class="pstate">${pl.paused ? "En pause" : next ? "Ensuite" : ready ? "Place-toi" : ""}</div>
         <h2>${esc(x.name)}</h2>${pSide(s)}
         <div class="amt${ready && !pl.paused ? " cd" : ""}" role="timer">${pl.left}${ready ? "" : "<small> s</small>"}</div>
-        <div class="pcue">${esc(x.cues[0])}</div>${ready ? cheer : ""}${links}</div>
+        <div class="pcue">${esc(x.cues[0])}</div>${coachRow(pl)}${links}</div>
       <div class="foot">${ready ? askFoot(pl) : ""}${pl.paused ? RESUME : ready ? `<button class="cta ghost" data-act="startNow">${ico("timer")}Lancer tout de suite</button>` : `<button class="cta ghost" data-act="stopEarly">${ico("check")}J'ai fini</button>`}</div></div>`;
   }
   const fig = hasDemo(x) ? `<div class="bigfig">${demoBox(x, 150, s.side)}</div>` : "";
@@ -3784,12 +3882,13 @@ function playerView() {
   return `<div class="player">${pHead(pl)}
     <div class="body">
       ${head}${cold}${s.part === "warm" && s.i === 0 ? `<div class="small safety">${SAFETY}</div>` : ""}
-      ${pl.paused ? PAUSED : ""}${cheer}
+      ${pl.paused ? PAUSED : ""}
       ${fig}
       <h2>${esc(x.name)}</h2>
       ${pSide(s)}
       <div class="amt">${pAmt(x)}</div>
       ${cues}
+      ${coachRow(pl)}
       ${links}
     </div>
     <div class="foot">${pl.paused ? RESUME
@@ -3804,10 +3903,11 @@ function fitPlayer() {
 }
 function cheerLine(pl) {
   const s = pl.steps[pl.k], w = pl.w, mains = pl.steps.filter(z => z.part === "main"), j = mains.indexOf(s);
-  if (j === mains.length - 1) return "Dernier exercice. Donne tout !";
-  if (w.rounds > 1 && s.r === w.rounds - 1 && s.i === 0 && !s.sideLbl?.endsWith(sideOrder()[1])) return "Dernier tour !";
-  if (j === 0) return "C'est parti. Le plus dur, c'était de commencer.";
-  if (j === Math.floor(mains.length / 2)) return "Déjà la moitié. Continue comme ça.";
+  const v = voice();
+  if (j === mains.length - 1) return v.end;
+  if (w.rounds > 1 && s.r === w.rounds - 1 && s.i === 0 && !s.sideLbl?.endsWith(sideOrder()[1])) return v.round;
+  if (j === 0) return v.first;
+  if (j === Math.floor(mains.length / 2)) return v.half;
   return "";
 }
 
@@ -4338,7 +4438,7 @@ function doReset() {
   document.getElementById("content").scrollTop = 0; window.scrollTo(0, 0);
 }
 // accès pour les tests automatiques (dev/tests/lot1test.py)
-window.__tkd = { get P() { return P; }, get S() { return S; }, beltOf, PATH, GOALS, EDU, eduRes, techFor, techChecks, has3d, POWER, jumpsIn, filmDefect, filmSave, fixFor, open3dList, openKick3d, stepState, canValidate, jumpsOk, critDone, critLevel, placeFromBilan, floors, Game, planFor, forceDays, buildSchedule, applyProgress, personal, buildSteps, isClub, isHome, epochDay, fromEpochDay, dowE, sideText, hasDemo, EXERCISES, WARMUP, STRETCHES, render, save, STORE,
+window.__tkd = { VOICE, coachIn, offAct, get P() { return P; }, get S() { return S; }, beltOf, PATH, GOALS, EDU, eduRes, techFor, techChecks, has3d, POWER, jumpsIn, filmDefect, filmSave, fixFor, open3dList, openKick3d, stepState, canValidate, jumpsOk, critDone, critLevel, placeFromBilan, floors, Game, planFor, forceDays, buildSchedule, applyProgress, personal, buildSteps, isClub, isHome, epochDay, fromEpochDay, dowE, sideText, hasDemo, EXERCISES, WARMUP, STRETCHES, render, save, STORE,
   stepKey, resumable, libResults, isTraining, clubUndoable, TIPS, TOUR, CUES, PATH_PROF, ITEMS, message, SEXES, SEX_WHY, skinHex, avLook, avBody, HAIRS, SKIN_STOPS, saveText, readSave };
 if (!P.log.length) log("Appli ouverte pour la première fois");
 appRefresh(); save(); render(); checkUpdate();
