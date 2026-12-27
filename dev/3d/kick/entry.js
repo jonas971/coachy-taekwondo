@@ -6,6 +6,7 @@ import { KICK_BY_NAME } from './kicks.js';
 import { cpuSkin as cpuSkinRef, setBelt, setLook } from './body.js';
 import { LOOK } from './dobok.js';
 import { FilmUI, advice, reference, MEASURED, doubt } from './film.js';
+import { ERRORS, phaseTime } from './errors.js';
 import { jointReport } from './anim.js';
 import { analyse, fromLandmarks } from './filmcore.js';
 
@@ -13,7 +14,7 @@ const K = { ok: null, kicks: KICK_ORDER.map(id => ({ id, name: KICKS[id].name, f
 let engine = null, ui = null, mini = null, film = null;
 function webglOk() { try { const c = document.createElement('canvas'); return !!c.getContext('webgl2'); } catch (e) { return false; } }
 // nom du parcours -> démo : table de kicks.js, sinon le nom du coup lui-même (un nouveau coup est ainsi trouvé tout seul)
-K.idOf = x => (KICKS[x] ? x : KICK_BY_NAME[x] || Object.keys(KICKS).find(id => !id.startsWith('d_') && KICKS[id].name === x) || null);
+K.idOf = x => (KICKS[x] && !x.includes('~') ? x : KICK_BY_NAME[x] || Object.keys(KICKS).find(id => !id.startsWith('d_') && !id.includes('~') && KICKS[id].name === x) || null);
 K.has = x => !!K.idOf(x);
 K.ready = (async () => {
   if (!webglOk() || typeof DecompressionStream === 'undefined' || !document.getElementById('body3d')) { K.ok = false; return false; }
@@ -39,6 +40,7 @@ K.open = async (o = {}) => {
   if (mini) mini.stop();
   ui.open({ ...o, kick: K.idOf(o.kick) || 'tuit', list: (o.list || [o.kick]).map(K.idOf).filter(Boolean) });
   if (o.onClose) ui.onClose = o.onClose;
+  ui.blocDone = o.blocs && o.blocs.done; ui.onBloc = o.blocs && o.blocs.toggle;
   // « Me filmer » (lot Vidéo) : prend la place du visualiseur, qui revient à la fermeture sur le même coup
   ui.onFilm = st => {
     const F = o.film || {}, done = ui.onClose; ui.onClose = null; ui.close();
@@ -50,6 +52,11 @@ K.open = async (o = {}) => {
 K.close = () => film && film.el ? film.back() : ui && ui.close();   // retour Android : de la mesure au guide, puis au coup
 // petite vue en boucle (lecteur de séance) : K.mini(emplacement, { kick, leg, sex, speed }) ; K.mini(null) l'arrête
 K.mini = (slot, o) => { if (!K.ok || !mini) return false; if (slot) applyBelt(o || {}); mini.mount(slot, o); return true; };
+// image fixe de l'avatar : K.poster('f_540', { w, h, leg, sex, look }) -> data:image/webp ; null si le visualiseur est ouvert
+K.poster = (id, o = {}) => {
+  id = K.idOf(id); if (!K.ok || !id || K.isOpen()) return null;
+  applyBelt(o); const u = engine.poster({ ...o, id }); if (mini && mini.el && mini.el.isConnected) { mini.loaded = false; mini.draw(); } return u;
+};
 K.isOpen = () => !!((ui && ui.el) || (film && film.el));
 // accès de test : boucle arrêtée, rendu à la demande, contrôles automatiques
 K._debug = {
@@ -63,6 +70,7 @@ K._debug = {
   checks: (id, sex = 'm') => engine.checks(id, sex),
   keyTimes: id => engine.timeline(id, ui ? ui.st.sex : 'm').T,
   info: id => { const k = KICKS[id], T = engine.timeline(id, 'm').T; return { turn: k.turn || 0, pre: k.pre || 0, land: k.land != null ? T[k.land] : null, impact: k.impact != null ? T[k.impact] : null, rot: k.rot || null, air: k.air ? [T[k.air[0]], T[k.air[1]]] : null, dur: T[T.length - 1] }; },
+  errors: () => Object.fromEntries(Object.entries(ERRORS).map(([k, l]) => [k, l.map(e => ({ name: e.name, at: e.at, mark: e.mark, t: phaseTime(KICKS[k], engine.timeline(k, 'm').T, e.at) }))])),
   phases: id => KICKS[id].phases.map(p => ({ name: p.name, t0: engine.timeline(id, 'm').T[p.from], t1: engine.timeline(id, 'm').T[p.to] })),
   low: (id, t) => {
     const E = engine, tl = E.timeline(id, 'm'), mesh = E.meshes.m;

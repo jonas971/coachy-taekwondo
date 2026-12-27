@@ -884,6 +884,31 @@
   .big .floor .cta{margin-top:8px!important}
   /* moins d'animations demandé par le téléphone : tout arrive en place d'un coup */
   @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0s!important}.confw{display:none}}
+  /* ---------------- le personnage 3D dans les écrans (27/12/2026) : but sur le tapis, vignettes des coups, étapes ---------------- */
+  .fig{display:block;opacity:0}.fig[src]{opacity:1;transition:opacity .25s}
+  @media (prefers-reduced-motion:reduce){.fig[src]{transition:none}}
+  .goalbox{position:relative;margin:12px 16px 0;background:var(--mat);border-radius:14px;color:#fff;display:flex;flex-direction:column;isolation:isolate}
+  .goalbox::before{content:"";position:absolute;inset:auto 0 0 0;height:44px;background:var(--mat-d);border-radius:0 0 14px 14px;z-index:-1}
+  .goalbox .goal.slim{border:0;margin:0;width:100%;padding:11px 14px 10px;color:#fff;align-items:center;min-height:98px}
+  .goalbox.has .goal.slim{padding-right:142px}
+  .goalbox .goal.slim b{font-family:var(--display);font-size:24px;line-height:1.02;margin:1px 0 4px}
+  .goalbox .goal.slim small{color:#E3EAF2;white-space:normal}.goalbox .goal.slim>.ico,.goalbox .goal.slim>.gdots{display:none}
+  .goalbox .goal.slim .stnum{display:none}
+  .goalbox .k3dcard.slim{border:0;width:100%;margin:0;padding:0 14px;height:44px;color:#fff;gap:10px}
+  .goalbox .k3dcard.slim .k3i{display:none}.goalbox .k3dcard.slim b{display:inline;font-family:inherit;font-size:15px;line-height:1.2}
+  .goalbox .k3dcard.slim small{color:#D3DDE8;display:none}.goalbox .k3dcard>.ico{color:#fff;order:-1;width:18px}
+  .gfig{position:absolute;right:2px;bottom:6px;width:150px;height:150px;pointer-events:none;filter:drop-shadow(0 10px 5px rgba(16,28,44,.32))}
+  .big .goalbox.has .goal.slim{padding-right:14px}.big .gfig{display:none}.big .goalbox .k3dcard.slim{height:auto;min-height:46px}
+  .stp .sfig{flex-shrink:0;width:78px;height:78px;margin:-2px -4px -2px -6px;align-self:center}.stp.lock .sfig[src]{opacity:.5;filter:grayscale(1)}
+  .stp.cur .sfig{width:92px;height:92px}.big .stp .sfig{display:none}
+  .k3dbtn{flex-direction:column;align-items:stretch;gap:8px;padding:8px 8px 10px;width:138px;border-radius:14px;justify-content:flex-start}
+  .k3dbtn i{position:relative;width:100%;height:104px;border-radius:10px;background:var(--mat);overflow:hidden}
+  .k3dbtn i::before{content:"";position:absolute;inset:auto 0 0 0;height:26px;background:var(--mat-d)}
+  .k3dbtn i .fig{position:absolute;left:50%;top:0;margin-left:-58px;width:116px;height:104px}
+  .k3dbtn i svg{position:absolute;right:6px;bottom:5px;width:18px;height:18px}.k3dbtn .fig~svg{z-index:1}
+  .foldh .grow:has(.fthumb){display:grid;grid-template-columns:52px 1fr;column-gap:12px;align-items:center}
+  .fthumb{grid-row:1/3;width:52px;height:52px;border-radius:10px;background:var(--mat-l);display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .fthumb img,.fthumb svg{max-height:50px;width:auto}.fthumb~b{align-self:end}.fthumb~.small{align-self:start}
 </style>
 </head>
 <body>
@@ -1965,7 +1990,7 @@ function fresh() {
     // lot Ergonomie : séance interrompue (voir keepSession), séances partielles { jour: [étapes faites, étapes prévues] }, bilan proposé après la 1re séance
     resume: null, partial: {}, bilanAsk: false, updLater: null,
     // lot style : club un jour non prévu (jours), et de quoi annuler la dernière validation du club (voir clubDone)
-    clubOnce: [], clubUndo: null, film: {},
+    clubOnce: [], clubUndo: null, film: {}, blocs: {},
     // lot 2b : coups visés (« Où veux-tu aller ? », 1 à 3 ids de GOALS)
     goals: [...DEFAULT_GOALS],
     body: { age: null }, prog: {}, mlvl: {}, qsets: {}, upg: {}, records: [], xpDays: {}, recapSeen: -1, recapNotif: -1,
@@ -1997,7 +2022,7 @@ P.tkd.leg ??= "?"; P.tkd.floor ??= []; P.tkd.space ??= false; P.tkd.club ??= [];
 if (!Array.isArray(P.tkd.floor)) P.tkd.floor = P.tkd.floor ? [P.tkd.floor] : [];   // lot 2b : un ancien sol simple devient une liste
 { const pr = P.profile; pr.steps ??= 0; pr.chestsOpened ??= 0; pr.items ??= []; pr.equipped ??= []; pr.weekBonus ??= -1; pr.trainDays ??= []; pr.clubDays ??= []; pr.themes ??= ["night"]; pr.theme ??= "night"; pr.prestige ??= 0; P.settings.sound ??= true; P.settings.tips ??= true; P.settings.dumbbells ??= false; P.settings.auto ??= true; P.tipShown ??= -1; }
 // lot Ergonomie : séance à reprendre ; présentation en 6 écrans (une présentation commencée avec les anciens écrans repart du début, pour ne sauter ni l'âge ni le sol)
-P.resume ??= null; P.partial ??= {}; P.bilanAsk ??= false; P.updLater ??= null; P.clubOnce ??= []; P.clubUndo ??= null; P.film ??= {}; delete P.grade;
+P.resume ??= null; P.partial ??= {}; P.bilanAsk ??= false; P.updLater ??= null; P.clubOnce ??= []; P.clubUndo ??= null; P.film ??= {}; P.blocs ??= {}; delete P.grade;
 if (P.obV !== 2) { if (!P.onboarded) P.obStep = 0; P.obV = 2; }
 const S = {
   upd: { st: "idle" },
@@ -2407,6 +2432,7 @@ function render() {
   if (S.map && S.mapScroll) { const m = document.getElementById("mapsc"); if (m) { const me = m.querySelector(".mapme"); m.scrollTop = me.offsetTop - m.clientHeight / 2; } S.mapScroll = false; }
   if (use3d()) D3.sync();
   mountKickMini();
+  fillFigs();
   fitPlayer();
 }
 
@@ -2556,9 +2582,9 @@ function todayView() {
       ${training ? `<div class="safety slim">${sessSafeLines(w).map(esc).join("<br>")}</div>` : ""}
       ${fold("sess", `<b>Contenu de la séance</b><span class="small">${esc(sessParts(w))}</span>`, sessRows(w), false, "sessfold")}
     </div>`;
-  const nxt = levelReward(level + 1), sessLeft = Math.max(1, Math.ceil((need - inL) / 70));
   // texte agrandi (réglage du téléphone) : la séance passe avant « Mon but » et « Coups en 3D », pour que son bouton reste à l'écran
-  const goals = goalCard() + k3dCard("today"), bigT = document.body.classList.contains("big");
+  const gf = fig(myGoals()[0].name, 150, 150, "gfig");
+  const goals = `<div class="goalbox${gf ? " has" : ""}">${goalCard()}${k3dCard("today")}${gf}</div>`, bigT = document.body.classList.contains("big");
   return `
     <div class="hero">
       <div class="top">
@@ -2566,8 +2592,7 @@ function todayView() {
         <div class="pills"><span class="pill xp">${ico("bolt", "fill")}${p.xp} XP</span><span class="pill jk">${ico("shield", "fill")}${p.jokers} joker${p.jokers > 1 ? "s" : ""}</span></div>
       </div>
       <button class="lvlbtn nextrw" data-act="openLevels" aria-label="Niveaux et récompenses"><span class="lvl"><span>Niveau ${level} · ${Game.levelTitle(level)}</span><span>${inL}/${need} XP</span></span>
-        <span class="bar"><span style="width:${Math.round(Game.levelProgress(p.xp) * 100)}%"></span></span>
-        <small>Niveau ${level + 1} : ${esc(levelRewardLabel(nxt))}, environ ${sessLeft} entraînement${sessLeft > 1 ? "s" : ""}</small></button>
+        <span class="bar"><span style="width:${Math.round(Game.levelProgress(p.xp) * 100)}%"></span></span></button>
       <div class="week">${DAY_LETTERS.map((L, i) => { const d = monday + i, dn = Game.done(d), jk = p.jokerDays.includes(d), tr = isTraining(d), cl = isClub(d);
         return `<div class="wd ${d === e ? "today" : ""}">${L}<div class="dot ${cl ? "club" : ""} ${dn ? "done" : jk ? "joker" : tr ? "" : "rest"}" title="${cl ? "Club" : tr ? "Séance maison" : "Repos"}">${dn ? ico("check") : jk ? ico("shield", "fill") : ""}</div></div>`; }).join("")}</div>
       ${heroBelt()}
@@ -2705,7 +2730,7 @@ function kick3dButtons(names, withSrc = true) {
   if (!list.length) return "";
   // lot 3D-3 : figures avancées (360 tolyo sauté, 540, 540 momdolyo, cheat 720, butterfly twist) = démos pour comprendre, au club seulement
   const club = list.map(n => kick3dInfo(n)).filter(k => k && k.club);
-  return `<div class="k3dbtns">${list.map(n => { const k = kick3dInfo(n); return `<button class="k3dbtn${k && k.club ? " club" : ""}" data-act="kick3d" data-kick="${esc(n)}"><i><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></i><span>${esc(n)}<small>Voir en 3D${koTag(n)}</small>${k && k.club ? `<em class="k3club">au club seulement</em>` : ""}</span></button>`; }).join("")}</div>`
+  return `<div class="k3dbtns">${list.map(n => { const k = kick3dInfo(n); return `<button class="k3dbtn${k && k.club ? " club" : ""}" data-act="kick3d" data-kick="${esc(n)}"><i>${fig(n, 116, 104)}<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></i><span>${esc(n)}<small>${koTag(n).replace(/^[ ,·]+/, "") || "Voir en 3D"}${k && blocsOk(k.id).length ? ` · ${blocsOk(k.id).length}/5` : ""}</small>${k && k.club ? `<em class="k3club">au club seulement</em>` : ""}</span></button>`; }).join("")}</div>`
     + (club.length && withSrc ? kick3dSrc(names) : "");
 }
 function kick3dSrc(names) {
@@ -2746,9 +2771,32 @@ function fixFor() {
 const kickById = id => K3D.kicks.find(k => k.id === id);
 function openKick3d(kick, list, leg) {
   if (!K3D) return;
-  K3D.open({ kick, list: list || [kick], leg: leg || kickLeg(), sex: avBody(), look: avLook(), onClose: () => { if (S.player) render(); },
+  K3D.open({ kick, list: list || [kick], leg: leg || kickLeg(), sex: avBody(), look: avLook(), onClose: () => { if (S.player || S.step != null) { S.keepScroll = true; render(); } else fillFigs(); },
     // lot Vidéo : seules les mesures sont gardées (10 dernières par coup), jamais la vidéo
-    film: { last: id => (P.film[id] || []).filter(m => m.s !== 0).at(-1) || null, save: filmSave } });
+    film: { last: id => (P.film[id] || []).filter(m => m.s !== 0).at(-1) || null, save: filmSave },
+    blocs: { done: blocsOk, toggle: (id, q) => { const l = blocsOk(id); P.blocs[id] = l.includes(q) ? l.filter(x => x !== q) : [...l, q]; save(); } } });
+}
+// « Le coup en morceaux » : morceaux que Jonas dit réussir, par coup
+const blocsOk = id => Array.isArray(P.blocs[id]) ? P.blocs[id].filter(q => ["depart", "appel", "air", "frappe", "land"].includes(q)) : [];
+// ---- images du personnage 3D (27/12/2026) : l'avatar de la personne, sa ceinture, le geste à l'impact, sans fond.
+// Calculées sur le téléphone quand il a le temps, une par une, puis gardées (30 au plus, 6 Ko environ chacune) : rien de plus à télécharger.
+const FIGK = "coachy_fig_1", FIG = new Map((() => { try { return JSON.parse(localStorage.getItem(FIGK)) || []; } catch (e) { return []; } })());
+let figT = 0;
+function fig(name, w, h, cls = "") {
+  const id = K3D && K3D.ok === true ? K3D.idOf(name) : null; if (!id) return "";
+  const key = [id, w, h, avBody(), kickLeg(), P.tkd.belt, ...Object.values(avLook())].join("|"), src = FIG.get(key);
+  return `<img class="fig ${cls}" alt="" width="${w}" height="${h}" data-fig="${esc(key)}"${src ? ` src="${src}"` : ""}>`;
+}
+function fillFigs() {
+  clearTimeout(figT); const el = document.querySelector("img[data-fig]:not([src])");
+  if (!el || !K3D || K3D.ok !== true || K3D.isOpen() || S.player) return;
+  figT = setTimeout(() => { const key = el.dataset.fig, [id, w, h] = key.split("|"); let u = null;
+    try { u = K3D.poster(id, { w: +w, h: +h, sex: avBody(), leg: kickLeg(), look: avLook() }); } catch (e) {}
+    if (!u) { el.removeAttribute("data-fig"); return fillFigs(); }
+    FIG.set(key, u); while (FIG.size > 30) FIG.delete(FIG.keys().next().value);
+    document.querySelectorAll("img[data-fig]:not([src])").forEach(e => { if (e.dataset.fig === key) e.src = u; });
+    try { localStorage.setItem(FIGK, JSON.stringify([...FIG])); } catch (e) {}
+    fillFigs(); }, 60);
 }
 // la 3D (WebGL) arrive après le premier rendu : on redessine pour faire apparaître les boutons et la vue du lecteur
 if (K3D) K3D.ready.then(() => render());
@@ -3013,10 +3061,12 @@ function bilanView() {
 // carte « Mon but » de l'accueil, sur une ligne : le premier coup visé, l'étape en cours et ses critères (le détail est dans le parcours)
 function goalCard() {
   const k = P.path.step, st = PATH[k], pr = stepProgress(k), gs = myGoals(), g0 = gs[0];
-  const status = st.validate ? `${pr.n}/${pr.of} ${st.validate === "self" ? "vérifiés" : "validés par ton prof"}${pr.tv ? ` · ${pr.tv} à vérifier` : ""}` : "au club";
+  const status = st.validate ? `${pr.n}/${pr.of} ${st.validate === "self" ? "vérifiés" : "validés"}${pr.tv ? ` · ${pr.tv} à vérifier` : ""}` : "au club";
   return `<button class="goal slim" data-act="openPath">${stepBadge(k, "cur")}<span class="grow"><small>Mon but${gs.length > 1 ? `, et ${gs.length - 1} autre${gs.length > 2 ? "s" : ""}` : ""}</small><b>${esc(g0.name)}</b>
-    <small>Étape ${k} en cours · ${status}</small></span>${st.validate ? `<span class="gdots">${st.crit.map(c => `<i class="${critDone(c) ? "on" : critTop(c) ? "half" : ""}"></i>`).join("")}</span>` : ""}${ico("right")}</button>`;
+    <small>Étape ${k} · ${status}</small></span>${st.validate ? `<span class="gdots">${st.crit.map(c => `<i class="${critDone(c) ? "on" : critTop(c) ? "half" : ""}"></i>`).join("")}</span>` : ""}${ico("right")}</button>`;
 }
+const STEP_FIG = { 2: "360 crescent", 3: "Tuyo yop tchagui", 5: "Tuyo momdolyo tchagui", 6: "540" };
+const stepFig = st => K3D && K3D.ok === true ? st.kicks.find(n => n === STEP_FIG[st.id] && K3D.has(n)) || st.kicks.find(n => K3D.has(n)) || "" : "";
 function pathView() {
   const gs = myGoals();
   return `<div class="pad">
@@ -3027,7 +3077,7 @@ function pathView() {
       const tags = `<span class="ststate ${s}">${s === "ok" ? ico("check") : s === "lock" ? ico("lock") : ""}${STATE_LBL[s]}</span>${gl.length ? `<span class="goaltag">${ico("target")}ton but</span>` : ""}${k === 6 ? `<span class="clubtag">au club</span>` : ""}${onWay(k) ? "" : `<span class="offtag">après tes buts</span>`}`;
       // l'étape en cours : la bande avance avec les critères acquis
       const p = s === "ok" || s === "decl" ? 1 : cur && pr.of ? pr.n / pr.of : 0;
-      return `<button class="stp ${s}${onWay(k) ? " way" : ""}" data-step="${k}" style="--bc:${PATH_BELT[k] || "transparent"};--p:${p.toFixed(2)}"${cur ? ' aria-current="step"' : ""}>${stepBadge(k, s)}<span class="grow"><span class="stn">Étape ${k} · ${esc(st.name)}</span><span class="sttags">${tags}</span><span class="stk" style="display:block">${esc(st.kicks.join(", "))}</span>${cur && st.validate ? `<span class="stprog"><span class="gdots">${st.crit.map(c => `<i class="${critDone(c) ? "on" : critTop(c) ? "half" : ""}"></i>`).join("")}</span>${pr.n} critère${pr.n > 1 ? "s" : ""} sur ${pr.of} ${st.validate === "self" ? "vérifié" : "validé"}${pr.n > 1 ? "s" : ""}</span>` : ""}</span>${ico("right")}</button>`; }).join("")}</div>
+      return `<button class="stp ${s}${onWay(k) ? " way" : ""}" data-step="${k}" style="--bc:${PATH_BELT[k] || "transparent"};--p:${p.toFixed(2)}"${cur ? ' aria-current="step"' : ""}>${stepBadge(k, s)}<span class="grow"><span class="stn">Étape ${k} · ${esc(st.name)}</span><span class="sttags">${tags}</span><span class="stk" style="display:block">${esc(st.kicks.join(", "))}</span>${cur && st.validate ? `<span class="stprog"><span class="gdots">${st.crit.map(c => `<i class="${critDone(c) ? "on" : critTop(c) ? "half" : ""}"></i>`).join("")}</span>${pr.n} critère${pr.n > 1 ? "s" : ""} sur ${pr.of} ${st.validate === "self" ? "vérifié" : "validé"}${pr.n > 1 ? "s" : ""}</span>` : ""}</span>${fig(stepFig(st), 78, 78, "sfig") || ico("right")}</button>`; }).join("")}</div>
     ${glist(`<div class="card wayto"><div class="row"><b class="grow">Où veux-tu aller ?</b><button class="lnk" data-act="openGoals">Changer</button></div>
       <div class="gchips">${gs.map(g => `<span class="gchip">${ico("target")}${esc(g.name)}<small>étape ${g.step}</small></span>`).join("")}</div></div>
     <button class="card row lvcard" data-act="openBilan"><span class="rwi jk" style="width:40px;height:40px">${ico("check")}</span><span class="grow"><b>Ce que je sais déjà faire</b><span class="small">Je te place à la bonne étape</span></span>${ico("right")}</button>
@@ -3124,13 +3174,14 @@ function libResults() {
   items.sort((a, b) => (P.liked.includes(b.name) - P.liked.includes(a.name)) || ("EFGHWS".indexOf(a.fam) - "EFGHWS".indexOf(b.fam)) || (a.diff - b.diff));
   if (!items.length && tech.n) return tech.html;
   if (!items.length) return `<div class="libempty">${mascot(80, "sad", "rest")}<p><b>Rien ne correspond.</b><br>Essaie un autre mot ou retire un filtre.</p><button class="cta ghost" style="height:44px;font-size:15px" data-act="libClear">Tout afficher</button></div>`;
+  const FAM_FIG = { G: "d_arme_tuit", H: "d_pivot180", W: "d_elan_pointe" };
   const libRow = x => {
     const liked = P.liked.includes(x.name), off = P.disliked.includes(x.name), noDb = x.eq === "D" && !P.settings.dumbbells, noSp = x.space && !P.tkd.space;
     return `<div class="libr ${off ? "off" : ""}" data-libdemo="${x.id}"><div class="mb an">${demoThumb(x)}</div><div class="grow"><div class="n">${esc(x.name)}</div><div class="small">${esc(famName(x.fam))} · ${x.eq === "D" ? "haltères" : "poids du corps"}${hasDemo(x) ? " · démo 3D" : ""}${off ? " · écarté" : noDb ? " · active les haltères" : noSp ? " · demande plus d'espace" : x.kind === "ex" && upgradedAway(x) ? ` · remplacé par ${esc(P.upg[x.name].toLowerCase())}` : ""}</div>${x.kind === "ex" ? diffBars(x.diff) : ""}</div><button class="heart ${liked ? "on" : ""}" data-like="${esc(x.name)}" aria-label="${liked ? "Retirer des favoris" : "Ajouter aux favoris"}" aria-pressed="${liked}">${ico("heart", liked ? "fill" : "")}</button></div>`;
   };
   // « Tous », sans recherche : une ligne repliée par famille (moins de défilement) ; recherche ou filtre : la liste directe
   if (L.group === "all" && !q.length) return `<div class="small" style="margin:4px 0 6px">${items.length} exercices, rangés par famille</div>`
-    + glist([..."EFGHWS"].map(f => { const l = items.filter(x => x.fam === f); return l.length ? fold("lib" + f, `<b>${esc(f === "W" ? "Échauffement" : f === "S" ? "Étirements" : famName(f))}</b><span class="small">${l.length} exercice${l.length > 1 ? "s" : ""}</span>`, l.map(libRow).join("")) : ""; }).join(""));
+    + glist([..."EFGHWS"].map(f => { const l = items.filter(x => x.fam === f); return l.length ? fold("lib" + f, `${(h => h ? `<i class="fthumb" aria-hidden="true">${h}</i>` : "")((x => x ? demoThumb(x) : fig(FAM_FIG[f] || "", 52, 52))(l.find(hasDemo)))}<b>${esc(f === "W" ? "Échauffement" : f === "S" ? "Étirements" : famName(f))}</b><span class="small">${l.length} exercice${l.length > 1 ? "s" : ""}</span>`, l.map(libRow).join("")) : ""; }).join(""));
   const ex = (q.length ? `<div class="exh">Exercices · ${items.length}</div>` : `<div class="small" style="margin:4px 0 6px">${items.length} exercice${items.length > 1 ? "s" : ""}</div>`) + glist(items.map(libRow).join(""));
   return "all T".includes(L.group) ? tech.html + ex : ex + tech.html;
 }

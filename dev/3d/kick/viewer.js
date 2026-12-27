@@ -10,8 +10,11 @@ import { DRILLS, DRILL_ORDER } from './drills.js';
 import { FIGURES, FIGURE_ORDER } from './figures.js';
 import { JUMPS, JUMP_ORDER } from './jumps.js';   // coups sautés sans rotation (étape 3)
 import { POWER, POWER_ORDER } from './power.js';   // détente (lot « Vitesse et détente »)
+import { ERRORS, buildErrors, phaseTime } from './errors.js';   // erreurs fréquentes
+import { blocsOf } from './blocs.js';   // le coup en morceaux
 // éducatifs et Momdolyo tchagui (lot 3D-2), figures avancées (lot 3D-3, au club seulement) : même format, même moteur
 Object.assign(KICKS, DRILLS, FIGURES, JUMPS, POWER);
+buildErrors(KICKS);
 for (const id of [...DRILL_ORDER, ...JUMP_ORDER, ...FIGURE_ORDER, ...POWER_ORDER]) if (!KICK_ORDER.includes(id)) KICK_ORDER.push(id);
 
 const C = { ink: '#16181D', chalk: '#EDEEF1', hong: '#C8102E', chung: '#0B4DA2', volt: '#E0B13A', mute: '#5F6472' };
@@ -30,9 +33,9 @@ class Engine {
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping; this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.domElement.style.cssText = 'width:100%;height:100%;display:block;touch-action:none';
     this.camera = new THREE.PerspectiveCamera(30, 1, 0.05, 60);
-    this.scene = new THREE.Scene();
+    this.scene = new THREE.Scene(); this.sky = new THREE.Color('#C9D0DA');   // au-dessus du mur : même teinte (vue double, écran étroit)
     this.world = new THREE.Group(); this.scene.add(this.world);
-    this.setupScene();
+    this.setupScene(); this.scene.background = this.sky;
     // silhouettes construites à la première utilisation (une seule sert en général)
     this.meshes = {};
     for (const sx of ['m', 'f']) Object.defineProperty(this.meshes, sx, { configurable: true, enumerable: false, get: () => {
@@ -233,6 +236,32 @@ class Engine {
     }
     return labels;
   }
+  // image fixe du personnage, fond transparent (vignettes et affiches de l'appli) ; remet ensuite le moteur comme il était
+  poster({ id, t, leg = 'R', sex = 'm', w = 160, h = 160, view = 'cote', pad = 1 }) {
+    const was = { id: this.id, sex: this.sex, leg: this.leg, pos: this.camera.position.clone(), tgt: this.controls.target.clone(), v: this.viewName, t: this.cur && this.cur.t };
+    const env = this.scene.children.filter(o => o !== this.world && !o.isLight), vis = env.map(o => o.visible), r = this.renderer, size = [r.domElement.width, r.domElement.height], pr = r.getPixelRatio();
+    this.setKick(id, sex, leg); const T = this.tl.T, k = KICKS[id]; t = t ?? (k.impact != null ? T[k.impact] : k.air ? (T[k.air[0]] + T[k.air[1]]) / 2 : T[Math.min(2, T.length - 1)]);
+    this.pose(t); this.updateMarkers([], false, false, false); env.forEach(o => { o.visible = false; }); this.scene.background = null;
+    // cadrage serré sur la pose elle-même
+    this.view(view, w / h); const J = this.cur.out.J, pts = Object.values(J).filter(p => p && p.isVector3), tmp = V();
+    let [x0, x1, y0, y1] = [1e9, -1e9, 1e9, -1e9]; this.camera.aspect = w / h; this.camera.updateProjectionMatrix(); this.camera.updateMatrixWorld(); this.world.updateMatrixWorld(true);
+    for (const p of pts) { tmp.copy(p).applyMatrix4(this.world.matrixWorld).project(this.camera); x0 = Math.min(x0, tmp.x); x1 = Math.max(x1, tmp.x); y0 = Math.min(y0, tmp.y); y1 = Math.max(y1, tmp.y); }
+    const m = 0.055 * pad; x0 -= m * h / w; x1 += m * h / w; y0 -= m; y1 += m * 1.5;
+    const s = Math.max((x1 - x0) / 2, (y1 - y0) / 2), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+    r.setPixelRatio(2); r.setSize(w, h, false); const sh = r.shadowMap.enabled;
+    this.camera.setViewOffset(w, h, (cx - s + 1) / 2 * w, (1 - cy - s) / 2 * h, w * s, h * s); r.render(this.scene, this.camera);
+    let url = r.domElement.toDataURL('image/webp', 0.86); if (!url.startsWith('data:image/webp')) url = r.domElement.toDataURL();
+    this.camera.clearViewOffset(); env.forEach((o, i) => { o.visible = vis[i]; }); this.scene.background = this.sky; r.shadowMap.enabled = sh; r.setPixelRatio(pr); r.setSize(size[0] / pr, size[1] / pr, false);
+    if (was.id) { this.setKick(was.id, was.sex, was.leg); if (was.t != null) this.pose(Math.min(was.t, this.tl.dur)); this.viewName = was.v; this.camera.position.copy(was.pos); this.controls.target.copy(was.tgt); this.camera.lookAt(was.tgt); }
+    return url;
+  }
+  // point surligné (erreurs) : vert sur le bon modèle, rouge sur l'autre
+  mark(key, color) {
+    if (!key) { if (this.markDot) this.markDot.visible = false; return; }
+    const J = this.cur.out.J, m = this.markDot || (this.markDot = (() => { const g = new THREE.Mesh(new THREE.RingGeometry(0.11, 0.145, 44), new THREE.MeshBasicMaterial({ transparent: true, depthTest: false })); g.renderOrder = 6; this.markGrp.add(g); return g; })());
+    const p = J[key] || J.pelvisC; m.visible = true; m.position.copy(p); m.material.color.set(color); m.quaternion.copy(this.camera.quaternion); if (this.world.scale.x < 0) m.scale.x = -1; else m.scale.x = 1;
+    m.material.side = THREE.DoubleSide;
+  }
   render(w, h) {
     const r = this.renderer;
     if (r.domElement.width !== Math.round(w * r.getPixelRatio()) || r.domElement.height !== Math.round(h * r.getPixelRatio())) r.setSize(w, h, false);
@@ -381,7 +410,7 @@ const CSS = `
 .k3d.k3d-phone{inset:11px;border-radius:38px}
 body.app .k3d.k3d-phone{inset:0;border-radius:0}
 body.app .k3d-hd{padding-top:calc(var(--sat,24px) + 10px)}
-body.app .k3d-film{margin-bottom:calc(14px + var(--sab,0px))}
+body.app .k3d-nav{padding-bottom:calc(6px + var(--sab,0px))}
 .k3d *{box-sizing:border-box}
 .k3d button{font:inherit;color:inherit;cursor:pointer}
 .k3d :focus-visible{outline:3px solid ${C.hong};outline-offset:2px}
@@ -424,7 +453,17 @@ body.app .k3d-film{margin-bottom:calc(14px + var(--sab,0px))}
 .k3d-seg button{border:0;background:none;padding:8px 8px;font-weight:800;font-size:13px;font-variant-numeric:tabular-nums}
 .k3d-seg button.on{background:${C.chung};color:#fff}
 .k3d-opts{display:flex;gap:4px;margin:8px 12px 10px;flex-shrink:0}
-.k3d-film{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 12px 14px;min-height:46px;border:0;border-radius:12px;background:${C.ink};font-weight:800;font-size:15px;flex-shrink:0}.k3d .k3d-film{color:#fff;font-weight:800;font-size:15px}.k3d-film svg{width:22px;height:22px}.k3d-film[hidden]{display:none}
+.k3d-nav{display:flex;gap:4px;background:#fff;border-top:1px solid #D9DCE3;padding:6px 8px;flex-shrink:0}
+.k3d .k3d-nav button{flex:1;border:0;background:none;border-radius:12px;min-height:50px;padding:4px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:800;font-size:12.5px;color:#4C5361}
+.k3d .k3d-nav button.on{background:${C.ink};color:#fff}.k3d-nav svg{width:22px;height:22px}.k3d .k3d-nav button[hidden]{display:none}
+.k3d-opts[hidden],.k3d-chips[hidden],.k3d-two[hidden],.k3d-gb[hidden],.k3d-num[hidden]{display:none}
+.k3d-chips{display:flex;gap:6px;margin:8px 0 10px;padding:0 12px;flex-shrink:0;overflow-x:auto;scrollbar-width:none}.k3d-chips::-webkit-scrollbar{display:none}
+.k3d .k3d-chips button{border:2px solid #C9CFD9;background:#fff;border-radius:12px;min-height:44px;padding:0 12px;font-weight:800;font-size:13.5px;white-space:nowrap;display:flex;align-items:center;gap:7px;flex-shrink:0}
+.k3d .k3d-chips button.on{border-color:${C.ink};background:${C.ink};color:#fff}.k3d-chips i{font-style:normal;width:21px;height:21px;border-radius:50%;background:#E1E5EB;color:${C.ink};display:grid;place-items:center;font-size:12px}.k3d-chips .ok i{background:#1E7B45;color:#fff}
+.k3d-two{position:absolute;inset:0;width:100%;height:100%;background:#fff;pointer-events:none}
+.k3d-gb{position:absolute;bottom:8px;font-style:normal;font-weight:800;font-size:14px;color:#fff;border-radius:9px;padding:4px 11px;z-index:3}.k3d-gb.ok{left:8px;background:#1E7B45}.k3d-gb.no{right:8px;background:${C.hong}}
+.k3d-err .k3d-leg{display:none}.k3d-err .k3d-rib{opacity:.55}.k3d .k3d-fix{display:inline;font-size:13.5px}
+.k3d-bb{display:flex!important;gap:8px;margin-top:7px!important}.k3d .k3d-bb button{border:2px solid #C9CFD9;background:#fff;border-radius:10px;min-height:44px;padding:0 12px;font-weight:800;font-size:13.5px}.k3d .k3d-bb button.on{background:#1E7B45;border-color:#1E7B45;color:#fff}
 .k3d-opts button{border:2px solid #D9DCE3;background:#fff;border-radius:10px;padding:6px 2px;font-weight:800;font-size:12.5px;flex:1 0 auto;white-space:nowrap}
 .k3d-opts button.on{border-color:${C.ink};background:${C.ink};color:#fff}
 .k3d-leg{position:absolute;right:8px;top:8px;z-index:2;margin:0;flex-direction:column;border:0;border-radius:9px;background:rgba(255,255,255,.88);box-shadow:0 1px 3px rgba(22,24,29,.18)}
@@ -466,7 +505,7 @@ export class KickUI {
     const id = KICKS[opts.kick] ? opts.kick : 'tuit';
     this.st = {
       id, list: opts.list || [id], sex: opts.sex === 'f' ? 'f' : 'm', leg: opts.leg === 'L' ? 'L' : 'R',
-      t: 0, playing: !opts.paused, speed: opts.speed || 0.5, phases: !!opts.phases, trace: true, ghosts: false, keys: true, view: opts.view || 'cote', wait: false,
+      t: 0, playing: !opts.paused, speed: opts.speed || 0.5, phases: !!opts.phases, trace: true, ghosts: false, keys: true, view: opts.view || 'cote', wait: false, mode: opts.mode || 'coup', n: 0,
     };
     this.uiKey = this.lbKey = ''; this.build(); this.load();
     try { el.querySelector('.k3d-x').focus({ preventScroll: true }); } catch (e) {}
@@ -486,13 +525,14 @@ export class KickUI {
     el.innerHTML = `
       <div class="k3d-hd"><div class="k3d-ttl"><div class="k3d-nm"><b data-k="name"></b><small data-k="ko" lang="ko"></small></div><span data-k="sub"></span><em class="k3d-club" data-k="club" hidden></em></div><button class="k3d-x" data-a="close" aria-label="Fermer">${ICO.close}</button></div>
       ${st.list.length > 1 ? `<div class="k3d-tabs" role="tablist">${st.list.map(k => `<button data-kick="${k}" role="tab">${KICKS[k].name}${KICKS[k].club ? '<i>club</i>' : ''}</button>`).join('')}</div>` : ''}
-      <div class="k3d-stage" data-k="stage"><div class="k3d-views">${[['face', 'Face'], ['cote', 'Côté'], ['dessus', 'Dessus'], ['derriere', 'Derrière']].map(([k, l]) => `<button data-view="${k}" title="${k === 'derriere' ? 'Vue du pratiquant' : ''}">${l}</button>`).join('')}</div><div data-k="labels"></div><div class="k3d-seg k3d-leg" role="group" aria-label="Jambe qui frappe"><button data-leg="L">Gauche</button><button data-leg="R">Droite</button></div><button class="k3d-next" data-a="nextphase" hidden>Phase suivante</button><div class="k3d-src" data-k="src" hidden></div></div>
+      <div class="k3d-stage" data-k="stage"><div class="k3d-views">${[['face', 'Face'], ['cote', 'Côté'], ['dessus', 'Dessus'], ['derriere', 'Derrière']].map(([k, l]) => `<button data-view="${k}" title="${k === 'derriere' ? 'Vue du pratiquant' : ''}">${l}</button>`).join('')}</div><div data-k="labels"></div><canvas class="k3d-two" data-k="two" hidden></canvas><em class="k3d-gb ok" hidden>Bien</em><em class="k3d-gb no" hidden>Erreur</em><div class="k3d-seg k3d-leg" role="group" aria-label="Jambe qui frappe"><button data-leg="L">Gauche</button><button data-leg="R">Droite</button></div><button class="k3d-next" data-a="nextphase" hidden>Phase suivante</button><div class="k3d-src" data-k="src" hidden></div></div>
       <div class="k3d-ph"><div class="k3d-rib"><div class="k3d-segs" data-k="segs"></div><div class="k3d-head" data-k="head"></div><input type="range" min="0" max="1000" step="1" data-k="range" aria-label="Avancer dans le mouvement"></div>
         <div class="k3d-card"><div class="k3d-num" data-k="num"></div><div class="k3d-cue"><b data-k="pname"></b><span data-k="pcue"></span></div></div></div>
       <div class="k3d-ctl"><button class="k3d-step" data-a="back" aria-label="Image précédente">${ICO.prev}</button><button class="k3d-play" data-a="play" aria-label="Lecture"></button><button class="k3d-step" data-a="fwd" aria-label="Image suivante">${ICO.next}</button>
         <div class="k3d-seg" role="group" aria-label="Vitesse">${[[0.25, '0,25×'], [0.5, '0,5×'], [1, '1×']].map(([v, l]) => `<button data-speed="${v}">${l}</button>`).join('')}</div></div>
       <div class="k3d-opts"><button data-opt="phases" title="Mode phases : arrêt à la fin de chaque phase">Phases</button><button data-opt="trace">Trace</button><button data-opt="ghosts">Fantômes</button><button data-opt="keys" title="Points clés sur le corps">Repères</button><button data-opt="src" data-k="srcbtn">Sources</button></div>
-      <button class="k3d-film" data-a="film" hidden><svg viewBox="0 0 24 24"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h9A1.5 1.5 0 0 1 15 7.5v9a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 3 16.5z M15 10.5 21 7v10l-6-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Me filmer et comparer</button>`;
+      <div class="k3d-chips" data-k="chips" hidden></div>
+      <div class="k3d-nav" data-k="nav"><button data-mode="coup"><svg viewBox="0 0 24 24"><path d="M12 2.5 3.5 7v10L12 21.5 20.5 17V7zM3.5 7 12 11.5 20.5 7M12 11.5v10" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg>Le coup</button><button data-mode="blocs"><svg viewBox="0 0 24 24"><path d="M3 5h5v14H3zM9.5 5h5v14h-5zM16 5h5v14h-5z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg>Morceaux</button><button data-mode="err"><svg viewBox="0 0 24 24"><path d="M3 12.5 6.5 16 12 8M15 9l6 6M21 9l-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Erreurs</button><button data-a="film" hidden><svg viewBox="0 0 24 24"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h9A1.5 1.5 0 0 1 15 7.5v9a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 3 16.5z M15 10.5 21 7v10l-6-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Me filmer</button></div>`;
     el.querySelector('[data-k="stage"]').prepend(this.E.renderer.domElement);
     el.addEventListener('click', e => { e.stopPropagation(); this.click(e); });
     for (const ev of ['pointerdown', 'touchstart', 'keydown']) el.addEventListener(ev, e => e.stopPropagation());
@@ -519,11 +559,40 @@ export class KickUI {
     const T = E.tl.T, dur = E.tl.dur;
     this.q('segs').innerHTML = kick.phases.map(p => `<i style="flex:${T[p.to] - T[p.from]}" class="${/frappe/i.test(p.name) ? 'hit' : ''}" title="${p.name}"></i>`).join('');
     this.uiKey = '';
-    E.view(st.view || 'cote', this.aspect());
+    this.errs = ERRORS[st.id] || []; this.blocs = blocsOf(st.id, kick);
+    if ((st.mode === 'err' && !this.errs.length) || (st.mode === 'blocs' && !this.blocs.length)) st.mode = 'coup';
+    this.setMode(st.mode, true);
+    this.look();
     this.draw();
   }
   q(k) { return this.el.querySelector(`[data-k="${k}"]`); }
-  aspect() { const s = this.q('stage'); return (s.clientWidth || 340) / (s.clientHeight || 300); }
+  aspect() { const s = this.q('stage'); return (s.clientWidth || 340) / (this.st.mode === 'err' ? 2 : 1) / (s.clientHeight || 300); }
+  // Le coup | Morceaux (un passage en boucle) | Erreurs (le bon et le mauvais modèle côte à côte, au même instant)
+  setMode(m, quiet) {
+    const st = this.st, el = this.el, T = this.E.tl.T, k = KICKS[st.id]; if (m !== st.mode) st.n = 0; st.mode = m; st.wait = false; st.src = false;
+    if (m !== 'coup') st.phases = false; st.n = Math.min(st.n, Math.max(0, (m === 'err' ? this.errs : this.blocs).length - 1));
+    el.classList.toggle('k3d-err', m === 'err'); this.q('two').hidden = m !== 'err'; el.querySelectorAll('.k3d-gb').forEach(e => { e.hidden = m !== 'err'; });
+    el.querySelector('.k3d-opts').hidden = m !== 'coup'; const ch = this.q('chips'); ch.hidden = m === 'coup';
+    const l = m === 'err' ? this.errs : m === 'blocs' ? this.blocs : [], done = this.done();
+    ch.innerHTML = l.map((x, i) => `<button data-n="${i}" class="${i === st.n ? 'on' : ''}${m === 'blocs' && done.includes(x.q) ? ' ok' : ''}" aria-pressed="${i === st.n}">${m === 'blocs' ? `<i>${done.includes(x.q) ? '✓' : i + 1}</i>` : ''}${x.name}</button>`).join('');
+    el.querySelectorAll('[data-mode]').forEach(b => { b.classList.toggle('on', b.dataset.mode === m); b.setAttribute('aria-pressed', b.dataset.mode === m); });
+    el.querySelector('[data-mode="err"]').hidden = !this.errs.length; el.querySelector('[data-mode="blocs"]').hidden = !this.blocs.length;
+    if (m === 'blocs') { this.seg = [T[this.blocs[st.n].from], T[this.blocs[st.n].to]]; st.t = this.seg[0]; st.speed = 0.25; st.playing = true; }
+    else if (m === 'err') { this.te = phaseTime(k, T, this.errs[st.n].at); st.t = Math.max(0, this.te - 0.28); st.speed = 0.25; st.playing = true; this.hold = 0; }
+    this.E.mark(null); this.uiKey = ''; if (!quiet) { this.look(); this.draw(); }
+  }
+  // cadrage : tout le geste, ou (erreurs) serré sur le corps à l'instant qui compte
+  look() {
+    const st = this.st, E = this.E; E.view(st.view || 'cote', this.aspect()); if (st.mode !== 'err') return;
+    const base = E.tl, P = []; E.world.updateMatrixWorld(true);
+    for (const id of [st.id, st.id + '~' + st.n]) { E.tl = E.timeline(id, st.sex); E.pose(Math.min(this.te, E.tl.dur)); for (const p of Object.values(E.cur.out.J)) if (p && p.isVector3) P.push(p.clone().applyMatrix4(E.world.matrixWorld)); }
+    E.tl = base; E.camera.updateMatrixWorld(); const ax = [V(), V(), V()]; E.camera.matrixWorld.extractBasis(...ax);
+    const ext = a => { const l = P.map(p => p.dot(a)); return [Math.min(...l), Math.max(...l)]; }, [x, y, z] = ax.map(ext);
+    const hs = Math.max((y[1] - y[0] + 0.3) * 1.3, (x[1] - x[0] + 0.3) / this.aspect(), 2.1);   // 1.3 : place des boutons de vue au-dessus de la tête
+    const c = V().addScaledVector(ax[0], (x[0] + x[1]) / 2).addScaledVector(ax[1], (y[0] + y[1]) / 2 + hs * 0.075).addScaledVector(ax[2], (z[0] + z[1]) / 2);
+    E.controls.target.copy(c); E.camera.position.copy(c).addScaledVector(ax[2], hs / (2 * Math.tan(E.camera.fov * Math.PI / 360))); E.camera.lookAt(c);
+  }
+  done() { return (this.blocDone && this.blocDone(this.st.id)) || []; }
   phaseAt(t, ending = false) { // ending : arrêt en fin de phase -> on montre la phase qui vient de se terminer
     const kick = KICKS[this.st.id], T = this.E.tl.T;
     let i = kick.phases.findIndex(p => (ending ? t <= T[p.to] + 1e-6 : t < T[p.to] - 1e-6)); if (i < 0) i = kick.phases.length - 1;
@@ -533,25 +602,38 @@ export class KickUI {
     const b = e.target.closest('button'); if (!b) return;
     const st = this.st, d = b.dataset;
     if (d.a === 'close') return this.close();
+    if (d.mode) return this.setMode(d.mode);
+    if (d.n) { st.n = +d.n; return this.setMode(st.mode); }
+    if (d.a === 'bloc') { this.onBloc && this.onBloc(st.id, this.blocs[st.n].q); return this.setMode('blocs'); }
+    if (d.a === 'blocex') { const x = this.blocs[st.n].ex; this.ret = { id: st.id, n: st.n }; st.id = x; st.mode = 'coup'; st.t = 0; return this.load(); }
+    if (d.a === 'blocback') { const r = this.ret; this.ret = null; st.id = r.id; st.t = 0; st.mode = 'blocs'; st.n = r.n; return this.load(); }
     if (d.a === 'film') return this.onFilm && this.onFilm(this.st);
     if (d.a === 'play') return this.toggle();
     if (d.a === 'back') return this.step(-1);
     if (d.a === 'fwd') return this.step(1);
     if (d.a === 'nextphase') { st.wait = false; st.playing = true; st.t += 1e-4; if (st.t >= this.E.tl.dur - 1e-4) st.t = 0; return this.draw(); }
     if (d.speed) { st.speed = +d.speed; return this.draw(); }
-    if (d.view) { st.view = d.view; this.E.view(d.view, this.aspect()); return this.draw(); }
+    if (d.view) { st.view = d.view; this.look(); return this.draw(); }
     if (d.leg) { st.leg = d.leg; this.load(); return; }
-    if (d.kick) { st.id = d.kick; st.t = 0; st.wait = false; st.view = st.view || 'cote'; this.load(); return; }
+    if (d.kick) { this.ret = null; st.id = d.kick; st.t = 0; st.wait = false; st.view = st.view || 'cote'; this.load(); return; }
     if (d.opt) { st[d.opt] = !st[d.opt]; st.wait = false; return this.draw(); }
   }
+  blocExOf() { const b = this.ret && blocsOf(this.ret.id, KICKS[this.ret.id])[this.ret.n]; return b && b.ex; }
   toggle() {
     const st = this.st;
+    if (st.mode !== 'coup') { st.playing = !st.playing; return this.draw(); }
     if (st.wait) { this.click({ target: this.el.querySelector('[data-a="nextphase"]') }); return; }
     st.playing = !st.playing; if (st.playing && st.t >= this.E.tl.dur - 1e-4 && !KICKS[st.id].loop) st.t = 0; this.draw();
   }
-  step(dir) { const st = this.st; st.playing = false; st.wait = false; st.t = Math.max(0, Math.min(this.E.tl.dur, st.t + dir / 60)); this.draw(); }
+  step(dir) { const st = this.st; if (st.mode !== 'coup') { const n = (st.mode === 'err' ? this.errs : this.blocs).length; st.n = (st.n + dir + n) % n; this.setMode(st.mode); const c = this.q('chips').children[st.n]; c && c.scrollIntoView({ block: 'nearest', inline: 'center' }); return; } st.playing = false; st.wait = false; st.t = Math.max(0, Math.min(this.E.tl.dur, st.t + dir / 60)); this.draw(); }
   tick(now) {
     const st = this.st, dt = Math.max(0, Math.min(0.05, (now - this.last) / 1000)); this.last = now;
+    if (st.playing && st.mode !== 'coup') {
+      if (st.mode === 'blocs') { const [a, b] = this.seg; st.t += dt * st.speed; if (st.t >= b) { st.t = b; this.pauseB = (this.pauseB || 0) + dt; if (this.pauseB > 0.7) { this.pauseB = 0; st.t = a; } } }
+      else if (this.hold > 0) { this.hold -= dt; if (this.hold <= 0) st.t += 1e-3; }
+      else { const p = st.t; st.t += dt * st.speed; if (p < this.te && st.t >= this.te) { st.t = this.te; this.hold = 1.6; } if (st.t > Math.min(this.E.tl.dur, this.te + 0.35)) st.t = Math.max(0, this.te - 0.28); }
+      return this.draw();
+    }
     if (st.playing && !st.wait) {
       const T = this.E.tl.T, kick = KICKS[st.id], dur = this.E.tl.dur;
       const p0 = this.phaseAt(st.t);
@@ -571,6 +653,7 @@ export class KickUI {
   draw(camOnly) {
     const st = this.st, E = this.E, el = this.el; if (!el) return;
     const kick = KICKS[st.id], T = E.tl.T, dur = E.tl.dur;
+    if (st.mode === 'err') { this.drawErr(); if (camOnly) return; return this.panel(); }
     if (!camOnly) E.pose(st.t);
     const pi = this.phaseAt(st.t, st.wait), ph = kick.phases[pi];
     const labels = E.updateMarkers(ph.focus || [], st.keys, st.trace, st.ghosts, ph.knee || KICK_SIDE);
@@ -588,14 +671,33 @@ export class KickUI {
     }).join('');
     if (lb !== this.lbKey) { this.lbKey = lb; this.q('labels').innerHTML = lb; }
     if (camOnly) return;
+    this.panel();
+  }
+  // les deux modèles, l'un après l'autre avec le même moteur, recopiés dans un seul canevas
+  drawErr() {
+    const st = this.st, E = this.E, stage = this.q('stage'), w = stage.clientWidth || 340, h = stage.clientHeight || 300, two = this.q('two'), pr = E.renderer.getPixelRatio(), e = this.errs[st.n], base = E.tl;
+    if (two.width !== Math.round(w * pr) || two.height !== Math.round(h * pr)) { two.width = Math.round(w * pr); two.height = Math.round(h * pr); }
+    const g = two.getContext('2d'), hw = Math.floor(w / 2) - 1, near = Math.abs(st.t - this.te) < 0.14;
+    [st.id, st.id + '~' + st.n].forEach((id, i) => {
+      E.tl = E.timeline(id, st.sex); E.pose(Math.min(st.t, E.tl.dur)); E.updateMarkers([], false, false, false); E.mark(near ? e.mark : null, i ? C.hong : '#1E7B45'); E.render(hw, h);
+      g.drawImage(E.renderer.domElement, 0, 0, E.renderer.domElement.width, E.renderer.domElement.height, i ? Math.round((hw + 2) * pr) : 0, 0, Math.round(hw * pr), Math.round(h * pr));
+    });
+    E.mark(null); E.tl = base; if (this.lbKey) { this.lbKey = ''; this.q('labels').innerHTML = ''; }
+  }
+  panel() {
+    const st = this.st, E = this.E, el = this.el, kick = KICKS[st.id], dur = E.tl.dur, pi = this.phaseAt(st.t, st.wait), ph = kick.phases[pi];
     this.q('range').value = Math.round(st.t / dur * 1000);
     this.q('head').style.left = (st.t / dur * 100).toFixed(2) + '%';
     // le reste du panneau ne change qu'avec la phase ou un réglage : pas de travail à chaque image
-    const key = [st.id, pi, st.playing && !st.wait, st.wait, st.speed, st.view, st.leg, st.phases, st.trace, st.ghosts, st.keys, st.src].join('|');
+    const key = [st.id, pi, st.playing && !st.wait, st.wait, st.speed, st.view, st.leg, st.phases, st.trace, st.ghosts, st.keys, st.src, st.mode, st.n, this.done().join()].join('|');
     if (key === this.uiKey) return; this.uiKey = key;
     [...this.q('segs').children].forEach((s, i) => s.classList.toggle('on', i === pi && !s.classList.contains('hit')));
     this.q('num').innerHTML = `${pi + 1}<small>/${kick.phases.length}</small>`;
     this.q('pname').textContent = ph.name; this.q('pcue').textContent = ph.cue;
+    if (st.mode === 'err') { const e = this.errs[st.n]; this.q('num').innerHTML = ''; this.q('pname').textContent = e.see; this.q('pcue').innerHTML = `<b class="k3d-fix">Corrige :</b> ${e.fix}`; }
+    if (st.mode === 'blocs') { const b = this.blocs[st.n], ok = this.done().includes(b.q); this.q('num').innerHTML = `${st.n + 1}<small>/${this.blocs.length}</small>`; this.q('pname').textContent = b.name;
+      this.q('pcue').innerHTML = `${b.cue}<span class="k3d-bb">${b.ex ? '<button data-a="blocex">Exercice en 3D</button>' : ''}${this.onBloc ? `<button data-a="bloc" class="${ok ? 'on' : ''}" aria-pressed="${ok}">${ok ? 'Acquis' : 'Je le réussis'}</button>` : ''}</span>`; }
+    this.q('num').hidden = st.mode === 'err'; const bk = this.ret && st.id === this.blocExOf(); if (bk) this.q('pcue').innerHTML = `${ph.cue}<span class="k3d-bb"><button data-a="blocback">Revenir au ${KICKS[this.ret.id].name}</button></span>`;
     const pb = el.querySelector('[data-a="play"]'); pb.innerHTML = st.playing && !st.wait ? ICO.pause : ICO.play; pb.setAttribute('aria-label', st.playing && !st.wait ? 'Pause' : 'Lecture');
     el.querySelectorAll('[data-speed]').forEach(b => b.classList.toggle('on', +b.dataset.speed === st.speed));
     el.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === st.view));

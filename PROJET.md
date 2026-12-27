@@ -565,3 +565,10 @@ Demande de Jonas : « fais la 2 » (se filmer et comparer) ; carnet « sans surc
 - Sources du dosage : méta-analyse Sports 2023 (PMC9965890 : 12 études, saut avec élan ES 0,69 certitude faible, squat 1RM 0,77 ; vitesse du geste non prouvée ; 48 h entre séances) ; Human Kinetics (environ 40 contacts par séance pour débuter).
 - **À confirmer** : sens du 360 crescent, jambe de réception des retournés sautés (prof) ; critère « vidéo nette » sur de vraies vidéos.
 - **Reste** : exercices de force et mobilité sans démonstration (il faut les appuis mains, genoux, dos dans le moteur).
+
+### Erreurs en 3D, coup en morceaux, personnage dans les écrans (demande de Jonas, 27/12/2026, branche `video`) — en simulation, PAS dans l'appli
+- Réponses de Jonas aux 6 idées : erreurs en 3D oui ; coup en morceaux « d'abord voir en virtuel » ; « une amélioration visuel sur le tout c'est possible ? ». Refusés : journal d'essais du club, rythme au son, question avant de sauter.
+- **Erreurs** (`dev/3d/kick/errors.js`) : 39 erreurs sur 14 coups. Chaque erreur modifie les clés du bon modèle, mêmes temps, coup dérivé `id~n` jamais listé. Écran double Bien / Erreur, boucle autour de l'instant, arrêt 1,6 s, articulation cerclée. Reprises des fiches de recherche ; pour les coups sautés, certaines sont l'extension de l'erreur du même coup au sol. Pas pour le cheat 720 ni le butterfly twist.
+- **Morceaux** (`dev/3d/kick/blocs.js`) : départ, appel, en l'air, frappe, réception, calculés sur `air`, `impact`, `land` ; 9 coups. `P.blocs[id]` = morceaux dits réussis.
+- **Images du personnage** (`fig()` / `fillFigs()` dans `app.html`, `Engine.poster`) : calculées sur le téléphone, clé locale `coachy_fig_1`, 30 au plus, hors sauvegarde.
+- Test : `dev/tests/errtest.py`. `filmtest.py ecran` a échoué une fois (machine chargée), puis réussi : à surveiller.
