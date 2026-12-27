@@ -572,3 +572,11 @@ Demande de Jonas : « fais la 2 » (se filmer et comparer) ; carnet « sans surc
 - **Morceaux** (`dev/3d/kick/blocs.js`) : départ, appel, en l'air, frappe, réception, calculés sur `air`, `impact`, `land` ; 9 coups. `P.blocs[id]` = morceaux dits réussis.
 - **Images du personnage** (`fig()` / `fillFigs()` dans `app.html`, `Engine.poster`) : calculées sur le téléphone, clé locale `coachy_fig_1`, 30 au plus, hors sauvegarde.
 - Test : `dev/tests/errtest.py`. `filmtest.py ecran` a échoué une fois (machine chargée), puis réussi : à surveiller.
+
+### La 3D pour les 54 exercices (demande de Jonas, 27/12/2026, branche `video`) — en simulation, PAS dans l'appli
+- `dev/3d/kick/exos.js` : un mouvement par exercice (`x_<id>`), même personnage, dobok et ceinture que les coups. Gestes écrits d'après les consignes des fiches, angles estimés.
+- Moteur : `ground()` (corps au sol, hauteur réglée par le point le plus bas de la peau), `armIK()` (mains au sol, au mur, à la taille, avant-bras), appuis en hauteur, `setProps()` (chaise, mur, haltères, serviette). Échelle adaptée au corps de femme.
+- Ancien moteur `legacy_d3.js` retiré : page plus légère d'environ 600 Ko.
+- Test : `dev/tests/exotest.py` (deux corps : sol, vitesse, articulations, équilibre, boucle).
+- Limites : « Cercles des chevilles, genoux et hanches » montre les hanches seulement ; « yeux fermés » garde les yeux ouverts ; le circuit coréen enchaîne ses 4 mouvements différents.
+- Coachs animaux : 5 propositions faites à Jonas (séance, coups en 3D, parcours, caractère, repos), réponse attendue.

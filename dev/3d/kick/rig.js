@@ -154,7 +154,7 @@ export function solve(R, F, out) {
     let ik = null;
     // alignement du genou sur le pied : seulement en appui sur une jambe (fondu quand l'autre pied se pose ou décolle)
     const solo = F.plant[-s] ? 1 - (F.ikBlend ? F.ikBlend[-s] ?? 1 : 1) : 1;
-    if (F.plant[s]) ik = plantIK(R, s, H, F.plant[s], qp, solo);
+    if (F.plant[s]) ik = plantIK(R, s, H, F.plant[s], qp, solo, F.kneeUp);
     const w = ik ? (F.ikBlend ? F.ikBlend[s] : 1) : 0;
     if (w > 0) {
       Wth = fkTh.clone().slerp(ik.Wth, w); Wsh = fkSh.clone().slerp(ik.Wsh, w);
@@ -204,6 +204,7 @@ export function solve(R, F, out) {
     out.eff['ankle' + s] = Wsh.clone().invert().multiply(Wft);
     out.eff['ik' + s] = ik ? ik.reach : null;
     // ---------- bras ----------
+    if (F.hands && F.hands[s]) armIK(R, F, s, qch, chest);
     const qcl = qch.clone();
     seg('clav.' + S).set(qcl, L.clav, chest.apply(L.clav));
     const Wua = qch.clone().multiply(F.sh[s]);
@@ -221,10 +222,39 @@ export function solve(R, F, out) {
     seg('fa1.' + S).set(qua.clone().multiply(swc).multiply(powQ(twc, 0.4)), L.el, E);
     seg('fa.' + S).set(qfa, L.el, E);
     seg('hand.' + S).set(qfa, L.el, E);
+    if (F.hands && F.hands[s] && F.hands[s].q) { const h = F.hands[s], wp = seg('hand.' + S).apply(L.wr); seg('hand.' + S).set(qfa.clone().slerp(h.q, h.w), L.wr, wp); }
     J['sh' + s] = Sp; J['el' + s] = E; J['wr' + s] = seg('hand.' + S).apply(L.wr);
     J['fist' + s] = seg('hand.' + S).apply(L.wr.clone().lerp(R.side[s].wr.clone().add(L.faAxis.clone().multiplyScalar(0.08)), 1));
   }
   return out;
+}
+
+// main posée (exercices) : épaule et coude trouvés pour que le poignet soit en h.p ; h.w = part de la main posée (0 = angles de la clé)
+function armIK(R, F, s, qch, chest) {
+  const L = R.side[s], h = F.hands[s], sh0 = F.sh[s].clone(), el0 = F.elbow[s]; let q = sh0.clone(), el = el0;
+  for (let it = 0; it < 4; it++) {
+    const qua = qch.clone().multiply(q).multiply(L.Nua.clone().invert());
+    const [swa] = swingTwist(qch.clone().invert().multiply(qua), L.uaAxis);
+    const Sp = new Rigid().set(qch.clone().multiply(powQ(swa, 0.28)), L.sh01, chest.apply(L.sh01)).apply(L.sh);
+    // « avantbras » : coude à l'aplomb de l'épaule, avant-bras posé vers h.dir ; « hanche » : main posée sur la taille
+    if (h.mode === 'avantbras') h.p = V(Sp.x, 0.055, Sp.z).addScaledVector(h.dir, L.A2);
+    if (h.mode === 'hanche') h.p = F.root.clone().add(V(s * 0.185, 0.1, 0.035).applyQuaternion(F.pelvis));
+    const d = h.p.clone().sub(Sp), dist = Math.max(0.12, Math.min((L.A1 + L.A2) * 0.998, d.length())); d.normalize();
+    const pole = h.pole.clone().sub(d.clone().multiplyScalar(h.pole.dot(d))).normalize();
+    const a = (L.A1 * L.A1 - L.A2 * L.A2 + dist * dist) / (2 * dist), hg = Math.sqrt(Math.max(1e-6, L.A1 * L.A1 - a * a));
+    const u = d.clone().multiplyScalar(a).addScaledVector(pole, hg).normalize(), f = d.clone().multiplyScalar(dist).addScaledVector(u, -L.A1).normalize();
+    const y = u.clone().negate(), z = f.clone().sub(u.clone().multiplyScalar(f.dot(u))); if (z.lengthSq() < 1e-8) z.copy(pole).negate(); z.normalize();
+    q = qch.clone().invert().multiply(Q().setFromRotationMatrix(new THREE.Matrix4().makeBasis(V().crossVectors(y, z), y, z)));
+    el = Math.acos(Math.max(-1, Math.min(1, u.dot(f))));
+  }
+  F.sh = { ...F.sh, [s]: sh0.clone().slerp(q, h.w) }; F.elbow = { ...F.elbow, [s]: el0 + (el - el0) * h.w };
+}
+// orientation de la main dans le monde : doigts vers `dir`, paume vers `palm`
+export function handQuat(R, s, dir, palm) {
+  const L = R.side[s], x0 = L.across.clone().multiplyScalar(-1), y0 = L.faAxis.clone(); x0.sub(y0.clone().multiplyScalar(x0.dot(y0))).normalize(); // auriculaire -> index
+  const n0 = V().crossVectors(x0, y0), A = new THREE.Matrix4().makeBasis(x0, y0, n0);
+  const y1 = dir.clone().normalize(), n1 = palm.clone().multiplyScalar(s === 1 ? 1 : -1).normalize(), x1 = V().crossVectors(y1, n1);
+  return Q().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x1, y1, n1).multiply(A.invert()));
 }
 
 // talon levé haut (poussée, réception sur la plante) : la peau sous la plante s'épaissit, on remonte l'appui de quelques mm
@@ -234,7 +264,7 @@ export function plantAnkle(R, s, pl) {
   return lifted(pl.ball, pl.heel).add(L.ankle.clone().sub(L.ballF).applyQuaternion(qAx('y', pl.yaw).multiply(qAx('x', pl.heel))));
 }
 // pied en appui : la plante (ball) reste fixe, le pied tourne autour (lacet) et le talon se lève (heel)
-function plantIK(R, s, H, pl, qp, solo = 1) {
+function plantIK(R, s, H, pl, qp, solo = 1, kneeUp = false) {
   const L = R.side[s];
   const max = (L.L1 + L.L2) * 0.9995, min = Math.abs(L.L1 - L.L2) + 0.02;
   let heel = pl.heel, ball = pl.ball;
@@ -246,13 +276,14 @@ function plantIK(R, s, H, pl, qp, solo = 1) {
     else { for (let i = 0; i < 18; i++) { const m = (lo + hi) / 2; if (ank(m).distanceTo(H) > max) lo = m; else hi = m; } heel = hi; }
   }
   const Wft = qAx('y', pl.yaw).multiply(qAx('x', heel));
-  const Wtoe = qAx('y', pl.yaw);
+  const Wtoe = heel < 0 ? Wft.clone() : qAx('y', pl.yaw);   // pointe relevée (appui sur le talon) : les orteils suivent le pied
   const A = ank(heel);
   let d = A.clone().sub(H); const dist = d.length(); d.normalize();
   const reach = dist / (L.L1 + L.L2);
   const dc = Math.max(min, Math.min(max, dist));
   // genou dans l'axe des orteils : direction de préférence = avant du pied (+ un peu vers l'extérieur)
   const fwd = V(0, 0, 1).applyQuaternion(qAx('y', pl.yaw)).add(V(s * 0.12, 0, 0).applyQuaternion(qAx('y', pl.yaw)));
+  if (kneeUp) { fwd.set(s * 0.06, 1, 0.35); solo = 0; }   // sur le dos ou assis : genoux vers le haut
   let pole = fwd.clone().sub(d.clone().multiplyScalar(fwd.dot(d)));
   if (pole.lengthSq() < 1e-8) pole = V(0, 0, 1).applyQuaternion(qp);
   pole.normalize();

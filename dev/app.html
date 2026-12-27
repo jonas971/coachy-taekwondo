@@ -383,7 +383,7 @@
   .d3 canvas{border-radius:16px}
   .demo-anim .d3{margin:-8px 0 -4px}
   .player .bigfig .d3{max-width:340px;margin:0 auto}
-  img.d3t{width:62px;height:46px;display:block;object-fit:contain}
+  img.d3t{width:62px;height:52px;display:block;object-fit:contain}
   /* présentation par la mascotte */
   .stage{position:relative;height:220px;margin:4px 0 6px}
   .stage .im{position:absolute;bottom:0;left:var(--from,50%);transform:translateX(-50%);transition:left .6s cubic-bezier(.3,1.4,.5,1)}
@@ -602,6 +602,7 @@
   .player.tech .bigfig.k3fig{height:268px;width:100%;max-width:360px;margin:6px auto 8px}
   .pk3d{width:100%;height:100%}
   .avprev{position:relative;height:190px;border-radius:16px;overflow:hidden;background:linear-gradient(180deg,#F7F8FA,#E4E7EC);margin:0 0 4px}
+  .k3exo .k3m-cue,.k3exo .k3m-bar{display:none}.k3exo{touch-action:pan-y}
   .avprev .pk3d{position:relative;z-index:1}.avprev .k3m-cue,.avprev .k3m-bar{display:none}
   .avnone{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;box-shadow:inset 0 0 0 3px #fff,0 0 0 1px var(--line)}
   .avl{font-weight:800;font-size:14px;margin:12px 0 6px}
@@ -1574,23 +1575,23 @@ function animLoop(now) {
 requestAnimationFrame(animLoop);
 
 window.AN = AN; window.animFrame = animFrame;
-// Démos 3D (si le téléphone sait afficher de la 3D), sinon dessin animé 2D
-const D3 = window.Demo3D || null;
-const use3d = () => D3 && D3.ok !== false;
-// Un exercice a une démo 3D seulement si x.d3 est un mouvement de ex3d.js ; sinon il a une fiche texte (2 conseils + 1 erreur fréquente).
-const hasDemo = x => !!(x && x.d3 && (use3d() || AN[x.d3]));
-function demoBox(x, h) {
+// Démos des exercices (27/12/2026) : les 54 ont leur mouvement 3D (dev/3d/kick/exos.js), avec le personnage de la personne.
+// Sans 3D sur l'appareil : dessin animé 2D s'il existe, sinon fiche texte.
+const use3d = () => !!window.Kick3D && window.Kick3D.ok !== false;
+const hasDemo = x => !!(x && (use3d() ? !window.Kick3D.ok || window.Kick3D.has("x_" + x.id) : x.d3 && AN[x.d3]));
+// côté montré : la jambe (ou le côté) annoncée ; dans ces mouvements, c'est la jambe d'appui ou le côté posé qui compte
+const EXO_INV = ["slrdl", "slbridge", "slcalf", "balance", "balanceeyes", "kneeside", "threadneedle", "pivot90", "s_hipflexor"];
+const exoLeg = (x, side) => (/gauche/.test(side || x.side || "") !== EXO_INV.includes(x.id)) && /gauche|droit/.test(side || x.side || "") ? "L" : "R";
+function demoBox(x, h, side) {
   if (!use3d()) return animSvg(x.d3, h, avBody());
-  return `<div class="d3" style="height:${h}px" data-en="${x.d3}" data-sex="${avBody()}" data-mus=""></div>`;
+  return `<div class="d3 pk3d k3exo" style="height:${h}px" data-k3d="x_${x.id}" data-k3leg="${exoLeg(x, side)}" data-bare="1" data-speed="1" data-zoom="0.05" role="img" aria-label="Démonstration 3D : ${esc(x.name)}"></div>`;
 }
 function demoThumb(x) {
   if (!hasDemo(x)) return famTile(x.fam);
   if (!use3d()) return animSvg(x.d3, 46, avBody());
-  const src = D3.thumbSrc(x.d3, avBody(), "");
-  return `<img class="d3t" alt="" data-en="${x.d3}" data-sex="${avBody()}" data-mus=""${src ? ` src="${src}"` : ""}>`;
+  return fig("x_" + x.id, 62, 52, "d3t") || famTile(x.fam);
 }
 const famTile = f => `<span class="ftile" style="background:${(FAMS[f] || FAMS.E).col}" aria-hidden="true">${f === "W" ? ico("flame", "fill") : f === "S" ? ico("moon") : f}</span>`;
-if (D3) D3.ready.then(ok => { if (!ok) render(); });
 
 // =============================================================== icônes
 const IC = {
@@ -2430,7 +2431,6 @@ function render() {
   animateFinish();
   positionTour();
   if (S.map && S.mapScroll) { const m = document.getElementById("mapsc"); if (m) { const me = m.querySelector(".mapme"); m.scrollTop = me.offsetTop - m.clientHeight / 2; } S.mapScroll = false; }
-  if (use3d()) D3.sync();
   mountKickMini();
   fillFigs();
   fitPlayer();
@@ -2779,7 +2779,7 @@ function openKick3d(kick, list, leg) {
 // « Le coup en morceaux » : morceaux que Jonas dit réussir, par coup
 const blocsOk = id => Array.isArray(P.blocs[id]) ? P.blocs[id].filter(q => ["depart", "appel", "air", "frappe", "land"].includes(q)) : [];
 // ---- images du personnage 3D (27/12/2026) : l'avatar de la personne, sa ceinture, le geste à l'impact, sans fond.
-// Calculées sur le téléphone quand il a le temps, une par une, puis gardées (30 au plus, 6 Ko environ chacune) : rien de plus à télécharger.
+// Calculées sur le téléphone quand il a le temps, une par une, puis gardées (90 au plus, 3 à 6 Ko chacune) : rien de plus à télécharger.
 const FIGK = "coachy_fig_1", FIG = new Map((() => { try { return JSON.parse(localStorage.getItem(FIGK)) || []; } catch (e) { return []; } })());
 let figT = 0;
 function fig(name, w, h, cls = "") {
@@ -2788,12 +2788,12 @@ function fig(name, w, h, cls = "") {
   return `<img class="fig ${cls}" alt="" width="${w}" height="${h}" data-fig="${esc(key)}"${src ? ` src="${src}"` : ""}>`;
 }
 function fillFigs() {
-  clearTimeout(figT); const el = document.querySelector("img[data-fig]:not([src])");
-  if (!el || !K3D || K3D.ok !== true || K3D.isOpen() || S.player) return;
+  clearTimeout(figT); const el = [...document.querySelectorAll("img[data-fig]:not([src])")].find(e => e.parentElement.getClientRects().length);   // pas les familles repliées
+  if (!el || !K3D || K3D.ok !== true || K3D.isOpen() || S.player || document.querySelector(".pk3d")) return;   // une démo tourne : les vignettes attendent
   figT = setTimeout(() => { const key = el.dataset.fig, [id, w, h] = key.split("|"); let u = null;
     try { u = K3D.poster(id, { w: +w, h: +h, sex: avBody(), leg: kickLeg(), look: avLook() }); } catch (e) {}
     if (!u) { el.removeAttribute("data-fig"); return fillFigs(); }
-    FIG.set(key, u); while (FIG.size > 30) FIG.delete(FIG.keys().next().value);
+    FIG.set(key, u); while (FIG.size > 90) FIG.delete(FIG.keys().next().value);
     document.querySelectorAll("img[data-fig]:not([src])").forEach(e => { if (e.dataset.fig === key) e.src = u; });
     try { localStorage.setItem(FIGK, JSON.stringify([...FIG])); } catch (e) {}
     fillFigs(); }, 60);
@@ -2938,7 +2938,7 @@ function checkStepView(pl, s) {
 // vue 3D du lecteur : replacée après chaque rendu (l'élément et sa boucle survivent au innerHTML)
 function mountKickMini() {
   if (!K3D || !K3D.ok) return;
-  const slot = document.querySelector(".pk3d");
+  const slot = [...document.querySelectorAll(".pk3d")].at(-1);   // la fiche ouverte passe devant le lecteur
   if (!slot) return K3D.mini(null);
   if (K3D.isOpen()) return;
   K3D.mini(slot, { kick: slot.dataset.k3d, leg: slot.dataset.k3leg, sex: avBody(), look: avLook(), view: slot.dataset.k3view || "cote", bare: !!slot.dataset.bare, zoom: +slot.dataset.zoom || 0.16, speed: +slot.dataset.speed || 0.5 });
@@ -3174,14 +3174,14 @@ function libResults() {
   items.sort((a, b) => (P.liked.includes(b.name) - P.liked.includes(a.name)) || ("EFGHWS".indexOf(a.fam) - "EFGHWS".indexOf(b.fam)) || (a.diff - b.diff));
   if (!items.length && tech.n) return tech.html;
   if (!items.length) return `<div class="libempty">${mascot(80, "sad", "rest")}<p><b>Rien ne correspond.</b><br>Essaie un autre mot ou retire un filtre.</p><button class="cta ghost" style="height:44px;font-size:15px" data-act="libClear">Tout afficher</button></div>`;
-  const FAM_FIG = { G: "d_arme_tuit", H: "d_pivot180", W: "d_elan_pointe" };
+  const FAM_FIG = { E: "squat", F: "birddog", G: "cossack", H: "balance", W: "w_knees", S: "s_butterfly" };
   const libRow = x => {
     const liked = P.liked.includes(x.name), off = P.disliked.includes(x.name), noDb = x.eq === "D" && !P.settings.dumbbells, noSp = x.space && !P.tkd.space;
     return `<div class="libr ${off ? "off" : ""}" data-libdemo="${x.id}"><div class="mb an">${demoThumb(x)}</div><div class="grow"><div class="n">${esc(x.name)}</div><div class="small">${esc(famName(x.fam))} · ${x.eq === "D" ? "haltères" : "poids du corps"}${hasDemo(x) ? " · démo 3D" : ""}${off ? " · écarté" : noDb ? " · active les haltères" : noSp ? " · demande plus d'espace" : x.kind === "ex" && upgradedAway(x) ? ` · remplacé par ${esc(P.upg[x.name].toLowerCase())}` : ""}</div>${x.kind === "ex" ? diffBars(x.diff) : ""}</div><button class="heart ${liked ? "on" : ""}" data-like="${esc(x.name)}" aria-label="${liked ? "Retirer des favoris" : "Ajouter aux favoris"}" aria-pressed="${liked}">${ico("heart", liked ? "fill" : "")}</button></div>`;
   };
   // « Tous », sans recherche : une ligne repliée par famille (moins de défilement) ; recherche ou filtre : la liste directe
   if (L.group === "all" && !q.length) return `<div class="small" style="margin:4px 0 6px">${items.length} exercices, rangés par famille</div>`
-    + glist([..."EFGHWS"].map(f => { const l = items.filter(x => x.fam === f); return l.length ? fold("lib" + f, `${(h => h ? `<i class="fthumb" aria-hidden="true">${h}</i>` : "")((x => x ? demoThumb(x) : fig(FAM_FIG[f] || "", 52, 52))(l.find(hasDemo)))}<b>${esc(f === "W" ? "Échauffement" : f === "S" ? "Étirements" : famName(f))}</b><span class="small">${l.length} exercice${l.length > 1 ? "s" : ""}</span>`, l.map(libRow).join("")) : ""; }).join(""));
+    + glist([..."EFGHWS"].map(f => { const l = items.filter(x => x.fam === f); return l.length ? fold("lib" + f, `${(h => h ? `<i class="fthumb" aria-hidden="true">${h}</i>` : "")(demoThumb(l.find(x => x.id === FAM_FIG[f]) || l[0]))}<b>${esc(f === "W" ? "Échauffement" : f === "S" ? "Étirements" : famName(f))}</b><span class="small">${l.length} exercice${l.length > 1 ? "s" : ""}</span>`, l.map(libRow).join("")) : ""; }).join(""));
   const ex = (q.length ? `<div class="exh">Exercices · ${items.length}</div>` : `<div class="small" style="margin:4px 0 6px">${items.length} exercice${items.length > 1 ? "s" : ""}</div>`) + glist(items.map(libRow).join(""));
   return "all T".includes(L.group) ? tech.html + ex : ex + tech.html;
 }
@@ -3777,7 +3777,7 @@ function playerView() {
         <div class="pcue">${esc(x.cues[0])}</div>${ready ? cheer : ""}${links}</div>
       <div class="foot">${ready ? askFoot(pl) : ""}${pl.paused ? RESUME : ready ? `<button class="cta ghost" data-act="startNow">${ico("timer")}Lancer tout de suite</button>` : `<button class="cta ghost" data-act="stopEarly">${ico("check")}J'ai fini</button>`}</div></div>`;
   }
-  const fig = hasDemo(x) ? `<div class="bigfig">${demoBox(x, 150)}</div>` : "";
+  const fig = hasDemo(x) ? `<div class="bigfig">${demoBox(x, 150, s.side)}</div>` : "";
   const cues = fig ? `<div class="pcue">${esc(x.cues[0])}</div>` : `<div class="tcard"><ol>${x.cues.map(c => `<li>${esc(c)}</li>`).join("")}</ol><div class="errf"><b>Erreur fréquente :</b> ${esc(x.err)}</div></div>`;
   const cold = pl.back != null && k === 0 ? `<div class="small safety">Plus de 30 min d'arrêt : on refait l'échauffement, puis tu reprends à l'étape ${pl.back + 1}.</div>` : "";
   const doneLbl = s.first ? "Côté suivant" : last ? "Terminer" : "C'est fait";
@@ -4082,7 +4082,7 @@ screen.addEventListener("input", e => {
   if (e.target.id === "obAge") { readBody("ob"); const b = document.getElementById("obBodyNext"); if (b) b.disabled = !Body.ok(); bodySummary("ob"); }
   if (e.target.id === "dLabel" && S.dialog) S.dialog.label = e.target.value;
   if (e.target.id === "avSkin") { P.avatar.skin = Math.min(1, Math.max(0, +e.target.value / 1000)); applyLook(); }
-  if (e.target.id === "libq") { S.lib.q = e.target.value; const x = document.getElementById("libx"); if (x) x.hidden = !S.lib.q; const r = document.getElementById("libres"); if (r) { r.innerHTML = libResults(); if (use3d()) D3.sync(); } }
+  if (e.target.id === "libq") { S.lib.q = e.target.value; const x = document.getElementById("libx"); if (x) x.hidden = !S.lib.q; const r = document.getElementById("libres"); if (r) { r.innerHTML = libResults(); fillFigs(); } }
 });
 screen.addEventListener("click", e => {
   if (e.target.closest("a")) return;

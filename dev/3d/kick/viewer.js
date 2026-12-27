@@ -11,15 +11,19 @@ import { FIGURES, FIGURE_ORDER } from './figures.js';
 import { JUMPS, JUMP_ORDER } from './jumps.js';   // coups sautés sans rotation (étape 3)
 import { POWER, POWER_ORDER } from './power.js';   // détente (lot « Vitesse et détente »)
 import { ERRORS, buildErrors, phaseTime } from './errors.js';   // erreurs fréquentes
+import { EXOS, EXO_ALIAS, SUITE } from './exos.js';   // les 54 exercices, même personnage
 import { blocsOf } from './blocs.js';   // le coup en morceaux
 // éducatifs et Momdolyo tchagui (lot 3D-2), figures avancées (lot 3D-3, au club seulement) : même format, même moteur
 Object.assign(KICKS, DRILLS, FIGURES, JUMPS, POWER);
 buildErrors(KICKS);
+Object.assign(KICKS, EXOS);
+for (const a in EXO_ALIAS) KICKS[a] = { ...KICKS[EXO_ALIAS[a]], id: a };
 for (const id of [...DRILL_ORDER, ...JUMP_ORDER, ...FIGURE_ORDER, ...POWER_ORDER]) if (!KICK_ORDER.includes(id)) KICK_ORDER.push(id);
 
 const C = { ink: '#16181D', chalk: '#EDEEF1', hong: '#C8102E', chung: '#0B4DA2', volt: '#E0B13A', mute: '#5F6472' };
 const KICK_SIDE = -1, SUPPORT = 1; // données : jambe droite qui frappe, appui gauche
 
+const kickOf = id => KICKS[id] || {};
 /* ---------- moteur ---------- */
 class Engine {
   constructor(B) {
@@ -91,7 +95,7 @@ class Engine {
   rig(sex) { return this.rigs[sex] || (this.rigs[sex] = makeRig(this.B.meta, sex)); }
   timeline(id, sex) {
     const k = id + '|' + sex;
-    if (!this.tls.has(k)) this.tls.set(k, prepare(this.rig(sex), KICKS[id]));
+    if (!this.tls.has(k)) this.tls.set(k, prepare(this.rig(sex), KICKS[id], this.meshes[sex]));
     return this.tls.get(k);
   }
   makeMarkers() {
@@ -117,13 +121,27 @@ class Engine {
     this.mesh = this.meshes[sex];
     for (const sx in this.meshes) this.meshes[sx].visible = sx === sex;
     this.world.scale.x = leg === 'L' ? -1 : 1;
-    this.buildGhosts(); this.buildTrace(); this.frameCamera();
+    this.setProps(KICKS[id].props); this.buildGhosts(); this.buildTrace(); this.frameCamera();
   }
   pose(t) {
     const { F, out } = frameAt(this.tl, t);
     applyToSkeleton(this.R, out, this.mesh.skeleton, F.fist ?? 1);
-    this.cur = { t, F, out }; this.renderer.shadowMap.needsUpdate = true;
+    this.cur = { t, F, out }; if (this.live) this.live(out); this.renderer.shadowMap.needsUpdate = true;
     return this.cur;
+  }
+  // matériel des exercices : chaise, mur, haltères, serviette (formes simples, mates)
+  setProps(list) {
+    if (this.props) { this.world.remove(this.props); this.props.traverse(o => o.geometry && o.geometry.dispose()); this.props = null; } this.live = null; if (!list) return;
+    const g = this.props = new THREE.Group(); this.world.add(g); const M = c => new THREE.MeshLambertMaterial({ color: c });
+    const box = (w, h, d, x, y, z, c, o = {}) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), M(c)); m.position.set(x, y, z); m.castShadow = !o.ns; m.receiveShadow = true; g.add(m); return m; };
+    const halt = () => { const h = new THREE.Group(), c = (r, l, z, col) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, l, 20), M(col)); m.rotation.x = Math.PI / 2; m.position.z = z; m.castShadow = true; h.add(m); }; c(0.013, 0.2, 0, '#8A93A1'); for (const s of [1, -1]) c(0.048, 0.06, s * 0.095, '#2A2E37'); g.add(h); return h; };
+    for (const p of list) { const [n, a, b, dir] = Array.isArray(p) ? p : [p];
+      if (n === 'chaise' || n === 'marche') { const w = 0.46, z = b + dir * 0.1; box(w, 0.04, 0.44, a, 0.43, z, '#B98B5E'); for (const x of [-1, 1]) for (const y of [-1, 1]) box(0.04, 0.41, 0.04, a + x * 0.2, 0.205, z + y * 0.19, '#8F6A45'); if (n === 'chaise') box(w, 0.34, 0.03, a, 0.68, z + dir * 0.21, '#B98B5E'); }
+      if (n === 'mur') { box(1.5, 2.1, 0.06, 0, 1.05, (a || 0.5) + 0.03, '#D8DCE3', { ns: 1 }).userData.mur = 1; }
+      if (n === 'murG') { box(0.06, 2.1, 1.3, 0.65, 1.05, 0.05, '#D8DCE3', { ns: 1 }).userData.mur = 1; }
+      if (n === 'serviette') { const t = box(0.42, 0.012, 0.3, 0, 0.008, 0, '#E0B13A', { ns: 1 }); this.live = o => { t.position.z = (o.J.heel1.z + o.J['heel-1'].z) / 2; }; }
+      if (n === 'halteres') { const h = [1, -1].map(s => [s, halt()]); this.live = o => h.forEach(([s, m]) => { const q = o.seg['hand.' + (s === 1 ? 'L' : 'R')]; m.position.copy(o.J['fist' + s]); m.quaternion.copy(o.seg.pelvis.q).setFromAxisAngle(V(0, 1, 0), 0); }); }
+      if (n === 'halterePoitrine') { const h = halt(); this.live = o => { h.position.copy(o.J.fist1).add(o.J['fist-1']).multiplyScalar(0.5); h.quaternion.setFromAxisAngle(V(1, 0, 0), Math.PI / 2); }; } }
   }
   strikePoint(J) {
     const s = KICK_SIDE, k = KICKS[this.id].strike;
@@ -183,9 +201,17 @@ class Engine {
     if (this.impact) box.expandByPoint(this.impact.clone().add(V(0, 0, 0.12)));
     this.center = box.getCenter(V()); this.center.y = Math.max(0.92, (box.max.y + 0.3) / 2); // bras levés, sauts : on cadre aussi la hauteur
     this.size = box.getSize(V());
+    if (kickOf(this.id).exo) { this.center.y = (Math.max(0.35, box.max.y + 0.08)) / 2; this.exoR = [Math.hypot(this.size.x, this.size.z) / 2 + 0.16, this.center.y + 0.06]; }
+  }
+  // exercices : caméra propre à chaque mouvement, serrée sur le corps
+  viewExo(aspect) {
+    const d = V(...(kickOf(this.id).cam || [-1, 0.2, 0.3])).normalize(), c = this.center.clone(); if (this.leg === 'L') { d.x *= -1; c.x *= -1; }
+    const vf = THREE.MathUtils.degToRad(this.camera.fov) / 2, [hr, vr] = this.exoR;
+    const dist = Math.max(vr * (1 + 0.55 * d.y) / Math.tan(vf), hr / (Math.tan(vf) * aspect)) + hr * 0.45;
+    this.camera.position.copy(c).addScaledVector(d, Math.max(1.7, dist)); this.controls.target.copy(c); this.camera.lookAt(c); this.silent = true; this.controls.update(); this.silent = false;
   }
   view(name, aspect) {
-    this.viewName = name;
+    this.viewName = name; if (kickOf(this.id).exo) return this.viewExo(aspect);
     const dirs = { trois: V(-0.55, 0.14, 0.85), face: V(0.05, 0.12, 1), cote: V(-1, 0.12, 0.08), dessus: V(0.0, 1, 0.16), derriere: V(0.05, 0.3, -1) };
     const d = dirs[name].clone().normalize(); if (this.leg === 'L') d.x *= -1;
     const c = this.center.clone(); if (this.leg === 'L') c.x *= -1;
@@ -240,7 +266,7 @@ class Engine {
   poster({ id, t, leg = 'R', sex = 'm', w = 160, h = 160, view = 'cote', pad = 1 }) {
     const was = { id: this.id, sex: this.sex, leg: this.leg, pos: this.camera.position.clone(), tgt: this.controls.target.clone(), v: this.viewName, t: this.cur && this.cur.t };
     const env = this.scene.children.filter(o => o !== this.world && !o.isLight), vis = env.map(o => o.visible), r = this.renderer, size = [r.domElement.width, r.domElement.height], pr = r.getPixelRatio();
-    this.setKick(id, sex, leg); const T = this.tl.T, k = KICKS[id]; t = t ?? (k.impact != null ? T[k.impact] : k.air ? (T[k.air[0]] + T[k.air[1]]) / 2 : T[Math.min(2, T.length - 1)]);
+    this.setKick(id, sex, leg); const T = this.tl.T, k = KICKS[id]; if (this.props) this.props.children.forEach(o => { if (o.userData.mur) o.visible = false; }); t = t ?? (k.impact != null ? T[k.impact] : k.air ? (T[k.air[0]] + T[k.air[1]]) / 2 : T[Math.min(2, T.length - 1)]);
     this.pose(t); this.updateMarkers([], false, false, false); env.forEach(o => { o.visible = false; }); this.scene.background = null;
     // cadrage serré sur la pose elle-même
     this.view(view, w / h); const J = this.cur.out.J, pts = Object.values(J).filter(p => p && p.isVector3), tmp = V();
@@ -723,7 +749,7 @@ export class MiniView {
       this.el = document.createElement('div'); this.el.className = 'k3m';
       this.el.innerHTML = '<div class="k3m-bar"><i></i></div><div class="k3m-st"></div><div class="k3m-cue" aria-live="polite"></div>';
     }
-    if (key !== this.key) { this.key = key; this.o = { id, leg: o.leg === 'L' ? 'L' : 'R', sex: o.sex === 'f' ? 'f' : 'm', speed: o.speed || 0.5, view: o.view || 'cote', bare: !!o.bare, zoom: o.zoom || 0.16 }; this.t = 0; this.pi = -1; this.hold = 0; this.loaded = false; }
+    if (key !== this.key) { this.key = key; this.o = { suite: id, id: SUITE[id] ? SUITE[id][0] : id, leg: o.leg === 'L' ? 'L' : 'R', sex: o.sex === 'f' ? 'f' : 'm', speed: o.speed || 0.5, view: o.view || 'cote', bare: !!o.bare, zoom: o.zoom || 0.16 }; this.t = 0; this.pi = -1; this.hold = 0; this.loaded = false; }
     if (this.el.parentNode !== slot) slot.appendChild(this.el);
     if (this.ui && this.ui.el) { this.stop(); return; } // le plein écran a la main
     this.draw(); this.start();
@@ -741,7 +767,8 @@ export class MiniView {
     const dt = Math.max(0, Math.min(0.05, (now - this.last) / 1000)); this.last = now;
     const dur = this.E.tl ? this.E.tl.dur : 1;
     if (this.hold > 0) { this.hold -= dt; if (this.hold <= 0) this.t = 0; }
-    else { this.t += dt * this.o.speed; if (this.t >= dur) { this.t = dur; this.hold = KICKS[this.o.id].loop ? 0 : 1.0; if (KICKS[this.o.id].loop) this.t = 0; } }
+    else { this.t += dt * this.o.speed; if (this.t >= dur) { this.t = dur; this.hold = KICKS[this.o.id].loop ? 0 : 1.0; if (KICKS[this.o.id].loop) this.t = 0;
+      const S = SUITE[this.o.suite]; if (S) { this.o.id = S[(S.indexOf(this.o.id) + 1) % S.length] || S[0]; this.t = 0; this.hold = 0; this.loaded = false; } } }
     this.draw();
   }
   setT(t) { this.t = t; this.draw(); }

@@ -2,8 +2,7 @@
 """Construit la simulation (artifact) et l'appli (APK) à partir de dev/app.html.
 Reconstruit le 21/12/2026 depuis la simulation publiée (version 1797425753-4b32) après la perte de l'atelier.
 - /*BODY3D*/ : corps 3D MakeHuman compressés (dev/3d/body.bin.b64)
-- /*D3*/     : moteur 3D des exercices (dev/3d/legacy_d3.js, bundle minifié récupéré)
-              + démos des coups de pied (dev/3d/kick/, bundlé ici s'il existe)
+- /*D3*/     : moteur 3D des coups et des exercices (dev/3d/kick/, bundlé ici). L'ancien moteur (legacy_d3.js) a été retiré le 27/12/2026.
 - /*FONTS*/  : polices intégrées (dev/fonts/, licence SIL OFL 1.1, textes de licence recopiés dans la page)
 - <!--PANEL--> … <!--/PANEL--> : panneau de test, retiré dans l'appli."""
 import base64, os, re, shutil, subprocess, sys
@@ -11,7 +10,7 @@ D = os.path.dirname(os.path.abspath(__file__)); R = os.path.dirname(D)
 os.makedirs(f"{D}/out", exist_ok=True)
 src = open(f"{D}/app.html", encoding="utf-8").read()
 body = open(f"{D}/3d/body.bin.b64").read()
-d3 = open(f"{D}/3d/legacy_d3.js", encoding="utf-8").read()
+d3 = ""
 if os.path.exists(f"{D}/3d/kick/entry.js"):
     if not os.path.isdir(f"{D}/3d/node_modules"):
         subprocess.run(["npm", "install", "--silent"], cwd=f"{D}/3d", check=True)

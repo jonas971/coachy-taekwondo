@@ -14,7 +14,7 @@ const K = { ok: null, kicks: KICK_ORDER.map(id => ({ id, name: KICKS[id].name, f
 let engine = null, ui = null, mini = null, film = null;
 function webglOk() { try { const c = document.createElement('canvas'); return !!c.getContext('webgl2'); } catch (e) { return false; } }
 // nom du parcours -> démo : table de kicks.js, sinon le nom du coup lui-même (un nouveau coup est ainsi trouvé tout seul)
-K.idOf = x => (KICKS[x] && !x.includes('~') ? x : KICK_BY_NAME[x] || Object.keys(KICKS).find(id => !id.startsWith('d_') && !id.includes('~') && KICKS[id].name === x) || null);
+K.idOf = x => (KICKS[x] && !x.includes('~') ? x : KICK_BY_NAME[x] || Object.keys(KICKS).find(id => !/^[dx]_/.test(id) && !id.includes('~') && KICKS[id].name === x) || null);
 K.has = x => !!K.idOf(x);
 K.ready = (async () => {
   if (!webglOk() || typeof DecompressionStream === 'undefined' || !document.getElementById('body3d')) { K.ok = false; return false; }
@@ -67,6 +67,9 @@ K._debug = {
   colors: () => Object.fromEntries(Object.entries(LOOK).map(([k, u]) => [k, u.value.isColor ? '#' + u.value.getHexString() : u.value])),
   set: o => { const st = ui.st; Object.assign(st, o); if (o.id || o.leg || o.sex) ui.load(); if (o.view) engine.view(o.view, ui.aspect()); ui.draw(); return st.t; },
   look: (dir, dist, target) => { const c = engine.camera, tg = target ? engine.world.localToWorld(new (c.position.constructor)(...target)) : engine.controls.target; c.position.copy(tg).add(new (c.position.constructor)(...dir).normalize().multiplyScalar(dist)); engine.controls.target.copy(tg); c.lookAt(tg); ui.draw(true); },
+  exoInfo: id => { const E = engine; E.setKick(id, 'm', 'R'); const T = E.tl.T, L = E.R.side[1]; return T.map(t => { const o = E.pose(t).out, J = o.J, f = p => p.toArray().map(v => +v.toFixed(2)); return { t: +t.toFixed(1), sh: f(J.sh1), el: f(J.el1), wr: f(J.wr1), wrR: f(J['wr-1']), kn: f(J.knee1), hip: f(J.pelvisC), lean: +(L.A1).toFixed(2) }; }); },
+  joint: o => jointReport(engine.R, o),
+  exos: () => Object.keys(KICKS).filter(k => k.startsWith('x_')),
   checks: (id, sex = 'm') => engine.checks(id, sex),
   keyTimes: id => engine.timeline(id, ui ? ui.st.sex : 'm').T,
   info: id => { const k = KICKS[id], T = engine.timeline(id, 'm').T; return { turn: k.turn || 0, pre: k.pre || 0, land: k.land != null ? T[k.land] : null, impact: k.impact != null ? T[k.impact] : null, rot: k.rot || null, air: k.air ? [T[k.air[0]], T[k.air[1]]] : null, dur: T[T.length - 1] }; },

@@ -6,7 +6,7 @@
 // - Placement : pied d'appui verrouillé (la plante ne bouge pas, le pied pivote autour), centre de masse au-dessus
 //   de l'appui, hauteur donnée par la flexion du genou d'appui ; en l'air, centre de masse en parabole (g = 9,81).
 import * as THREE from 'three';
-import { V, DEG, qAx, limbQuat, trunkQuat, solve, centerOfMass, limbAngles, plantAnkle } from './rig.js';
+import { V, DEG, qAx, limbQuat, trunkQuat, solve, centerOfMass, limbAngles, plantAnkle, handQuat, applyToSkeleton } from './rig.js';
 
 const G = 9.81;
 export const LIMITS = { // degrés : limites articulaires actives réalistes (adulte entraîné)
@@ -49,7 +49,7 @@ function expQ(v) {
 /* ---------- préparation d'un coup ---------- */
 // Chaque clé est convertie en valeurs « brutes » (quaternions, radians), puis cuite : pour un pied en appui,
 // les angles de la jambe viennent de l'IK de la clé (ainsi la jambe quitte et retrouve le sol sans saut).
-export function prepare(R, kick) {
+export function prepare(R, kick, mesh) {
   const K = kick.keys.map(k => toRaw(k, kick.dur));
   // plantes : une plante reste au même endroit tant que le pied est en appui sans interruption
   for (let i = 0; i < K.length; i++) for (const s of [1, -1]) {
@@ -57,8 +57,14 @@ export function prepare(R, kick) {
     const prev = i ? K[i - 1].plant[s] : null;
     if (prev && p.keep) { p.ball = prev.ball.clone(); }
   }
+  if (kick.exo) for (const k of K) for (const s of [1, -1]) {   // exercices : écarts à l'échelle du corps ; pointe relevée : le talon reste posé
+    const c = R.standH / STAND_M, p = k.plant[s], h = k.hand[s], L = R.side[s];
+    if (p) { p.ball.x *= c; p.ball.z *= c; if (p.heel < 0) p.ball.y = Math.sin(-p.heel) * (L.ballF.z - L.heel.z + 0.012); }
+    if (h && !/avantbras|hanche/.test(h.mode)) { h.p.z *= c; if (h.mode !== 'murG') h.p.x *= c; }
+  }
   const T = K.map(k => k.t);
-  const tl = { kick, K, T, dur: T[T.length - 1], R };
+  const tl = { kick, K, T, dur: T[T.length - 1], R, mesh, floor: K.some(k => k.gr) };
+  for (const k of K) for (const s of [1, -1]) if (k.hand[s]) k.hand[s].q = handAim(R, s, k.hand[s].mode);
   // intervalles en l'air
   tl.air = [];
   for (let i = 0; i < K.length; i++) if (K[i].air) {
@@ -68,7 +74,7 @@ export function prepare(R, kick) {
   // cuisson des clés au sol
   for (let i = 0; i < K.length; i++) if (!K[i].air) {
     const F = frameFromKey(K[i]);
-    const out = place(R, F, null);
+    const out = tl.floor ? ground(tl, F, K[i].gr) : place(R, F, null);
     K[i].root = F.root.clone(); K[i].com = out.com.clone();
     for (const s of [1, -1]) if (K[i].plant[s]) {
       K[i].hip[s] = out.eff['hip' + s].clone(); K[i].knee[s] = out.eff['knee' + s];
@@ -104,9 +110,12 @@ function toRaw(k, dur) {
     r.elbow[s] = clampA(k['el' + S] ?? 10, LIMITS.elbow) * DEG;
     r.pron[s] = (k['pr' + S] ?? 0) * DEG;
     const f = k['f' + S];
-    if (f && !r.air) r.plant[s] = { ball: V(f[0], 0, f[1]), yaw: (f[2] || 0) * DEG, heel: (f[3] || 0) * DEG, keep: f[4] !== 'new' };
+    if (f && !r.air) r.plant[s] = { ball: V(f[0], f[5] || 0, f[1]), yaw: (f[2] || 0) * DEG, heel: (f[3] || 0) * DEG, keep: f[4] !== 'new' };
     else r.plant[s] = null;
   }
+  r.hand = {};
+  for (const [s, S] of [[1, 'L'], [-1, 'R']]) { const h = k['h' + S]; r.hand[s] = h ? { p: V(h[0], h[1], h[2]), mode: h[3], pole: V(...h[4]) } : null; }
+  r.gr = k.root ? { x: k.root[0], z: k.root[1], on: k.on, pin: k.pin || null, line: !!k.line, dy: k.dy || 0 } : null;
   r.w = k.w ?? 0.5; // part du poids sur le pied gauche quand les deux pieds sont au sol
   r.comOff = V((k.comOff || [0, 0])[0], 0, (k.comOff || [0, 0])[1]);
   r.fist = k.fist ?? 1;
@@ -120,8 +129,70 @@ function frameFromKey(k) {
     hip: { 1: k.hip[1].clone(), '-1': k.hip[-1].clone() }, knee: { ...k.knee }, ankle: { 1: k.ankle[1].clone(), '-1': k.ankle[-1].clone() },
     toe: { 1: k.toe[1].clone(), '-1': k.toe[-1].clone() }, sh: { 1: k.sh[1].clone(), '-1': k.sh[-1].clone() }, elbow: { ...k.elbow },
     pron: { ...k.pron }, plant: { 1: k.plant[1] && { ...k.plant[1] }, '-1': k.plant[-1] && { ...k.plant[-1] } },
-    ikBlend: { 1: 1, '-1': 1 }, w: k.w, comOff: k.comOff.clone(), fist: k.fist, kneeTarget: { ...k.knee }, air: k.air,
+    ikBlend: { 1: 1, '-1': 1 }, hands: handsOf(k, k, 0), w: k.w, comOff: k.comOff.clone(), fist: k.fist, kneeTarget: { ...k.knee }, air: k.air,
   };
+}
+
+/* ---------- exercices : mains posées, corps au sol ---------- */
+const STAND_M = 0.93;    // hauteur de hanche du corps d'homme = échelle 1
+const POIGNET = 0.052;   // hauteur du poignet, main à plat
+function handAim(R, s, mode) {
+  if (mode === 'sol') return handQuat(R, s, V(-s * 0.18, -0.06, 1), V(0, -1, 0));
+  if (mode === 'mur') return handQuat(R, s, V(0, 1, 0.05), V(0, 0, 1));
+  if (mode === 'murG') return handQuat(R, s, V(0.05, 1, 0.1), V(1, 0, 0));
+  return null;
+}
+function handsOf(A, B, u) {
+  const o = {};
+  for (const s of [1, -1]) {
+    const a = A.hand[s], b = B.hand[s]; if (!a && !b) { o[s] = null; continue; }
+    const m = a || b, p = a && b ? a.p.clone().lerp(b.p, u) : m.p.clone(), w = a && b ? 1 : a ? 1 - smooth(u) : smooth(u);
+    if (m.mode === 'sol') p.y += POIGNET; else if (m.mode === 'mur') p.z -= POIGNET; else if (m.mode === 'murG') p.x -= POIGNET;
+    if (w < 1 && m.mode === 'sol') p.y += 0.24 * (1 - w);
+    if (m.mode === 'hanche') p.set(0, 0, 0);
+    o[s] = { p, mode: m.mode, dir: m.mode === 'avantbras' ? m.p : null, pole: a && b ? a.pole.clone().lerp(b.pole, u) : m.pole, q: m.q || null, w };
+  }
+  return o;
+}
+// parties du corps qui peuvent toucher le tapis : quelques centaines de sommets de la peau et du dobok, suivis à chaque image
+const PART = { tronc: /^(spine|pelvis|root|breast|clavicle|shoulder)/, haut: /^(spine0[12]|breast|neck|clavicle|shoulder)/, bassin: /^(pelvis|root|spine0[45]|upperleg01)/, flanc: /^(spine|pelvis|root|clavicle|shoulder|upperarm|upperleg|lowerleg)/, genoux: /^(upperleg02|lowerleg)/, genouG: /^(upperleg02|lowerleg)..\.L/, genouD: /^(upperleg02|lowerleg)..\.R/, pieds: /^(foot|toe)/, corps: /^(spine|pelvis|root|breast|clavicle|shoulder|upperleg|lowerleg)/ };
+function partOf(mesh, name) {
+  const c = mesh.userData.parts || (mesh.userData.parts = {}); if (c[name]) return c[name];
+  const g = mesh.geometry, SI = g.attributes.skinIndex.array, SW = g.attributes.skinWeight.array, ok = mesh.skeleton.bones.map(b => PART[name].test(b.name)), l = [];
+  for (let i = 0, n = SI.length / 4; i < n; i++) { let w = 0; for (let j = 0; j < 4; j++) if (ok[SI[i * 4 + j]]) w += SW[i * 4 + j]; if (w > 0.6) l.push(i); }
+  const st = Math.max(1, Math.floor(l.length / 900)); return (c[name] = l.filter((_, i) => i % st === 0));
+}
+const _p = V(), _q = V();
+function lowest(mesh, idx) {
+  const g = mesh.geometry, P = g.attributes.position.array, SI = g.attributes.skinIndex.array, SW = g.attributes.skinWeight.array, sk = mesh.skeleton;
+  const bm = sk.bones.map((b, i) => new THREE.Matrix4().multiplyMatrices(b.matrixWorld, sk.boneInverses[i]).elements); let lo = 1e9;
+  for (const i of idx) { let y = 0; for (let j = 0; j < 4; j++) { const w = SW[i * 4 + j]; if (!w) continue; const e = bm[SI[i * 4 + j]]; y += w * (e[1] * P[i * 3] + e[5] * P[i * 3 + 1] + e[9] * P[i * 3 + 2] + e[13]); } if (y < lo) lo = y; }
+  return lo;
+}
+function ground(tl, F, gr, gr2, u = 0) {
+  F.kneeUp = V(0, 0, 1).applyQuaternion(F.pelvis).y > 0.3;
+  const R = tl.R, mix = (a, b) => a + (b - a) * u, x = gr2 ? mix(gr.x, gr2.x) : gr.x, z = gr2 ? mix(gr.z, gr2.z) : gr.z;
+  F.root.set(x, F.root.y, z);
+  if (gr.line) { // corps droit : la hanche est au bout de la jambe tendue, à partir de la cheville
+    for (let it = 0; it < 3; it++) {
+      const o = solve(R, F), d = V(); for (const s of [1, -1]) {
+        const L = R.side[s], dir = V(0, -1, 0).applyQuaternion(F.pelvis.clone().multiply(F.hip[s]));
+        d.add(plantAnkle(R, s, F.plant[s]).addScaledVector(dir, -(L.L1 + L.L2) * 0.997).sub(o.J['hip' + s]).multiplyScalar(0.5)); }
+      F.root.add(d);
+    }
+    const o = solve(R, F); o.com = centerOfMass(R, o); return o;
+  }
+  let o = solve(R, F);
+  const at = (o, p) => p === 'kneeC' ? o.J.knee1.clone().add(o.J['knee-1']).multiplyScalar(0.5) : o.J[p];
+  const drop = on => lowest(tl.mesh, partOf(tl.mesh, on));
+  for (let it = 0; it < 2; it++) {
+    applyToSkeleton(R, o, tl.mesh.skeleton, F.fist ?? 1);
+    F.root.y -= gr2 && gr2.on !== gr.on ? mix(drop(gr.on), drop(gr2.on)) : drop(gr.on);
+    F.root.y -= 0.004 - (gr.dy || 0);   // le tapis cède un peu
+    if (gr.pin) { const a = at(o, gr.pin), b = gr2 && gr2.pin ? at(o, gr2.pin) : a; F.root.x += (gr.pin === 'kneeC' || /^knee/.test(gr.pin) && gr2 && gr2.pin !== gr.pin ? 0 : 0); F.root.z += z - mix(a.z, b.z); }
+    o = solve(R, F);
+  }
+  o.com = centerOfMass(R, o); return o;
 }
 
 /* ---------- placement du bassin ---------- */
@@ -239,10 +310,10 @@ export function frameAt(tl, t) {
     F.ankle[s] = qs(k => k.ankle[s]); F.toe[s] = qs(k => k.toe[s]);
     F.sh[s] = qs(k => k.sh[s]); F.elbow[s] = sc(k => k.elbow[s]); F.pron[s] = sc(k => k.pron[s]);
     const pa = A.plant[s], pb = B.plant[s];
-    const same = pa && pb && pa.ball.distanceToSquared(pb.ball) < 1e-8;
+    const same = pa && pb && Math.hypot(pa.ball.x - pb.ball.x, pa.ball.z - pb.ball.z) < 1e-4 && (tl.kick.exo || pa.ball.y === pb.ball.y);
     const val = (k, f) => k.plant[s] ? k.plant[s][f] : null;
     const scP = f => { const ps = K.map(k => val(k, f)); const j0 = ps.map((v, j) => v ?? ps[j - 1] ?? ps[j + 1] ?? 0); return hermite(j0[i], j0[i + 1], tangent(j0, T, i), tangent(j0, T, i + 1), u, dt); };
-    if (same) { F.plant[s] = { ball: pa.ball, yaw: scP('yaw'), heel: scP('heel') }; F.ikBlend[s] = 1; }
+    if (same) { F.plant[s] = { ball: pa.ball.y === pb.ball.y ? pa.ball : V(pa.ball.x, Math.max(0, Math.sin(-scP('heel')) * (pa.ball.y / Math.sin(-pa.heel) || pb.ball.y / Math.sin(-pb.heel) || 0)), pa.ball.z), yaw: scP('yaw'), heel: scP('heel') }; F.ikBlend[s] = 1; }
     else if (pa && !A.air) { // décollage : le pied se soulève (talon puis plante), puis la jambe passe aux angles de la clé
       const up = smooth(u0 / 0.45);
       F.plant[s] = { ball: pa.ball.clone().add(V(0, 0.07 * up, 0)), yaw: pa.yaw, heel: pa.heel + Math.max(0, 30 * DEG - pa.heel) * smooth(u0 / 0.3), soft: true };
@@ -258,6 +329,8 @@ export function frameAt(tl, t) {
     if (F.plant[s] && F.ikBlend[s] < 1 && !(same)) F.soft = true;
   }
   F.root = V(sc(k => (k.root ? k.root.x : 0)), sc(k => (k.root ? k.root.y : 0.9)), sc(k => (k.root ? k.root.z : 0)));
+  if (A.hand[1] || A.hand[-1] || B.hand[1] || B.hand[-1]) F.hands = handsOf(A, B, u);
+  if (tl.floor) return { F, out: ground(tl, F, A.gr, B.gr, u), air: false };
   // appui principal (pour la hauteur) : seulement les appuis complets
   const air = tl.air.find(a => t > a.ta && t < a.tb);
   if (air) {
