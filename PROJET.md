@@ -600,3 +600,10 @@ Choix de Jonas : coach 1, 2, 4 ; chercheur 5 (avec des exercices de cheville) et
 - **Séance** : 3D pendant l'effort (30 i/s, `tickPaint` ne change que le chiffre), exercice suivant en image, progression en 4 blocs. **Parcours** : étapes finies repliées. **Fin** : salut du coach.
 - Tests : `sautstest.py` (nouveau) ; `ergotest.py` dure environ 20 min avec la 3D pendant l'effort.
 - À surveiller sur un vrai téléphone : batterie et fluidité de la 3D pendant l'effort.
+
+### Coach qui prévient, séances plus courtes, batterie (28/12/2026, branche `video`) — en simulation, PAS dans l'appli
+Demande de Jonas : le coach surgit d'un coin avec une bulle pour l'erreur fréquente ; séance pas trop longue, sans deux mêmes séances dans la semaine ; moins de batterie.
+- **Bulle** : `armWarn`, `warnView` (`.cowz` au-dessus du pied d'écran). Une fois par exercice et par séance ; à chaque séance les 3 premières fois, puis une sur trois (`P.warnN`). Toucher la bulle la ferme, toucher le coach du bas la rappelle. Dans les fiches : `errCoach`.
+- **Séances** : `SESSIONS.*.vars` (Jambes & détente / Gainage & vitesse ; Mobilité des hanches / Équilibre & pivots), `max` 35 et 30 min, 4 exercices de renforcement au lieu de 5, un seul exercice de puissance. `weekPicks` évite les exercices déjà prévus dans la semaine. La technique de l'étape, elle, se répète exprès. Durée estimée : compte maintenant aussi le temps de placement.
+- **Batterie** : `MiniView` montre le mouvement 2 fois (10 s au moins) puis s'arrête sur la pose clé (« Revoir ») ; `animLoop` ne tourne que s'il y a un dessin animé ; la queue du coach s'arrête après 3 mouvements. Mesuré sur 50 s d'effort : 991 images 3D avant, 207 après. Pas mesuré sur un vrai téléphone.
+- Tests : `eviertest.py` (accepte une page en argument, par exemple à 130 %). `window.__noWarn` coupe la bulle dans `ergotest.py`.

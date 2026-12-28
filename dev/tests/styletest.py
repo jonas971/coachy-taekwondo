@@ -70,7 +70,7 @@ async def main():
         # défaut 12
         await tab(0); e = "__tkd.epochDay(__tkd.S.now)"; n0 = await ev("JSON.stringify(__tkd.buildSchedule())"); await act("clubOn"); ok("Entraînement au club" in await g.inner_text(".sess") and await ev(f"__tkd.isClub({e}) && !__tkd.isHome({e}) && !__tkd.isClub({e} + 7)"), "(5) « Club aujourd'hui à la place » : ce jour-là seulement")
         ok(await ev(J) == j0 and await ev("JSON.stringify(__tkd.buildSchedule())") != n0, "(5) la semaine type ne change pas, les rappels du jour s'arrêtent")
-        await act("clubOff"); ok("Mobilité" in await g.inner_text(".sess"), "(5) « Finalement, pas de club » : la séance maison revient")
+        await act("clubOff"); txt = await g.inner_text(".sess"); ok(any(v in txt for v in ("Mobilité des hanches", "Équilibre & pivots", "Jambes & détente", "Gainage & vitesse")), "(5) « Finalement, pas de club » : la séance maison revient")
         await act("clubOn"); prof = await ev("JSON.stringify([__tkd.P.profile, __tkd.P.xpDays])"); await act("clubDone"); await g.click('.finish .cta'); xp = await ev("__tkd.P.profile.xp")
         if await g.query_selector(".finish .cta"): await g.click(".finish .cta")
         ok(xp > 0 and await g.query_selector('[data-act="clubUndo"]') is not None, f"(5) club validé un jour non prévu (+{xp} XP), annulable")

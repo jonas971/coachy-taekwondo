@@ -74,7 +74,8 @@ async def main():
         errors = []
         async def page(url=SIM, bridge=False, setup=True):
             ctx = await br.new_context(viewport={"width": 360, "height": 760}, device_scale_factor=2)
-            pg = await ctx.new_page(); await pg.clock.install(time=T0)
+            pg = await ctx.new_page(); await pg.add_init_script("window.__noWarn = true");   # la bulle du coach passe volontairement au-dessus : contrôlée par eviertest.py
+            await pg.clock.install(time=T0)
             pg.on("console", lambda m: m.type == "error" and not m.text.startswith("Failed to load") and errors.append(m.text)); pg.on("pageerror", lambda e: errors.append(str(e)))
             if bridge: await pg.add_init_script(f"({BRIDGE})()")
             # la 3D dessine 2 images par seconde virtuelle au lieu de 60 : une séance de 25 min se joue en quelques secondes

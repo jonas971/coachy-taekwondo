@@ -18,7 +18,7 @@ async def main():
             out.push({ nm, st, e, f: T.forceDays().includes(T.dowE(e)), n: pw.length, kinds: pw.map(x => x.kind).join(), ids: pw.map(x => x.id), j: T.jumpsIn(w.tech), jp: pw.some(x => x.jump), d3: pw.every(x => T.has3d(x.k3d)), min: w.minutes, tm: w.techMin, pm: w.powMin, nt: w.tech.length - pw.length, first: !pw.length || w.tech[0].pow, mini: m.tech.filter(x => x.pow).length, dup: new Set(w.tech.map(x => x.name)).size !== w.tech.length }); }
           return out; }""")
         F = [x for x in r if x["f"]]; N = [x for x in r if not x["f"]]
-        ok(F and all(x["n"] == 2 and x["kinds"] == "det,vit" and x["first"] for x in F), f"jours de force : un exercice de détente puis un de vitesse, juste après l'échauffement ({len(F)} séances)")
+        ok(F and all(x["n"] == 1 and x["kinds"] in ("det", "vit") and x["first"] for x in F) and {x["kinds"] for x in F} == {"det", "vit"}, f"jours de force : un exercice de détente un jour, de vitesse l'autre, juste après l'échauffement ({len(F)} séances)")
         ok(N and all(x["n"] == 0 for x in N) and all(x["mini"] == 0 for x in r), "rien les autres jours, ni en séance courte")
         g2 = sorted({x["e"] for x in F}); ok(all(b2 - a2 >= 2 for a2, b2 in zip(g2, g2[1:])), "au moins 48 h entre deux blocs")
         ok(all(x["j"] <= 40 for x in F), f"40 sauts au plus par séance, éducatifs compris (max {max(x['j'] for x in F)})")

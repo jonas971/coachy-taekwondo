@@ -509,6 +509,7 @@ body.app .k3d-nav{padding-bottom:calc(6px + var(--sab,0px))}
 .k3d-src b{color:${C.ink}}
 @media (prefers-reduced-motion: reduce){.k3d *{transition:none!important}}
 .k3m{position:relative;width:100%;height:100%;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;background:${C.ink}}
+.k3m-re{display:none;position:absolute;left:8px;top:10px;z-index:2;min-height:36px;padding:0 13px;border:0;border-radius:18px;background:rgba(255,255,255,.88);color:#16181D;font:inherit;font-size:14px;font-weight:800;cursor:pointer}.k3m.still .k3m-re{display:block}.k3m.still .k3m-bar{visibility:hidden}
 .k3m-st{position:relative;flex:1;min-height:0;background:#C9D0DA}
 .k3m-st canvas{position:absolute;inset:0}
 .k3m-cue{flex-shrink:0;color:#fff;padding:6px 10px 7px;font-size:12.5px;line-height:1.3;font-weight:700;text-align:left;min-height:48px}
@@ -550,7 +551,7 @@ export class KickUI {
     if (this.el) { this.el.remove(); this.el = null; }
     if (this.onClose) { const f = this.onClose; this.onClose = null; f(); }
   }
-  start() { if (this.running) return; this.running = true; this.last = performance.now(); const loop = now => { if (!this.running) return; this.tick(now); this.raf = requestAnimationFrame(loop); }; this.raf = requestAnimationFrame(loop); }
+  start() { if (this.running) return; this.running = true; this.last = performance.now(); const loop = now => { if (!this.running) return; if (now - this.last > 15) this.tick(now); this.raf = requestAnimationFrame(loop); }; this.raf = requestAnimationFrame(loop); }
   stop() { this.running = false; cancelAnimationFrame(this.raf); }
   build() {
     const st = this.st, el = this.el;
@@ -755,33 +756,39 @@ export class KickUI {
 export class MiniView {
   constructor(engine, ui) { this.E = engine; this.ui = ui; this.el = null; this.key = ''; this.t = 0; this.running = false; this.raf = 0; this.pi = -1; this.hold = 0; }
   mount(slot, o = {}) {
-    if (!slot) { this.stop(); return; }
+    if (!slot) { this.stop(); this.tag = null; return; }
     if (!document.getElementById('k3d-css')) { const st = document.createElement('style'); st.id = 'k3d-css'; st.textContent = CSS; document.head.appendChild(st); }
     const id = KICKS[o.kick] ? o.kick : 'garde', key = [id, o.leg, o.sex, o.view, o.bare ? 1 : 0].join('|');
     if (!this.el) {
       this.el = document.createElement('div'); this.el.className = 'k3m';
-      this.el.innerHTML = '<div class="k3m-bar"><i></i></div><div class="k3m-st"></div><div class="k3m-cue" aria-live="polite"></div>';
+      this.el.innerHTML = '<div class="k3m-bar"><i></i></div><div class="k3m-st"></div><div class="k3m-cue" aria-live="polite"></div><button class="k3m-re">Revoir</button>';
+      this.el.querySelector('.k3m-re').addEventListener('click', e => { e.stopPropagation(); this.replay(); this.t = 0; this.hold = 0; this.draw(); this.start(); });
     }
-    if (key !== this.key) { this.key = key; this.o = { suite: id, id: SUITE[id] ? SUITE[id][0] : id, leg: o.leg === 'L' ? 'L' : 'R', sex: o.sex === 'f' ? 'f' : 'm', speed: o.speed || 0.5, view: o.view || 'cote', bare: !!o.bare, zoom: o.zoom || 0.16 }; this.t = 0; this.pi = -1; this.hold = 0; this.loaded = false; }
+    if (key !== this.key) { this.key = key; this.o = { suite: id, id: SUITE[id] ? SUITE[id][0] : id, leg: o.leg === 'L' ? 'L' : 'R', sex: o.sex === 'f' ? 'f' : 'm', speed: o.speed || 0.5, view: o.view || 'cote', bare: !!o.bare, zoom: o.zoom || 0.16 }; this.t = 0; this.pi = -1; this.hold = 0; this.loaded = false; this.replay(); }
     if (this.el.parentNode !== slot) slot.appendChild(this.el);
     if (this.ui && this.ui.el) { this.stop(); return; } // le plein écran a la main
-    this.draw(); this.start();
+    if (o.tag !== this.tag) { this.tag = o.tag; this.replay(); }
+    this.draw(); if (!this.still) this.start();
   }
+  // Batterie (28/12/2026) : le mouvement est montré 2 fois (10 s au moins), puis l'image s'arrête sur la pose clé ; « Revoir » le relance.
+  replay() { this.n = 0; this.tt = 0; this.still = false; this.el.classList.remove('still'); }
+  keyT() { const k = KICKS[this.o.id], T = this.E.tl.T; return k.impact != null ? T[k.impact] : k.air ? (T[k.air[0]] + T[k.air[1]]) / 2 : T[Math.min(2, T.length - 1)]; }
   load() {
     const E = this.E, o = this.o; E.setKick(o.id, o.sex, o.leg);
     const r = this.el.querySelector('.k3m-st').getBoundingClientRect(); E.view(o.view, (r.width || 320) / (r.height || 200));
     E.camera.position.lerp(E.controls.target, o.zoom); E.camera.lookAt(E.controls.target); // petite vue : un peu plus près (aperçu de l'avatar : plus près encore)
     this.loaded = true;
   }
-  start() { if (this.running) return; this.running = true; this.last = performance.now(); const loop = now => { if (!this.running) return; if (now - this.last > 30) this.tick(now); this.raf = requestAnimationFrame(loop); }; this.raf = requestAnimationFrame(loop); }
-  stop() { this.running = false; cancelAnimationFrame(this.raf); }
+  start() { if (this.running) return; this.running = true; this.last = performance.now(); const loop = now => { if (!this.running) return; this.tick(now); this.to = setTimeout(() => { this.raf = requestAnimationFrame(loop); }, 22); }; this.raf = requestAnimationFrame(loop); }
+  stop() { this.running = false; clearTimeout(this.to); cancelAnimationFrame(this.raf); }
   tick(now) {
     if (!this.el || !this.el.isConnected || (this.ui && this.ui.el)) { this.stop(); return; }
     const dt = Math.max(0, Math.min(0.05, (now - this.last) / 1000)); this.last = now;
-    const dur = this.E.tl ? this.E.tl.dur : 1;
+    const dur = this.E.tl ? this.E.tl.dur : 1, t0 = this.t, id0 = this.o.id; this.tt += dt;
     if (this.hold > 0) { this.hold -= dt; if (this.hold <= 0) this.t = 0; }
     else { this.t += dt * this.o.speed; if (this.t >= dur) { this.t = dur; this.hold = KICKS[this.o.id].loop ? 0 : 1.0; if (KICKS[this.o.id].loop) this.t = 0;
-      const S = SUITE[this.o.suite]; if (S) { this.o.id = S[(S.indexOf(this.o.id) + 1) % S.length] || S[0]; this.t = 0; this.hold = 0; this.loaded = false; } } }
+      const S = SUITE[this.o.suite]; if (S) { this.o.id = S[(S.indexOf(this.o.id) + 1) % S.length] || S[0]; this.t = 0; this.hold = 0; this.loaded = false; } if (!S || this.o.id === S[0]) this.n++; } }
+    if (this.o.id === id0 && (this.n >= 2 && this.tt >= 10 || this.n >= 1 && this.tt >= 20)) { const k = Math.min(this.keyT(), dur - 1e-3); if (t0 <= k && this.t >= k) { this.t = k; this.still = true; this.el.classList.add('still'); this.draw(); return this.stop(); } }
     this.draw();
   }
   setT(t) { this.t = t; this.draw(); }

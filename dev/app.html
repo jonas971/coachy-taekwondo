@@ -251,7 +251,7 @@
   .coachpick{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
   .coachpick .pickc{padding:6px 2px 8px;border-radius:16px;gap:0;font-size:12px}.coachpick .pickc b{font-size:14px}
   .ribbon{display:flex;height:8px;border-radius:2px;overflow:hidden;margin:10px 0 14px;box-shadow:0 0 0 1px #C9CCD3}.ribbon i{flex:1}
-  .mtail{animation:wag 3.4s ease-in-out infinite}
+  .mtail{animation:wag 3.4s ease-in-out 3}   /* 3 fois puis s'arrête : une animation sans fin redessine l'écran en continu (batterie) */
   @keyframes wag{0%,100%{transform:rotate(0)}50%{transform:rotate(-5deg)}}
   @media (prefers-reduced-motion: reduce){.mtail{animation:none}}  .pickc.on{border-color:var(--chung);box-shadow:0 3px 0 var(--chung)}
   .opt{display:flex;gap:12px;align-items:center;border:2px solid var(--line);background:#fff;border-radius:18px;padding:14px;margin-bottom:10px;cursor:pointer;width:100%;text-align:left}
@@ -915,6 +915,20 @@
   .pco .pcm{flex-shrink:0;width:64px;height:64px;transform-origin:50% 95%}.pco .pcm svg{display:block}
   .pco .pcb{background:var(--chalk);color:var(--ink);border-radius:14px 14px 14px 4px;padding:8px 12px;font-size:16px;font-weight:800;line-height:1.25;text-align:left;max-width:228px}
   .player.rest .pco .pcb{background:#2B2E36;color:#fff}
+  .cowz{position:relative;height:0;z-index:4}
+  .cow{position:absolute;left:0;right:0;bottom:2px;display:flex;align-items:flex-end;border:0;background:none;padding:26px 12px 6px 0;font:inherit;text-align:left;cursor:pointer;overflow:hidden;color:#fff;animation:cowgone 0s linear var(--o) forwards;animation-delay:calc(var(--o) + 350ms)}
+  .cowm{flex:none;width:92px;height:112px;margin-left:-22px;transform-origin:20% 100%;animation:cowin .5s cubic-bezier(.2,1.4,.4,1) calc(700ms + var(--e)) both,cowout .35s ease-in var(--o) forwards}.cowm svg{display:block}
+  .cowm>span{display:block;transform:rotate(13deg);transform-origin:50% 100%}
+  .cowb{position:relative;flex:1;min-width:0;margin-bottom:26px;background:#16181D;color:#fff;border-radius:16px;padding:10px 13px 11px;font-size:15.5px;font-weight:700;line-height:1.32;box-shadow:0 6px 18px rgba(22,24,29,.28);transform-origin:0 80%;animation:cowpop .28s ease-out calc(1050ms + var(--e)) both,cowfade .3s ease-in var(--o) forwards}
+  .cowb b{display:block;color:#F2C94C;font-size:15.5px;font-weight:900;margin-bottom:2px}
+  .cowb:after{content:"";position:absolute;left:-9px;bottom:16px;border:solid transparent;border-width:7px 10px 7px 0;border-right-color:#16181D}
+  .cow.r{flex-direction:row-reverse;padding:26px 0 6px 12px}.cow.r .cowm{--x:-1;margin:0 -22px 0 0;transform-origin:80% 100%}.cow.r .cowm>span{transform:scaleX(-1) rotate(13deg)}.cow.r .cowb{transform-origin:100% 80%}.cow.r .cowb:after{left:auto;right:-9px;border-width:7px 0 7px 10px;border-color:transparent transparent transparent #16181D}
+  .player:has(.cow) .pco{visibility:hidden}
+  @keyframes cowin{from{transform:translate(calc(var(--x,1)*-105%),20%) rotate(calc(var(--x,1)*-20deg))}to{transform:none}}@keyframes cowout{to{transform:translate(calc(var(--x,1)*-110%),24%) rotate(calc(var(--x,1)*-20deg))}}
+  @keyframes cowpop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}@keyframes cowfade{to{opacity:0;transform:scale(.8)}}@keyframes cowgone{to{visibility:hidden;pointer-events:none}}
+  @media (prefers-reduced-motion:reduce){.cowm{animation:cowfade .01s linear var(--o) forwards}.cowb{animation:cowfade .01s linear var(--o) forwards}}
+  .big .cow{padding-top:4px}.big .cowb{font-size:12.5px;margin-bottom:8px;padding:7px 10px 8px;line-height:1.22}.big .cowb b{font-size:12.5px;margin:0}.big .cowm{width:74px;height:92px}.big .cowm svg{width:92px;height:92px}
+  .errc{display:flex;align-items:flex-end;gap:4px;margin-top:10px}.errm{flex:none;width:52px;height:58px;overflow:hidden}.errm svg{display:block;margin-left:-3px}.errc .errf{flex:1;margin-top:0;border-radius:14px 14px 14px 4px}.errc .errf b{display:block}
   .pco.hop .pcm{animation:cohop .5s ease-out}.pco.breath .pcm{animation:cobreath 8s ease-in-out infinite}
   .joy{animation:cohop .55s ease-out 3}.joyl{font-size:17px;font-weight:800;margin:0 0 6px}
   @keyframes cohop{0%,100%{transform:none}40%{transform:translateY(-9px)}70%{transform:translateY(0) scaleY(.95)}}
@@ -941,7 +955,7 @@
   .player.rest .ring{width:176px;height:176px}.player.rest .ring .v{font-size:92px}
   .clubtry{display:flex;gap:10px;align-items:flex-start;background:var(--chalk);border-radius:12px;padding:10px 12px;margin:8px 0 12px;font-size:15px;line-height:1.35;font-weight:600}.clubtry .ico{flex-shrink:0;width:20px;color:var(--flame);margin-top:2px}.clubtry b{display:block;font-size:14px;margin-bottom:1px}
   .pdn{display:inline-flex;vertical-align:middle;margin-right:10px}.pdn i{width:30px;height:30px;border-radius:50%;background:#1B6F3E;color:#fff;display:grid;place-items:center;border:2px solid #fff;font-style:normal;font-weight:800}.pdn i+i{margin-left:-9px}.pdn .ico{width:15px;color:#fff}
-  .fm.salut{position:relative;height:108px;margin-bottom:16px}.fm.salut svg{width:108px;height:108px;display:block}.fm.salut>span{position:absolute;left:50%;top:0;margin-left:-54px;transform-origin:50% 96%}
+  .fm.salut{position:relative;height:84px;margin-bottom:8px}.fm.salut svg{width:84px;height:84px;display:block}.fm.salut>span{position:absolute;left:50%;top:0;margin-left:-42px;transform-origin:50% 96%}
   .fm.salut .bow{animation:cobow 2s ease-in-out forwards}.fm.salut .yay{opacity:0;animation:coyay .5s ease-out 1.95s forwards}
   @keyframes cobow{0%,12%{transform:none;opacity:1}38%,62%{transform:perspective(420px) rotateX(-38deg) scaleY(.84)}90%{transform:none;opacity:1}99%{opacity:1}100%{opacity:0}}
   @keyframes coyay{0%{opacity:0;transform:none}1%{opacity:1}50%{transform:translateY(-12px)}100%{opacity:1;transform:none}}
@@ -1641,9 +1655,9 @@ const ANIM_T0 = performance.now();
 function animLoop(now) {
   const els = document.querySelectorAll("svg[data-anim]");
   els.forEach(el => { const an = AN[el.dataset.anim]; if (an) el.innerHTML = drawAnim(an, animFrame(an, now - ANIM_T0), el.dataset.sex); });
-  requestAnimationFrame(animLoop);
+  animOn = els.length > 0; if (animOn) requestAnimationFrame(animLoop);   // ne tourne que s'il y a un dessin animé à l'écran (batterie)
 }
-requestAnimationFrame(animLoop);
+let animOn = false; const animWake = () => { if (!animOn && document.querySelector("svg[data-anim]")) { animOn = true; requestAnimationFrame(animLoop); } };
 
 window.AN = AN; window.animFrame = animFrame;
 // Démos des exercices (27/12/2026) : les 54 ont leur mouvement 3D (dev/3d/kick/exos.js), avec le personnage de la personne.
@@ -1777,11 +1791,15 @@ const FAMS = {
 const famName = f => (FAMS[f] || {}).name || f;
 // Qualités du taekwondo (taekwondo.md §1.1) ; celles du lot 1 sont travaillées à la maison, les autres au club ou dans les lots suivants.
 const QUALS = [["explo", "Explosivité"], ["force", "Force"], ["gainage", "Gainage"], ["souplesse", "Souplesse"], ["equilibre", "Équilibre"], ["cardio", "Cardio"], ["technique", "Technique"]];
-// Semaine type : 2 séances « Force & gainage » (E + F) à 48 h d'écart, et des séances « Mobilité & équilibre » (G + H) les autres jours maison.
+// Semaine type : 2 séances de force (E + F) à 48 h d'écart, et des séances de mobilité (G + H) les autres jours maison.
+// 28/12/2026 (Jonas : « la séance ne doit pas être trop longue, si besoin ne pas faire deux mêmes séances dans la semaine ») : deux variantes (vars) de chaque,
+// qui alternent, et une durée maximale en minutes (max). Le travail est réparti sur la semaine au lieu d'être répété à chaque séance.
 const SESSIONS = {
-  force: { name: "Force & gainage", slots: [["E"], ["F"], ["C"], ["E"], ["F"]], rounds: 3, stretches: 4, rest: null,
+  force: { name: "Force & gainage", rounds: 3, stretches: 3, rest: null, max: 35,
+           vars: [{ name: "Jambes & détente", pow: "det", slots: [["E"], ["F"], ["C"], ["E"]] }, { name: "Gainage & vitesse", pow: "vit", slots: [["F"], ["E"], ["C"], ["F"]] }],
            why: "Renforcer les jambes et le tronc réduit les blessures (Lauersen 2014) et prépare la hauteur et la rotation des coups de pied (Li 2025)." },
-  mob:   { name: "Mobilité & équilibre", slots: [["G"], ["H"], ["C"], ["G"], ["H"]], rounds: 2, stretches: 3, rest: 15,
+  mob:   { name: "Mobilité & équilibre", rounds: 2, stretches: 3, rest: 15, max: 30,
+           vars: [{ name: "Mobilité des hanches", slots: [["H"], ["G"], ["C"], ["H"]] }, { name: "Équilibre & pivots", slots: [["G"], ["H"], ["C"], ["G"]] }],
            why: "Souplesse active des hanches, équilibre sur une jambe et pivots : ce dont l'armé et le pied d'appui ont besoin. Court et possible presque tous les jours." },
 };
 const ALLX = [...EXERCISES, ...WARMUP, ...STRETCHES];
@@ -2040,8 +2058,24 @@ function coachIn(pl) {
 }
 function coachRow(pl) {
   const [t, m, p, a] = coachIn(pl); if (!t) return "";
-  return `<div class="pco ${a}"><span class="pcm"${a === "breath" ? ` style="${phaseCss(8)}"` : ""}>${mascot(64, m, p)}</span><span class="pcb">${esc(t)}</span></div>`;
+  return `<div class="pco ${a}"${pl.phase !== "rest" && pl.steps[pl.k].x.err ? ` data-act="warn" role="button" aria-label="${esc(coach().name)} : ${esc(t)} Toucher pour revoir l'erreur fréquente"` : ""}><span class="pcm"${a === "breath" ? ` style="${phaseCss(8)}"` : ""}>${mascot(64, m, p)}</span><span class="pcb">${esc(t)}</span></div>`;
 }
+// Le coach surgit du bord de l'écran : « Attention, erreur fréquente » (28/12/2026, demande de Jonas).
+// Au début d'un exercice, une fois par séance ; à chaque séance les 3 premières fois, puis une fois sur trois. Un toucher sur le coach la rappelle, un toucher sur la bulle la ferme.
+const warnLen = t => Math.min(9000, 3500 + t.split(/\s+/).length * 330);
+function armWarn(pl) {
+  const s = pl.steps[pl.k]; if (window.__noWarn || pl.phase === "rest" || pl.running || pl.paused || s.part === "check" || !s.x.err) return;
+  const w = pl.warned || (pl.warned = {}); if (w[s.x.name]) return; w[s.x.name] = 1;
+  const id = s.x.id || s.x.name, n = P.warnN[id] || 0; P.warnN[id] = n + 1; if (n >= 3 && n % 3) return;
+  pl.warn = { k: pl.k, t: Date.now(), side: (pl.warnI = (pl.warnI || 0) + 1) % 2 };
+}
+function warnView(pl) {
+  armWarn(pl); const s = pl.steps[pl.k], w = pl.warn; if (!w || w.k !== pl.k || pl.paused || pl.phase === "rest") return "";
+  const len = warnLen(s.x.err), e = Date.now() - w.t; if (e > len) return "";
+  return `<div class="cowz"><button class="cow ${w.side ? "" : "r"}" data-act="warnOff" style="--e:${-e}ms;--o:${len - 350 - e}ms"><span class="cowm"><span>${mascot(112, "happy", "point")}</span></span><span class="cowb" role="status"><b>Attention, erreur fréquente</b>${esc(s.x.err)}</span></button></div>`;
+}
+document.addEventListener("animationend", e => { if (e.animationName === "cowgone") e.target.closest(".cowz")?.remove(); });   // la bulle partie, le coach du bas revient
+const errCoach = t => `<div class="errc"><span class="errm">${mascot(58, "happy", "point")}</span><div class="errf"><b>Attention, erreur fréquente</b>${esc(t)}</div></div>`;
 // coach dans le visualiseur 3D : son dessin et ses phrases
 const coachK3d = () => ({ name: coach().name, face: (m, p) => mascot(60, m, p), ok: voice().ok, all: voice().all });
 const mBelt = () => { const b = beltOf(P.tkd.belt); return [b[3], b[4]]; };
@@ -2172,7 +2206,7 @@ P.tkd.leg ??= "?"; P.tkd.floor ??= []; P.tkd.space ??= false; P.tkd.club ??= [];
 if (!Array.isArray(P.tkd.floor)) P.tkd.floor = P.tkd.floor ? [P.tkd.floor] : [];   // lot 2b : un ancien sol simple devient une liste
 { const pr = P.profile; pr.steps ??= 0; pr.chestsOpened ??= 0; pr.items ??= []; pr.equipped ??= []; pr.weekBonus ??= -1; pr.trainDays ??= []; pr.clubDays ??= []; pr.themes ??= ["night"]; pr.theme ??= "night"; pr.prestige ??= 0; P.settings.sound ??= true; P.settings.tips ??= true; P.settings.dumbbells ??= false; P.settings.auto ??= true; P.tipShown ??= -1; }
 // lot Ergonomie : séance à reprendre ; présentation en 6 écrans (une présentation commencée avec les anciens écrans repart du début, pour ne sauter ni l'âge ni le sol)
-P.resume ??= null; P.partial ??= {}; P.bilanAsk ??= false; P.updLater ??= null; P.clubOnce ??= []; P.clubUndo ??= null; P.film ??= {}; P.blocs ??= {}; P.eduN ??= {}; delete P.grade;
+P.resume ??= null; P.partial ??= {}; P.bilanAsk ??= false; P.updLater ??= null; P.clubOnce ??= []; P.clubUndo ??= null; P.film ??= {}; P.blocs ??= {}; P.eduN ??= {}; P.warnN ??= {}; delete P.grade;
 if (P.obV !== 2) { if (!P.onboarded) P.obStep = 0; P.obV = 2; }
 const S = {
   upd: { st: "idle" },
@@ -2188,12 +2222,13 @@ const trainIndex = e => { const days = [...P.days].sort(); return weekOf(e) * da
 function planFor(e) {
   if (!isHome(e)) return null;
   const t = forceDays().includes(dowE(e)) ? "force" : "mob";
-  return { key: t, name: SESSIONS[t].name, fams: [...new Set(SESSIONS[t].slots.flat())], slots: SESSIONS[t].slots };
+  const l = [...P.days].sort((a, b) => a - b).filter(d => forceDays().includes(d) === (t === "force")), ord = weekOf(e) * l.length + l.indexOf(dowE(e)), v = SESSIONS[t].vars[((ord % 2) + 2) % 2];
+  return { key: t, name: v.name, pow: v.pow || "", nth: Math.floor(ord / 2), fams: [...new Set(v.slots.flat())], slots: v.slots };
 }
 const planLabel = () => "taekwondo";
 function whyText() {
   const f = forceDays().length, m = P.days.length - f;
-  return `${f} séance${f > 1 ? "s" : ""} « Force & gainage » à au moins 48 h d'écart, jamais la veille du club quand c'est possible${m ? `, et ${m} séance${m > 1 ? "s" : ""} « Mobilité & équilibre » courte${m > 1 ? "s" : ""}` : ""}. Chaque séance commence par un échauffement dynamique et finit par des étirements tenus. ${SESSIONS.force.why}`;
+  return `${f} séance${f > 1 ? "s" : ""} de force à au moins 48 h d'écart, jamais la veille du club quand c'est possible${m ? `, et ${m} séance${m > 1 ? "s" : ""} de mobilité et d'équilibre` : ""}. D'une séance à l'autre, les exercices de renforcement changent : chacune reste sous ${SESSIONS.force.max} minutes environ. Chaque séance commence par un échauffement dynamique et finit par des étirements tenus. ${SESSIONS.force.why}`;
 }
 // durée estimée d'un exercice (un côté puis l'autre si unilatéral)
 const setSec = x => (x.sec ? x.n : x.n * 3.5) * (x.uni ? 2 : 1);
@@ -2213,6 +2248,45 @@ function stretchesFor(e, k) {
   const per = personal(), st = ((e % STRETCHES.length) + STRETCHES.length) % STRETCHES.length;
   return Array.from({ length: k }, (_, i) => STRETCHES[(st + i) % STRETCHES.length]).map(x => { const d = dose(x, 1); d.n = d.sec = per.hold; d.amount = `${per.hold} s${x.suf}`; return d; });
 }
+
+const maxDiffNow = () => { const l = Game.levelForXp(P.profile.xp); return l >= 4 || beltRank() >= 4 ? 3 : l >= 2 || beltRank() >= 2 ? 2 : 1; };
+// exercices de renforcement déjà prévus plus tôt dans la semaine : on en prend d'autres tant qu'il en reste
+function weekPicks(e, mini = false) {
+  const seen = new Set(), sigs = new Set(), sig = l => l.map(x => x.name).sort().join(); let last = [];
+  for (let d = mondayOf(e); d <= e; d++) if (isHome(d)) { for (let k = 0; k < 8; k++) { last = pickExos(d, mini && d === e, seen, k); if (!sigs.has(sig(last))) break; } sigs.add(sig(last)); last.forEach(x => seen.add(x.name)); }
+  return last;
+}
+function pickExos(e, mini, avoid, again = 0) {
+  const plan = planFor(e), level = Game.levelForXp(P.profile.xp), per = personal();
+  // difficulté : niveau du jeu, ceinture (débutant = plus facile au début), âge
+  const maxDiff = maxDiffNow();
+  const withEq = EXERCISES.filter(x => (x.eq === "B" || P.settings.dumbbells) && (P.tkd.space || !x.space));
+  const mdFor = f => Math.max(1, Math.min(3, Math.min(maxDiff, per.diffCap) + (P.mlvl[f] || 0)));
+  const all = withEq.filter(x => !P.disliked.includes(x.name));      // exercices écartés par l'utilisateur
+  let seed = ((e + 7919 * again) * 2654435761) >>> 0;
+  const rnd = () => { seed = (seed + 0x6D2B79F5) >>> 0; let t = seed; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const pickFrom = arr => arr[Math.floor(rnd() * arr.length)];
+  let slots = plan.slots.map(s => [...s]);
+  if (mini) slots = slots.slice(0, 3);
+  const used = new Set(), picked = [];
+  const upTo = new Set(Object.values(P.upg));
+  for (const slot of slots) {
+    const fam = pickFrom(slot);
+    let cands = all.filter(x => x.fam === fam && !used.has(x.name) && !upgradedAway(x) && (x.diff <= mdFor(fam) || upTo.has(x.name)));
+    const fresh = cands.filter(c => !avoid.has(c.name)); if (fresh.length) cands = fresh;   // pas deux fois le même exercice dans la semaine
+    // une version débloquée par toi passe en priorité
+    const mine = cands.filter(c => upTo.has(c.name));
+    if (mine.length && rnd() < 0.8) cands = mine;
+    else if (P.mlvl[fam] > 0 && cands.length > 1 && rnd() < 0.6) { const top = Math.max(...cands.map(c => c.diff)); cands = cands.filter(c => c.diff === top); }
+    if (!cands.length) cands = all.filter(x => x.fam === fam && !used.has(x.name) && !upgradedAway(x)).sort((a, b) => a.diff - b.diff).slice(0, 1);
+    if (!cands.length) continue;
+    const fav = cands.filter(c => P.liked.includes(c.name));
+    const x = fav.length && rnd() < 0.75 ? pickFrom(fav) : pickFrom(cands); used.add(x.name); picked.push(x);
+  }
+  return picked;
+}
+// durée estimée : temps des exercices, repos, et 5 s pour changer de côté ou se placer
+const mainSecOf = (l, rounds, rest) => rounds * l.reduce((a, x) => a + setSec(x) + (x.uni ? 10 : 5), 0) + Math.max(0, rounds * l.length - 1) * rest;
 
 const Game = {
   // XP pour passer du niveau l au suivant : 60 au début (1 séance), puis de plus en plus, jusqu'à environ 760 (une dizaine de séances)
@@ -2261,40 +2335,20 @@ const Game = {
       return { type: null, name: "Récupération active", rounds: 1, minutes: 6, warmup: [], tech: [], exercises: [], stretches: st, maxDiff: 1, fams: [] };
     }
     const S0 = SESSIONS[type];
-    // difficulté : niveau du jeu, ceinture (débutant = plus facile au début), âge
-    const maxDiff = level >= 4 || beltRank() >= 4 ? 3 : level >= 2 || beltRank() >= 2 ? 2 : 1;
-    const withEq = EXERCISES.filter(x => (x.eq === "B" || P.settings.dumbbells) && (P.tkd.space || !x.space));
-    const mdFor = f => Math.max(1, Math.min(3, Math.min(maxDiff, per.diffCap) + (P.mlvl[f] || 0)));
-    const all = withEq.filter(x => !P.disliked.includes(x.name));      // exercices écartés par l'utilisateur
-    let seed = (e * 2654435761) >>> 0;
-    const rnd = () => { seed = (seed + 0x6D2B79F5) >>> 0; let t = seed; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-    const pickFrom = arr => arr[Math.floor(rnd() * arr.length)];
-    let slots = plan.slots.map(s => [...s]);
-    if (mini) slots = slots.slice(0, 3);
-    const used = new Set(), picked = [];
-    const upTo = new Set(Object.values(P.upg));
-    for (const slot of slots) {
-      const fam = pickFrom(slot);
-      let cands = all.filter(x => x.fam === fam && !used.has(x.name) && !upgradedAway(x) && (x.diff <= mdFor(fam) || upTo.has(x.name)));
-      // une version débloquée par toi passe en priorité
-      const mine = cands.filter(c => upTo.has(c.name));
-      if (mine.length && rnd() < 0.8) cands = mine;
-      else if (P.mlvl[fam] > 0 && cands.length > 1 && rnd() < 0.6) { const top = Math.max(...cands.map(c => c.diff)); cands = cands.filter(c => c.diff === top); }
-      if (!cands.length) cands = all.filter(x => x.fam === fam && !used.has(x.name) && !upgradedAway(x)).sort((a, b) => a.diff - b.diff).slice(0, 1);
-      if (!cands.length) continue;
-      const fav = cands.filter(c => P.liked.includes(c.name));
-      const x = fav.length && rnd() < 0.75 ? pickFrom(fav) : pickFrom(cands); used.add(x.name); picked.push(x);
-    }
+    const picked = weekPicks(e, mini), maxDiff = maxDiffNow();
     const scale = (1 + Math.min(level - 1, 10) * 0.05) * per.repF;
-    const rounds = Math.max(1, (mini ? S0.rounds - 1 : S0.rounds) + per.rounds);
+    let rounds = Math.max(1, (mini ? S0.rounds - 1 : S0.rounds) + per.rounds);
     const exercises = picked.map(x => dose(x, scale, (P.prog[x.name] && P.prog[x.name].m) || 1));
     const warmup = nowarm(WARMUP), stretches = stretchesFor(e, mini ? 3 : S0.stretches);
     const rest = S0.rest || per.rest;
-    const warmSec = warmup.reduce((a, x) => a + setSec(x) + 5, 0), coolSec = stretches.reduce((a, x) => a + setSec(x) + 5, 0);
-    const mainSec = rounds * exercises.reduce((a, x) => a + setSec(x), 0) + Math.max(0, rounds * exercises.length - 1) * rest;
+    const warmSec = warmup.reduce((a, x) => a + setSec(x) + 5, 0); let coolSec = stretches.reduce((a, x) => a + setSec(x) + 5, 0);
     const { tech, techMin, powMin = 0 } = techFor(e, mini);   // lot 3D-2 : bloc « Technique de ton étape » juste après l'échauffement
+    // durée maximale : on retire d'abord un exercice de renforcement (jamais celui des chevilles), puis un tour
+    const total = () => Math.round((warmSec + mainSecOf(exercises, rounds, rest) + coolSec) / 60) + techMin;   // en dernier : un étirement
+    while (total() > S0.max) { const i = exercises.findLastIndex(x => x.fam !== "C"); if (exercises.length > 3) exercises.splice(i, 1); else if (rounds > 2) rounds--; else if (stretches.length > 2) coolSec -= setSec(stretches.pop()) + 5; else break; }
+    const mainSec = mainSecOf(exercises, rounds, rest);
     return { type, name: plan.name, rounds, warmup, tech, techMin, powMin, exercises, stretches, rest, scale, warmMin: Math.round(warmSec / 60), mainMin: Math.round(mainSec / 60),
-             minutes: Math.round((warmSec + mainSec + coolSec) / 60) + techMin, maxDiff, fams: [...new Set(picked.map(x => x.fam))] };
+             minutes: Math.round((warmSec + mainSec + coolSec) / 60) + techMin, maxDiff, fams: [...new Set(exercises.map(x => x.fam))] };
   },
   /** Dernière séance prévue avant aujourd'hui ratée (sans joker) ? -> message bienveillant + bonus de retour */
   comeback(t) {
@@ -2587,6 +2641,7 @@ function render() {
   positionTour();
   if (S.map && S.mapScroll) { const m = document.getElementById("mapsc"); if (m) { const me = m.querySelector(".mapme"); m.scrollTop = me.offsetTop - m.clientHeight / 2; } S.mapScroll = false; }
   mountKickMini();
+  animWake();
   fillFigs();
   fitPlayer();
 }
@@ -3035,9 +3090,8 @@ function capJumps(l) {
 const jumpsIn = l => l.reduce((a, x) => a + (x.jump ? x.sets * eduReps(x) * eduSides(x).length : 0), 0);
 function powerFor(e, mini, tech) {
   if (mini || !forceDays().includes(dowE(e))) return [];
-  const wk = Math.floor(e / 7), nth = forceDays().indexOf(dowE(e)), pick = k => { const l = POWER.filter(x => x.kind === k); return eduRes(l[(wk * 2 + nth) % l.length], noImpactDay(e)); };
-  const out = ["det", "vit"].map(pick).map(x => ({ ...x, pow: true }));
-  return out;
+  // un seul exercice par séance : détente un jour de force, vitesse l'autre (28/12/2026, séances plus courtes)
+  const plan = planFor(e), l = POWER.filter(x => x.kind === plan.pow); return [{ ...eduRes(l[plan.nth % l.length], noImpactDay(e)), pow: true }];
 }
 // bloc « Technique de ton étape » (8 à 12 min, après l'échauffement) : 3 éducatifs de l'étape en cours (2 en séance courte),
 // ceux qui ont leur 3D d'abord, qui tournent d'un jour à l'autre ; une série de plus si le bloc fait moins de 8 min.
@@ -3097,7 +3151,7 @@ function k3dCard(where) {
 function techStepView(pl, s) {
   const x = s.x, last = pl.k === pl.steps.length - 1, d3 = has3d(x.k3d) && K3D.ok;
   const fig = d3 ? `<div class="bigfig k3fig"><div class="pk3d" data-k3d="${x.k3d}" data-k3leg="${s.leg}" data-speed="${x.speed || 0.5}"></div></div>`
-    : `<div class="bigfig txt"><div class="tcard"><div class="lbl">Fiche</div><ol>${x.cues.map(c => `<li>${esc(c)}</li>`).join("")}</ol><div class="errf"><b>Erreur fréquente :</b> ${esc(x.err)}</div></div></div>`;
+    : `<div class="bigfig txt"><div class="tcard"><div class="lbl">Fiche</div><ol>${x.cues.map(c => `<li>${esc(c)}</li>`).join("")}</ol>${errCoach(x.err)}</div></div>`;
   const warn = x.jump ? `<div class="pland">${esc(JUMP_WHERE())} ${esc(x.land)}</div>` : x.swap ? `<div class="pland ni">Sans impact : ${esc(x.note)}</div>` : x.pivot && hasFloor("carpet") ? `<div class="pland">${esc(carpetEdu())}</div>` : "";
   return `<div class="player tech">${pHead(pl)}
     <div class="body">
@@ -3112,7 +3166,7 @@ function techStepView(pl, s) {
       ${d3 ? `<button class="lnk" data-act="edu3d" data-id="${x.k3d}" data-k3leg="${s.leg}">Voir en grand</button>` : ""}</div>
       ${coachRow(pl)}
     </div>
-    <div class="foot">${pl.paused ? RESUME : `<button class="cta" data-act="doneStep">${ico("check")}${s.first ? "Côté suivant" : last ? "Terminer" : "C'est fait"}</button>`}</div></div>`;
+    ${warnView(pl)}<div class="foot">${pl.paused ? RESUME : `<button class="cta" data-act="doneStep">${ico("check")}${s.first ? "Côté suivant" : last ? "Terminer" : "C'est fait"}</button>`}</div></div>`;
 }
 // fin du bloc technique : les critères à vérifier (auto-test)
 function checkStepView(pl, s) {
@@ -3129,7 +3183,7 @@ function mountKickMini() {
   const slot = [...document.querySelectorAll(".pk3d")].at(-1);   // la fiche ouverte passe devant le lecteur
   if (!slot) return K3D.mini(null);
   if (K3D.isOpen()) return;
-  K3D.mini(slot, { kick: slot.dataset.k3d, leg: slot.dataset.k3leg, sex: avBody(), look: avLook(), view: slot.dataset.k3view || "cote", bare: !!slot.dataset.bare, zoom: +slot.dataset.zoom || 0.16, speed: +slot.dataset.speed || 0.5 });
+  K3D.mini(slot, { kick: slot.dataset.k3d, leg: slot.dataset.k3leg, sex: avBody(), look: avLook(), view: slot.dataset.k3view || "cote", tag: S.player ? [S.player.phase === "ready", S.player.running, S.sheet ? 1 : 0].join() : "", bare: !!slot.dataset.bare, zoom: +slot.dataset.zoom || 0.16, speed: +slot.dataset.speed || 0.5 });
 }
 
 // fiche d'une étape : en-tête court (coups, 3D, but), puis onglets Exercices · Maison · Club · Réussir · Sources ;
@@ -3795,7 +3849,7 @@ function sheetView() {
     ${x.side ? `<div class="sidetag" style="margin:0 0 8px">${esc(x.side[0].toUpperCase() + x.side.slice(1))}</div>` : x.uni ? `<div class="sidetag" style="margin:0 0 8px">${esc(sideText(x)[0].toUpperCase() + sideText(x).slice(1))}</div>` : ""}
     ${hasDemo(x) ? `<div class="demo-anim">${demoBox(x, 220)}</div>` : textCard(x)}
     <ol class="cues">${x.cues.map(c => `<li>${esc(c)}</li>`).join("")}</ol>
-    <div class="errf"><b>Erreur fréquente :</b> ${esc(x.err)}</div>
+    ${errCoach(x.err)}
     ${main && x.diff ? `<div class="small" style="margin-top:10px;line-height:1.5">Qualité travaillée : <b style="color:var(--ink)">${esc((QUALS.find(q => q[0] === FAMS[x.fam].q) || [, ""])[1])}</b> · Difficulté ${diffBars(x.diff)}</div>` : ""}
     <div class="src"><span>${hasDemo(x) ? (use3d() ? "Démo 3D · glisse pour tourner" : "Animation Coachy Taekwondo") : "Fiche texte"}</span>${APP ? `<button class="lnk" data-act="nativeDemo" style="font-size:12.5px">Voir aussi en vidéo</button>` : `<a href="${demoUrl(x)}" target="_blank" rel="noopener">Voir aussi en vidéo</a>`}</div>
     <button class="cta ${P.liked.includes(x.name) ? "liked" : "ghost"}" style="margin-top:14px" data-like="${esc(x.name)}">${ico("heart", P.liked.includes(x.name) ? "fill" : "")}${P.liked.includes(x.name) ? "Dans mes favoris" : "J'aime cet exercice"}</button>
@@ -3981,10 +4035,10 @@ function playerView() {
         <h2>${esc(x.name)}</h2>${pSide(s)}
         <div class="amt${ready && !pl.paused ? " cd" : ""}" role="timer">${pl.left}${ready ? "" : "<small> s</small>"}</div>
         <div class="pcue">${esc(x.cues[0])}</div>${coachRow(pl)}${hasDemo(x) ? "" : links}</div>
-      <div class="foot">${ready ? askFoot(pl) : ""}${pl.paused ? RESUME : ready ? `<button class="cta ghost" data-act="startNow">${ico("timer")}Lancer tout de suite</button>` : `<button class="cta ghost" data-act="stopEarly">${ico("check")}J'ai fini</button>`}</div></div>`;
+      ${warnView(pl)}<div class="foot">${ready ? askFoot(pl) : ""}${pl.paused ? RESUME : ready ? `<button class="cta ghost" data-act="startNow">${ico("timer")}Lancer tout de suite</button>` : `<button class="cta ghost" data-act="stopEarly">${ico("check")}J'ai fini</button>`}</div></div>`;
   }
   const demo = hasDemo(x) ? `<div class="bigfig">${demoBox(x, 150, s.side || s.sideLbl)}</div>` : "";
-  const cues = demo ? `<div class="pcue">${esc(x.cues[0])}</div>` : `<div class="tcard"><ol>${x.cues.map(c => `<li>${esc(c)}</li>`).join("")}</ol><div class="errf"><b>Erreur fréquente :</b> ${esc(x.err)}</div></div>`;
+  const cues = demo ? `<div class="pcue">${esc(x.cues[0])}</div>` : `<div class="tcard"><ol>${x.cues.map(c => `<li>${esc(c)}</li>`).join("")}</ol>${errCoach(x.err)}</div>`;
   const cold = pl.back != null && k === 0 ? `<div class="small safety">Plus de 30 min d'arrêt : on refait l'échauffement, puis tu reprends à l'étape ${pl.back + 1}.</div>` : "";
   const doneLbl = s.first ? "Côté suivant" : last ? "Terminer" : "C'est fait";
   return `<div class="player">${pHead(pl)}
@@ -3999,7 +4053,7 @@ function playerView() {
       ${coachRow(pl)}
       ${links}
     </div>
-    <div class="foot">${pl.paused ? RESUME
+    ${warnView(pl)}<div class="foot">${pl.paused ? RESUME
       : timed && !pl.await ? `<button class="cta" data-act="startTimer">${ico("timer")}${k === 0 && P.settings.auto ? "C'est lu, je commence" : "Lancer le chrono"}</button>`
       : !main || s.first ? `<button class="cta" data-act="doneStep">${ico("check")}${doneLbl}</button>`
       : fbButtons(`${timed ? "Fini !" : "C'est fait ?"} C'était comment ?`, "good")}</div></div>`;
@@ -4354,6 +4408,8 @@ screen.addEventListener("click", e => {
     case "startTimer": startReady(5); break;
     case "startNow": startChrono(); break;
     case "stopEarly": endChrono(); break;
+    case "warn": { const pl = S.player; if (pl && !pl.paused) { pl.warn = { k: pl.k, t: Date.now(), side: 1 }; S.keepScroll = true; render(); } break; }
+    case "warnOff": { const z = document.querySelector(".cowz"); if (S.player) S.player.warn = null; if (z) z.remove(); break; }
     case "doneStep": sfx("step"); completeStep("ok"); break;
     case "pause": pausePlayer(); break;
     case "unpause": unpausePlayer(); break;
@@ -4548,7 +4604,7 @@ function doReset() {
   document.getElementById("content").scrollTop = 0; window.scrollTo(0, 0);
 }
 // accès pour les tests automatiques (dev/tests/lot1test.py)
-window.__tkd = { VOICE, coachIn, offAct, jumpDay, capJumps, clubTry, balLevel, tickPaint, get P() { return P; }, get S() { return S; }, beltOf, PATH, GOALS, EDU, eduRes, techFor, techChecks, has3d, POWER, jumpsIn, filmDefect, filmSave, fixFor, open3dList, openKick3d, stepState, canValidate, jumpsOk, critDone, critLevel, placeFromBilan, floors, Game, planFor, forceDays, buildSchedule, applyProgress, personal, buildSteps, isClub, isHome, epochDay, fromEpochDay, dowE, sideText, hasDemo, EXERCISES, WARMUP, STRETCHES, render, save, STORE,
+window.__tkd = { armWarn, weekPicks, SESSIONS, VOICE, coachIn, offAct, jumpDay, capJumps, clubTry, balLevel, tickPaint, get P() { return P; }, get S() { return S; }, beltOf, PATH, GOALS, EDU, eduRes, techFor, techChecks, has3d, POWER, jumpsIn, filmDefect, filmSave, fixFor, open3dList, openKick3d, stepState, canValidate, jumpsOk, critDone, critLevel, placeFromBilan, floors, Game, planFor, forceDays, buildSchedule, applyProgress, personal, buildSteps, isClub, isHome, epochDay, fromEpochDay, dowE, sideText, hasDemo, EXERCISES, WARMUP, STRETCHES, render, save, STORE,
   stepKey, resumable, libResults, isTraining, clubUndoable, TIPS, TOUR, CUES, PATH_PROF, ITEMS, message, SEXES, SEX_WHY, skinHex, avLook, avBody, HAIRS, SKIN_STOPS, saveText, readSave };
 if (!P.log.length) log("Appli ouverte pour la première fois");
 appRefresh(); save(); render(); checkUpdate();
