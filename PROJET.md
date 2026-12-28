@@ -566,14 +566,14 @@ Demande de Jonas : « fais la 2 » (se filmer et comparer) ; carnet « sans surc
 - **À confirmer** : sens du 360 crescent, jambe de réception des retournés sautés (prof) ; critère « vidéo nette » sur de vraies vidéos.
 - **Reste** : exercices de force et mobilité sans démonstration (il faut les appuis mains, genoux, dos dans le moteur).
 
-### Erreurs en 3D, coup en morceaux, personnage dans les écrans (demande de Jonas, 27/12/2026, branche `video`) — en simulation, PAS dans l'appli
+### Erreurs en 3D, coup en morceaux, personnage dans les écrans (demande de Jonas, 27/12/2026, branche `video`) — envoyé dans l'appli 1.9 le 28/12/2026 (accord de Jonas)
 - Réponses de Jonas aux 6 idées : erreurs en 3D oui ; coup en morceaux « d'abord voir en virtuel » ; « une amélioration visuel sur le tout c'est possible ? ». Refusés : journal d'essais du club, rythme au son, question avant de sauter.
 - **Erreurs** (`dev/3d/kick/errors.js`) : 39 erreurs sur 14 coups. Chaque erreur modifie les clés du bon modèle, mêmes temps, coup dérivé `id~n` jamais listé. Écran double Bien / Erreur, boucle autour de l'instant, arrêt 1,6 s, articulation cerclée. Reprises des fiches de recherche ; pour les coups sautés, certaines sont l'extension de l'erreur du même coup au sol. Pas pour le cheat 720 ni le butterfly twist.
 - **Morceaux** (`dev/3d/kick/blocs.js`) : départ, appel, en l'air, frappe, réception, calculés sur `air`, `impact`, `land` ; 9 coups. `P.blocs[id]` = morceaux dits réussis.
 - **Images du personnage** (`fig()` / `fillFigs()` dans `app.html`, `Engine.poster`) : calculées sur le téléphone, clé locale `coachy_fig_1`, 30 au plus, hors sauvegarde.
 - Test : `dev/tests/errtest.py`. `filmtest.py ecran` a échoué une fois (machine chargée), puis réussi : à surveiller.
 
-### La 3D pour les 54 exercices (demande de Jonas, 27/12/2026, branche `video`) — en simulation, PAS dans l'appli
+### La 3D pour les 54 exercices (demande de Jonas, 27/12/2026, branche `video`) — envoyé dans l'appli 1.9 le 28/12/2026 (accord de Jonas)
 - `dev/3d/kick/exos.js` : un mouvement par exercice (`x_<id>`), même personnage, dobok et ceinture que les coups. Gestes écrits d'après les consignes des fiches, angles estimés.
 - Moteur : `ground()` (corps au sol, hauteur réglée par le point le plus bas de la peau), `armIK()` (mains au sol, au mur, à la taille, avant-bras), appuis en hauteur, `setProps()` (chaise, mur, haltères, serviette). Échelle adaptée au corps de femme.
 - Ancien moteur `legacy_d3.js` retiré : page plus légère d'environ 600 Ko.
@@ -581,7 +581,7 @@ Demande de Jonas : « fais la 2 » (se filmer et comparer) ; carnet « sans surc
 - Limites : « Cercles des chevilles, genoux et hanches » montre les hanches seulement ; « yeux fermés » garde les yeux ouverts ; le circuit coréen enchaîne ses 4 mouvements différents.
 - Coachs animaux : 5 propositions faites à Jonas (séance, coups en 3D, parcours, caractère, repos), réponse attendue.
 
-### Coachs plus présents (demande de Jonas, 28/12/2026 : « Je veux 1,2,3,4 et 5 », branche `video`) — en simulation, PAS dans l'appli
+### Coachs plus présents (demande de Jonas, 28/12/2026 : « Je veux 1,2,3,4 et 5 », branche `video`) — envoyé dans l'appli 1.9 le 28/12/2026 (accord de Jonas)
 - `VOICE` (`dev/app.html`) : phrases propres à chaque coach. Miso calme et précis, Pon blagueur, Sora brève et explosive, Nami joueuse. Tout nouveau moment doit exister chez les quatre.
 - Séance : `coachIn(pl)` / `coachRow(pl)` : départ, moitié, 5 dernières secondes comptées, repos rythmé 4 s / 4 s, phrases calmes aux étirements. Masqué seulement sur un écran technique déjà plein (`t3`).
 - Visualiseur : `coach` passé à `Kick3D.open` ; le coach explique l'erreur et réagit quand un morceau est coché.
@@ -590,7 +590,7 @@ Demande de Jonas : « fais la 2 » (se filmer et comparer) ; carnet « sans surc
 - Test : `dev/tests/coachtest.py`.
 - `filmtest.py` fabrique ses vidéos en temps réel : à lancer seul, sinon des images manquent et l'appli refuse de conclure.
 
-### Lot des trois spécialistes (28/12/2026, branche `video`) — en simulation, PAS dans l'appli
+### Lot des trois spécialistes (28/12/2026, branche `video`) — envoyé dans l'appli 1.9 le 28/12/2026 (accord de Jonas)
 Choix de Jonas : coach 1, 2, 4 ; chercheur 5 (avec des exercices de cheville) et 6 (« cherche un meilleur exercice ») ; visuel 7, 8 et 9 « juste le coach » ; images des familles repliées retirées.
 - **Erreur corrigée** : le plafond de 40 sauts ne valait que les jours de force (54 sauts vus à l'étape 2, jour de mobilité ; présent aussi dans la 1.8). `capJumps`, `jumpDay` (48 h), aucun saut à l'étape 0, 360° sauté après 4 séances avec le 180° (`ready360`, seuil choisi ici).
 - **Réception sur une jambe** : `d_recep_pas`, `d_recep_saut`, `d_recep_quart` (`r_*` dans EDU). **540 marché** : `d_540_marche` (`e6_marche`), progression = avis, à montrer au prof.
@@ -601,7 +601,7 @@ Choix de Jonas : coach 1, 2, 4 ; chercheur 5 (avec des exercices de cheville) et
 - Tests : `sautstest.py` (nouveau) ; `ergotest.py` dure environ 20 min avec la 3D pendant l'effort.
 - À surveiller sur un vrai téléphone : batterie et fluidité de la 3D pendant l'effort.
 
-### Coach qui prévient, séances plus courtes, batterie (28/12/2026, branche `video`) — en simulation, PAS dans l'appli
+### Coach qui prévient, séances plus courtes, batterie (28/12/2026, branche `video`) — envoyé dans l'appli 1.9 le 28/12/2026 (accord de Jonas)
 Demande de Jonas : le coach surgit d'un coin avec une bulle pour l'erreur fréquente ; séance pas trop longue, sans deux mêmes séances dans la semaine ; moins de batterie.
 - **Bulle** : `armWarn`, `warnView` (`.cowz` au-dessus du pied d'écran). Une fois par exercice et par séance ; à chaque séance les 3 premières fois, puis une sur trois (`P.warnN`). Toucher la bulle la ferme, toucher le coach du bas la rappelle. Dans les fiches : `errCoach`.
 - **Séances** : `SESSIONS.*.vars` (Jambes & détente / Gainage & vitesse ; Mobilité des hanches / Équilibre & pivots), `max` 35 et 30 min, 4 exercices de renforcement au lieu de 5, un seul exercice de puissance. `weekPicks` évite les exercices déjà prévus dans la semaine. La technique de l'étape, elle, se répète exprès. Durée estimée : compte maintenant aussi le temps de placement.
