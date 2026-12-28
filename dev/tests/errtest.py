@@ -47,7 +47,7 @@ async def main():
         # images
         for tab in (0, 1, 4):
             await g.evaluate("i=>{__tkd.S.tab=i;__tkd.render()}", tab); await g.wait_for_function("![...document.querySelectorAll('img[data-fig]:not([src])')].some(e=>e.parentElement.getClientRects().length)")
-            n = await g.evaluate("[...document.querySelectorAll('img.fig')].filter(e=>e.getClientRects().length).length"); ok(n == {0: 1, 1: 7, 4: 6}[tab], f"onglet {tab} : {n} images du personnage")
+            n = await g.evaluate("[...document.querySelectorAll('img.fig')].filter(e=>e.getClientRects().length).length"); ok(n == {0: 1, 1: 4, 4: 0}[tab], f"onglet {tab} : {n} images du personnage")
         z = await g.evaluate("localStorage.getItem('coachy_fig_1').length"); ok(z < 200000, f"place des images gardées : {z // 1024} Ko"); ok("coachy_fig" not in await g.evaluate("JSON.stringify(__tkd.P)"), "les images ne sont pas dans la sauvegarde")
         ok(not errs, f"aucune erreur de page {errs[:3]}"); await b.close()
 asyncio.run(main()); print("ÉCHECS :", bad) if bad else print("TOUT EST BON"); sys.exit(bool(bad))

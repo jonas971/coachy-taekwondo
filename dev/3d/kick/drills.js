@@ -458,6 +458,95 @@ DRILLS.d_sautille_tolyo = (() => {
   });
 })();
 
+/* ---------- réception sur une jambe (28/12/2026) : pas tenu, petit saut de deux pieds vers un, puis avec quart de tour ---------- */
+// [RYU20], [PARK24] : genou et hanche fléchis, plante puis talon. [ANG18] (cheville instable, 4 semaines) : se recevoir et se
+// stabiliser, puis plus dur seulement quand c'est sans erreur. Hauteurs volontairement basses (vol 0,28 s -> +0,10 m). Jambe droite.
+const DEB = { pel: [0, 3, 0], sp: [0, 0, 0], hd: [0, 0, 0], fL: [0.10, 0, 6, 0], fR: [-0.10, 0, -6, 0], kneeL: 6, kneeR: 6, w: 0.5, shL: [30, 14, 10], elL: 70, shR: [30, 14, 10], elR: 70 };
+const BAL = { shL: [52, 30, 10], elL: 60, shR: [52, 30, 10], elR: 60 };
+const unPied = (z, yaw, o = {}) => ({ pel: [yaw, 14, -3], sp: [8, -3, 0], hd: [-6, 0, 0], w: 0, fR: [-0.03, z, yaw - 4, 0], kneeR: 46, hipL: [22, 6, 0], kneeL: 58, ankL: -10, ...BAL, ...o });
+const recPhases = (n, quart) => [
+  { from: 0, to: 1, name: 'Descends', cue: 'Genoux fléchis, bras vers l\'arrière.', focus: ['genou'] },
+  { from: 1, to: 4, name: quart ? 'Petit saut, quart de tour' : 'Petit saut', cue: quart ? 'Quelques centimètres seulement ; la tête tourne en premier, le corps suit d\'un quart de tour.' : 'Pousse avec les deux pieds, quelques centimètres seulement.', focus: ['appui'] },
+  { from: 4, to: 5, name: 'Réception sur un pied', cue: 'Plante puis talon, genou fléchi dans l\'axe du pied, sans bruit.', focus: ['appui', 'genou'] },
+  { from: 5, to: 6, name: 'Tiens 2 s', cue: 'Hanches à la même hauteur, le genou ne rentre pas. Si tu poses l\'autre pied, saute moins haut.', focus: ['genou', 'appui'] },
+  { from: 6, to: n, name: 'Repose', cue: 'Repose l\'autre pied.', focus: ['appui'] },
+];
+DRILLS.d_recep_pas = mk({
+  id: 'd_recep_pas', name: 'Pas tenu sur une jambe', fr: 'éducatif, réception sans saut', dur: 5.0, strike: null, side: 'travaille',
+  keys: [
+    { ts: 0, e: 'l', ...DEB },
+    { ts: 0.28, e: 'l', ...DEB, w: 0.93, kneeL: 8, kneeR: 14, fR: [-0.10, 0, -6, 14], ...BAL },
+    { ts: 0.5, e: 'l', ...DEB, w: 1, kneeL: 10, fR: undefined, hipR: [40, 2, 0], kneeR: 58, ankR: 0, ...BAL },
+    { ts: 0.95, e: 'l', ...DEB, w: 0.55, fL: [0.10, 0, 6, 26], fR: [-0.03, 0.46, -4, 14, 'new'], kneeL: 16, kneeR: 20, ...BAL },
+    { ts: 1.18, e: 'l', ...DEB, pel: [0, 9, -1], sp: [4, -2, 0], w: 0, comOff: [0, 0.04], fL: [0.10, 0, 6, 42], fR: [-0.03, 0.46, -4, 0], kneeL: 26, kneeR: 34, ...BAL },
+    { ts: 1.5, e: 'io', ...unPied(0.46, 0) },
+    { ts: 3.4, e: 'l', ...unPied(0.46, 0, { kneeR: 44 }) },
+    { ts: 3.95, e: 'io', ...DEB, w: 0.6, fL: [0.10, 0, 6, 12, 'new'], fR: [-0.03, 0.46, -4, 6], kneeL: 20, kneeR: 16, ...BAL },
+    { ts: 4.18, e: 'l', ...DEB, w: 0.93, fL: [0.10, 0, 6, 2], fR: [-0.03, 0.46, -4, 24], kneeL: 14, kneeR: 16, ...BAL },
+    { ts: 4.44, e: 'l', ...DEB, w: 1, kneeL: 10, fR: undefined, hipR: [30, 2, 0], kneeR: 50, ankR: 0 },
+    { ts: 5.0, e: 'io', ...DEB, fR: [-0.10, 0, -6, 0, 'new'] },
+  ],
+  phases: [
+    { from: 0, to: 3, name: 'Un pas devant', cue: 'Avance un pied, plante puis talon.', focus: ['appui'] },
+    { from: 3, to: 5, name: 'Tout le poids dessus', cue: 'Le genou fléchit dans l\'axe du pied, l\'autre pied décolle.', focus: ['genou', 'appui'] },
+    { from: 5, to: 6, name: 'Tiens 2 s', cue: 'Hanches à la même hauteur, buste un peu penché, le genou ne rentre pas.', focus: ['genou'] },
+    { from: 6, to: 10, name: 'Reviens', cue: 'Repose l\'autre pied et recule.', focus: ['appui'] },
+  ],
+  ghosts: [0, 5], kneeLabel: 'Genou',
+});
+const recep = (id, name, quart) => {
+  const y = quart ? 90 : 0, z = 0.04;
+  DRILLS[id] = mk({
+    id, name, fr: 'éducatif, petit saut reçu sur un pied', dur: 4.6, strike: null, side: 'travaille', air: [2, 4], land: 4, ...(quart ? { turn: 90, pre: 10 } : {}),
+    keys: [
+      { ts: 0, e: 'l', ...DEB },
+      { ts: 0.45, e: 'io', ...DEB, pel: [0, 20, 0], sp: [12, 0, 0], hd: [-8, 0, quart ? 24 : 0], kneeL: 46, kneeR: 46, ...ARMS_BACK },
+      { ts: 0.84, e: 'l', ...DEB, pel: [quart ? 10 : 0, 2, 0], hd: [-2, 0, quart ? 26 : 0], fL: [0.10, 0, 6 + (quart ? 8 : 0), 30], fR: [-0.10, 0, -6 + (quart ? 8 : 0), 30], kneeL: 8, kneeR: 8, ...ARMS_MID },
+      { ts: 0.98, e: 'l', air: true, pel: [quart ? 52 : 0, 2, 0], sp: [2, 0, 0], hd: [-2, 0, quart ? 18 : 0], hipR: [14, 2, 0], kneeR: 18, ankR: -34, hipL: [24, 4, 0], kneeL: 46, ankL: -26, ...ARMS_MID },
+      { ts: 1.12, e: 'l', ...unPied(z, y, { pel: [y, 6, -3], sp: [4, -3, 0], fR: [-0.03, z, y - 4, 36, 'new'], kneeR: 20 }) },
+      { ts: 1.32, e: 'o', ...unPied(z, y) },
+      { ts: 3.3, e: 'l', ...unPied(z, y, { kneeR: 42 }) },
+      { ts: 3.9, e: 'io', ...DEB, pel: [y, 5, 0], w: 0.4, fR: [-0.03, z, y - 4, 0], fL: quart ? [0, z - 0.20, 96, 8, 'new'] : [0.17, z, 6, 8, 'new'], kneeL: 16, kneeR: 16 },
+      { ts: 4.6, e: 'io', ...DEB, pel: [y, 3, 0], fR: [-0.03, z, y - 4, 0], fL: quart ? [0, z - 0.20, 96, 0] : [0.17, z, 6, 0] },
+    ],
+    phases: recPhases(8, quart), ghosts: [0, 3, 5], kneeLabel: 'Genou',
+  });
+};
+recep('d_recep_saut', 'Petit saut reçu sur un pied', false); recep('d_recep_quart', 'Quart de tour reçu sur un pied', true);
+
+/* ---------- vitesse de rotation (28/12/2026) : ouvrir, puis serrer d'un coup ---------- */
+// [KING05] (synthèse, sauts à plusieurs tours) : la vitesse vient surtout du freinage net des bras et de la jambe libre après l'impulsion,
+// puis de leur rapprochement rapide de l'axe. « Snap » : exercice de patineurs hors glace (Nagasu). Au sol d'abord : on SENT l'accélération.
+const OUVERT = { shL: [28, 74, 0], elL: 24, shR: [28, 74, 0], elR: 24 };
+DRILLS.d_toupie = mk({
+  id: 'd_toupie', name: 'Toupie : bras ouverts, puis serrés', fr: 'éducatif, vitesse de rotation sans saut', dur: 3.5, strike: null, side: 'tour',
+  keys: [
+    { ts: 0, e: 'l', ...G() },
+    { ts: 0.35, e: 'l', ...G({ pel: [-72, 5, 0], sp: [4, 0, -6], hd: [-2, 0, -14], w: 0.62, fL: [FRONT[0], FRONT[1], -52, 16], fR: [BACK[0], BACK[1], -76, 22], kneeL: 26, shL: [36, 48, 10], elL: 64, shR: [36, 48, 10], elR: 64 }) },
+    { ts: 0.62, e: 'l', ...G({ pel: [-104, 3, 0], sp: [2, 0, -8], hd: [-2, 0, -34], w: 0.9, fL: [FRONT[0], FRONT[1], -86, 26], fR: [BACK[0], BACK[1], -98, 34], kneeL: 22, ...OUVERT }) },
+    { ts: 0.98, e: 'l', pel: [-146, 2, 0], sp: [2, 0, -6], hd: [-2, 0, -56], w: 1, fL: [FRONT[0], FRONT[1], -126, 32], kneeL: 14, hipR: [48, 20, 0], kneeR: 70, ankR: -20, ...OUVERT },
+    { ts: 1.34, e: 'l', pel: [-192, 2, 0], sp: [2, 0, -6], hd: [-2, 0, -66], w: 1, fL: [FRONT[0], FRONT[1], -170, 32], kneeL: 14, hipR: [52, 20, 0], kneeR: 74, ankR: -20, ...OUVERT },
+    { ts: 1.56, e: 'l', pel: [-250, 2, 0], sp: [2, 0, -6], hd: [-2, 0, -50], w: 1, fL: [FRONT[0], FRONT[1], -228, 32], kneeL: 14, hipR: [70, 0, 8], kneeR: 104, ankR: -20, ...TIGHT },
+    { ts: 1.94, e: 'l', pel: [-388, 2, 0], sp: [2, 0, 0], hd: [-2, 0, 6], w: 1, fL: [FRONT[0], FRONT[1], -362, 30], kneeL: 16, hipR: [72, 0, 8], kneeR: 106, ankR: -20, ...TIGHT },
+    { ts: 2.2, e: 'o', pel: [-416, 4, 0], sp: [2, 0, 2], hd: [-4, 0, 42], w: 1, fL: [FRONT[0], FRONT[1], -390, 14], kneeL: 24, hipR: [62, 2, 8], kneeR: 96, ankR: -20, ...TIGHT },
+    { ts: 2.85, e: 'io', ...G({ pel: [-420, 4, 0], w: 0.6, fL: [FRONT[0], FRONT[1], -390, 6], fR: [BACK[0], BACK[1], -430, 12, 'new'], kneeR: 22 }) },
+    { ts: 3.5, e: 'l', ...G({ pel: [-420, 4, 0], fL: [FRONT[0], FRONT[1], -390, 4], fR: [BACK[0], BACK[1], -430, 12] }) },
+  ],
+  phases: [
+    { from: 0, to: 2, name: 'Pousse et ouvre', cue: 'La tête part, tu pousses avec le pied arrière et tu ouvres les bras sur les côtés.', focus: ['tete', 'appui'] },
+    { from: 2, to: 4, name: 'Tourne ouvert', cue: 'Bras ouverts, sur la plante du pied : tu tournes lentement. Ne cherche pas la vitesse ici.', focus: ['appui'] },
+    { from: 4, to: 5, name: 'Serre d\'un coup', cue: 'Bras contre la poitrine et genou près du corps, en même temps : tu dois sentir le tour accélérer tout seul.', focus: ['genou'] },
+    { from: 5, to: 7, name: 'Retrouve la cible', cue: 'La tête arrive la première, puis arrête-toi net.', focus: ['tete'] },
+    { from: 7, to: 9, name: 'Retour en garde', cue: 'Repose le pied derrière, garde haute.', focus: ['appui'] },
+  ],
+  ghosts: [0, 3, 5, 6],
+});
+DRILLS.d_snap180 = spinJump('d_snap180', 180, 'Saut 180° : ouvre, puis serre', d => {
+  Object.assign(d.keys[2], { shL: [62, 36, 6], elL: 62, shR: [62, 36, 6], elR: 62 });
+  Object.assign(d.keys[3], { shL: [56, 30, 14], elL: 80, shR: [56, 30, 14], elR: 80 }); d.keys[3].pel = [d.keys[3].pel[0] + 14, 4, 0];
+  d.phases[1].cue = 'Pousse le sol avec les deux pieds, bras ouverts devant toi.'; d.phases[2].cue = 'Dès que tes pieds quittent le sol, serre les bras d\'un coup : c\'est ce qui accélère le tour.';
+});
+
 Object.assign(DRILLS, KICKS2);
 export const DRILL_ORDER = ['momdolyo', ...KICK2_ORDER, 'd_arme_tuit', 'd_arme_plante', 'd_pivot180', 'd_tuit_lent', 'd_elan_pointe', 'd_elan_saut',
-  'd_saut180', 'd_saut360', 'd_changement', 'd_tour_genou', 'd_saut180_arme', 'd_sautille_tolyo'];
+  'd_saut180', 'd_saut360', 'd_changement', 'd_tour_genou', 'd_saut180_arme', 'd_sautille_tolyo', 'd_recep_pas', 'd_recep_saut', 'd_recep_quart', 'd_toupie', 'd_snap180'];

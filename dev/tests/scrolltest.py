@@ -80,7 +80,7 @@ async def main():
         await tab(1); res["parcours"] = await pg.evaluate(MEASURE, "#content")
         # ---------- fiches d'étape ----------
         for k in range(7):
-            await tab(1); await pg.click(f'[data-step="{k}"]'); await pg.wait_for_timeout(450)
+            await tab(1); await pg.evaluate("()=>{__tkd.S.fold.pdone=true;__tkd.render()}"); await pg.click(f'[data-step="{k}"]'); await pg.wait_for_timeout(450)
             m = await pg.evaluate(MEASURE, "#stepsc")
             tabs = await pg.eval_on_selector_all("#stepsc [data-stab]", "l => l.map(b => b.dataset.stab)")
             m["tabs"] = tabs; worst = m["scroll"]

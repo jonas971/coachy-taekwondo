@@ -589,3 +589,14 @@ Demande de Jonas : « fais la 2 » (se filmer et comparer) ; carnet « sans surc
 - Repos : `offAct()` : s'étire, boit ou dort, chacun son tour ; dort après 21 h. Poses nouvelles : `stretch`, `drink`.
 - Test : `dev/tests/coachtest.py`.
 - `filmtest.py` fabrique ses vidéos en temps réel : à lancer seul, sinon des images manquent et l'appli refuse de conclure.
+
+### Lot des trois spécialistes (28/12/2026, branche `video`) — en simulation, PAS dans l'appli
+Choix de Jonas : coach 1, 2, 4 ; chercheur 5 (avec des exercices de cheville) et 6 (« cherche un meilleur exercice ») ; visuel 7, 8 et 9 « juste le coach » ; images des familles repliées retirées.
+- **Erreur corrigée** : le plafond de 40 sauts ne valait que les jours de force (54 sauts vus à l'étape 2, jour de mobilité ; présent aussi dans la 1.8). `capJumps`, `jumpDay` (48 h), aucun saut à l'étape 0, 360° sauté après 4 séances avec le 180° (`ready360`, seuil choisi ici).
+- **Réception sur une jambe** : `d_recep_pas`, `d_recep_saut`, `d_recep_quart` (`r_*` dans EDU). **540 marché** : `d_540_marche` (`e6_marche`), progression = avis, à montrer au prof.
+- **Rotation** : `d_toupie`, `d_snap180` (`v_*`). King 2005 (résumé) : arrêter net puis ramener vite bras et jambes. Adaptation au taekwondo : avis.
+- **Chevilles** : famille `C` (6 exercices, 3 nouveaux), un par séance complète ; `w_balance` à chaque échauffement (remplace les talons-fesses), 3 niveaux à 6 et 12 séances (seuils choisis ici).
+- **Club** : `CLUB_TRY`, une phrase selon l'étape. `also: []` dans EDU = autres étapes où l'éducatif sert.
+- **Séance** : 3D pendant l'effort (30 i/s, `tickPaint` ne change que le chiffre), exercice suivant en image, progression en 4 blocs. **Parcours** : étapes finies repliées. **Fin** : salut du coach.
+- Tests : `sautstest.py` (nouveau) ; `ergotest.py` dure environ 20 min avec la 3D pendant l'effort.
+- À surveiller sur un vrai téléphone : batterie et fluidité de la 3D pendant l'effort.

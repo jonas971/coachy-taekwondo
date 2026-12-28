@@ -45,6 +45,7 @@ async def main():
         errors = []
         pg.on("console", lambda m: m.type == "error" and errors.append(m.text))
         pg.on("pageerror", lambda e: errors.append(str(e)))
+        await pg.clock.set_system_time(__import__('datetime').datetime(2026, 12, 26, 12))   # samedi : pas de bloc « Vitesse et détente » (testé par powertest)
         await pg.goto(SIM)
         ok(await pg.evaluate("Kick3D.ready") is True, "Kick3D prêt")
         phone = await pg.query_selector(".phone")

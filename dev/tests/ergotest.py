@@ -240,7 +240,7 @@ async def main():
             """f(nom, sélecteur) sur chaque écran, ouverts au toucher"""
             await f("Aujourd'hui", ".screen"); await pg_click(q, '[data-tab="1"]'); await f("Parcours", ".screen")
             for k in (1, 6):
-                await pg_click(q, f'[data-step="{k}"]')
+                await q.evaluate("()=>{__tkd.S.fold.pdone=true;__tkd.render()}"); await pg_click(q, f'[data-step="{k}"]')
                 for t in await q.eval_on_selector_all("#stepsc [data-stab]", "l => l.map(b => b.dataset.stab)"): await pg_click(q, f'[data-stab="{t}"]'); await f(f"étape {k} {t}", "#stepsc")
                 await pg_click(q, '[data-act="closeStep"]')
             await pg_click(q, '[data-tab="4"]'); await f("Exercices", ".screen"); await q.fill("#libq", "tuit"); await f("recherche", "#content"); await q.fill("#libq", "")

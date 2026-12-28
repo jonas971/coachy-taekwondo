@@ -147,7 +147,7 @@ async def main():
         await tab(0); await grab("Aujourd'hui")
         await tab(1); await grab("Parcours")
         for k in range(7):
-            await tab(1); await pg.click(f'[data-step="{k}"]'); await pg.wait_for_timeout(300)
+            await tab(1); await pg.evaluate("()=>{__tkd.S.fold.pdone=true;__tkd.render()}"); await pg.click(f'[data-step="{k}"]'); await pg.wait_for_timeout(300)
             for t in await pg.eval_on_selector_all("#stepsc [data-stab]", "l => l.map(b => b.dataset.stab)"):
                 await pg.click(f'#stepsc [data-stab="{t}"]'); await pg.wait_for_timeout(60); await grab(f"étape {k} / {t}")
             await pg.click('[data-act="closeStep"]'); await pg.wait_for_timeout(100)

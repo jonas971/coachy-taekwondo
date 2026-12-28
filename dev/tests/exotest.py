@@ -1,4 +1,4 @@
-"""3D des 54 exercices (27/12/2026) : couverture, articulations, sol, équilibre, continuité, affichage. python3 dev/tests/exotest.py [id…]"""
+"""3D des 57 exercices (27/12/2026) : couverture, articulations, sol, équilibre, continuité, affichage. python3 dev/tests/exotest.py [id…]"""
 import asyncio, os, sys
 from playwright.async_api import async_playwright
 R = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); F = f"{R}/app/src/main/assets/index.html"; bad = []
@@ -20,7 +20,7 @@ async def main():
         await g.goto(f"file://{F}#app"); await g.evaluate("Kick3D.ready")
         await g.evaluate("()=>{const T=__tkd;T.P.onboarded=true;T.S.tour=null;T.save();T.render()}")
         all_ = await g.evaluate("[...__tkd.EXERCISES,...__tkd.WARMUP,...__tkd.STRETCHES].map(x=>x.id)"); miss = await g.evaluate("[...__tkd.EXERCISES,...__tkd.WARMUP,...__tkd.STRETCHES].filter(x=>!Kick3D.has('x_'+x.id)).map(x=>x.id)")
-        ok(len(all_) == 54 and not miss, f"{len(all_)} exercices, tous avec leur 3D {miss}")
+        ok(len(all_) == 57 and not miss, f"{len(all_)} exercices, tous avec leur 3D {miss}")
         ids = ["x_" + a for a in sys.argv[1:]] or [i for i in await g.evaluate("Kick3D._debug.exos()") if i not in ("x_pivot180", "x_kcore")]; E = {k: [] for k in ("sol", "vit", "lim", "com", "bou")}
         for i in ids:
             for sx in "mf":

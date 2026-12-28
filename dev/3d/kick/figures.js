@@ -432,8 +432,34 @@ const D_MARCHE = mk({
   ghosts: [0, 3, 4, 8], impact: 8, trace: [7, 9], focusSide: { appui: [1, -1] },
 });
 
-export const FIGURES = { f_360tolyo: F_360, f_540: F_540, f_540momdolyo: F_540M, f_720: F_720, f_btwist: F_BT, d_360_marche: D_MARCHE };
-export const FIGURE_ORDER = ['f_360tolyo', 'f_540', 'f_540momdolyo', 'f_720', 'f_btwist', 'd_360_marche'];
+// 540 « marché », sans saut (28/12/2026, demande de Jonas) : le 360 marché, puis ce qui fait le 540 : la rotation continue après
+// la frappe et c'est la jambe qui a frappé qui se pose. Progression proposée par l'agent coach (avis, pas une étude) ; est.
+const POSE = [0.32, 0.50];
+const D_540M = mk({
+  id: 'd_540_marche', name: '540 « marché »', ko: '540도 돌개차기', fr: 'éducatif, tout au sol, sans saut', dur: 6.0, strike: 'coudepied', side: 'frappe',
+  keys: [
+    ...D_MARCHE.keys.slice(0, 10).map(({ t, ...k }) => ({ ...k, ts: +(t * 3.9).toFixed(4) })),
+    // la rotation continue sur la plante de l'appui, jambe qui a frappé repliée, bras serrés
+    { ts: 3.6, e: 'l', pel: [492, 5, 4], sp: [3, 0, 8], hd: [-2, 0, -14], w: 1, fL: [WALK[0], WALK[1], 486, 24], kneeL: 24, hipR: [58, 12, 10], kneeR: 98, ankR: -20, ...TIGHT },
+    // la jambe qui a frappé se pose (la réception du 540)
+    { ts: 4.05, e: 'l', pel: [566, 6, 0], sp: [4, 0, 8], hd: [-2, 0, 0], w: 0.6, fL: [WALK[0], WALK[1], 548, 26], fR: [POSE[0], POSE[1], 588, 14, 'new'], kneeL: 26, kneeR: 26, ...TIGHT },
+    { ts: 4.3, e: 'l', pel: [588, 8, 0], sp: [5, 0, 9], hd: [-3, 0, 16], w: 0.07, fL: [WALK[0], WALK[1], 566, 42], fR: [POSE[0], POSE[1], 604, 4], kneeL: 34, kneeR: 34, ...TIGHT },
+    { ts: 4.62, e: 'io', pel: [602, 10, 0], sp: [6, 0, 10], hd: [-4, 0, 30], w: 0, fR: [POSE[0], POSE[1], 612, 0], kneeR: 38, hipL: [84, 2, 6], kneeL: 102, ankL: -20, ...TIGHT },
+    { ts: 5.2, e: 'l', pel: [604, 9, 0], sp: [6, 0, 10], hd: [-4, 0, 36], w: 0, fR: [POSE[0], POSE[1], 612, 0], kneeR: 34, hipL: [82, 2, 6], kneeL: 102, ankL: -20, ...TIGHT },
+    { ts: 5.65, e: 'io', ...guardAt('N', 2, POSE, { w: 0.45, kneeL: 22, kneeR: 26 }), fL: [POSE[0] + 0.12, POSE[1] + 0.62, 690, 6, 'new'] },
+    { ts: 6.0, e: 'l', ...guardAt('N', 2, POSE) },
+  ],
+  phases: [
+    ...D_MARCHE.phases.slice(0, 5),
+    { from: 8, to: 10, name: 'Ré-arme et continue de tourner', cue: 'Talon vers la fesse, bras serrés : tu ne t\'arrêtes pas, le pied d\'appui tourne encore sur la plante.', focus: ['genou', 'appui'] },
+    { from: 10, to: 14, name: 'Pose la jambe qui a frappé', cue: 'C\'est elle qui te reçoit dans le 540. Genou fléchi dans l\'axe du pied, l\'autre genou monte : tiens 1 s.', focus: ['appui', 'genou'] },
+    { from: 14, to: 16, name: 'Retour en garde', cue: 'Pose l\'autre pied devant, garde haute.', focus: ['appui'] },
+  ],
+  ghosts: [0, 3, 8, 13], impact: 8, trace: [7, 9], focusSide: { appui: [1, -1] },
+});
+
+export const FIGURES = { d_540_marche: D_540M, f_360tolyo: F_360, f_540: F_540, f_540momdolyo: F_540M, f_720: F_720, f_btwist: F_BT, d_360_marche: D_MARCHE };
+export const FIGURE_ORDER = ['f_360tolyo', 'f_540', 'f_540momdolyo', 'f_720', 'f_btwist', 'd_360_marche', 'd_540_marche'];
 // partagé avec jumps.js (coups sautés sans rotation)
 export { G, Gm, guardAt, mk, TOL_IMP, TOL_RE, TIGHT };
 export const F360_START = F_360.keys.slice(0, 5).map(({ t, ...k }) => ({ ...k, ts: +(t * F_360.dur).toFixed(4) }));
