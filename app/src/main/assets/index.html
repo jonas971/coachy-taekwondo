@@ -7807,7 +7807,7 @@ function checkStepView(pl, s) {
 // vue 3D du lecteur : replacée après chaque rendu (l'élément et sa boucle survivent au innerHTML)
 function mountKickMini() {
   if (!K3D || !K3D.ok) return;
-  const slot = [...document.querySelectorAll(".pk3d")].at(-1);   // la fiche ouverte passe devant le lecteur
+  const slot = document.querySelector(".sheet .pk3d") || [...document.querySelectorAll(".pk3d")].at(-1);   // la fiche ouverte passe devant le lecteur (qui vient après elle dans la page)
   if (!slot) return K3D.mini(null);
   if (K3D.isOpen()) return;
   K3D.mini(slot, { kick: slot.dataset.k3d, leg: slot.dataset.k3leg, sex: avBody(), look: avLook(), view: slot.dataset.k3view || "cote", tag: S.player ? [S.player.phase === "ready", S.player.running, S.sheet ? 1 : 0].join() : "", bare: !!slot.dataset.bare, zoom: +slot.dataset.zoom || 0.16, speed: +slot.dataset.speed || 0.5 });
