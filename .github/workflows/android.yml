@@ -68,4 +68,6 @@ jobs:
         if: env.KEYSTORE_B64 != ''
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "v1.$COACHY_BUILD" CoachyTaekwondo.apk version.json --title "Coachy Taekwondo 1.$COACHY_BUILD" --notes-file app/nouveautes.txt --latest
+        run: |
+          { printf '**[Télécharger l%sappli](https://github.com/%s/releases/download/v1.%s/CoachyTaekwondo.apk)** (Android)\n\n' "'" "$GITHUB_REPOSITORY" "$COACHY_BUILD"; sed '/./s/^/- /' app/nouveautes.txt; } > notes.md
+          gh release create "v1.$COACHY_BUILD" CoachyTaekwondo.apk version.json --title "Coachy Taekwondo 1.$COACHY_BUILD" --notes-file notes.md --latest
